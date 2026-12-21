@@ -455,6 +455,21 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(404, "Benutzer nicht gefunden.")
         self.senden(200, {"startpasswort": pw})
 
+    def api_POST_admin_umbenennen(self):
+        self.admin()
+        b = self.json_body()
+        bid, name = int(b.get("id", 0)), str(b.get("name", "")).strip()
+        if not name_ok(name):
+            raise Fehler(400, "Spitzname: 2 bis 20 Zeichen, Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.")
+        try:
+            with db() as c:
+                n = c.execute("UPDATE benutzer SET name=? WHERE id=?", (name, bid)).rowcount
+        except sqlite3.IntegrityError:
+            raise Fehler(409, "Diesen Spitznamen gibt es schon.")
+        if not n:
+            raise Fehler(404, "Benutzer nicht gefunden.")
+        self.senden(200, {"ok": True, "name": name})
+
     def api_POST_admin_loeschen(self):
         u = self.admin()
         bid = int(self.json_body().get("id", 0))
@@ -474,6 +489,8 @@ def admin_anlegen(name):
     with db() as c:
         if c.execute("SELECT 1 FROM benutzer WHERE name=?", (name,)).fetchone():
             c.execute("UPDATE benutzer SET hash=?, salz=?, admin=1, muss_wechseln=1 WHERE name=?", (h, s, name))
+            c.execute("DELETE FROM sitzung WHERE benutzer_id=(SELECT id FROM benutzer WHERE name=?)", (name,))
+            c.execute("DELETE FROM sperre WHERE schluessel=?", ("n:" + name.lower(),))
         else:
             c.execute("INSERT INTO benutzer(name,hash,salz,admin,muss_wechseln,erstellt) VALUES(?,?,?,1,1,?)",
                       (name, h, s, int(time.time())))

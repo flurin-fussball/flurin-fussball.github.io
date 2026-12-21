@@ -303,6 +303,7 @@ async function admin(el, info){
     <div class="karte"><h2>Konten (${liste.length})</h2>
       ${liste.map(b => `<div class="benutzer"><span class="nm">${esc(b.name)}${b.admin ? " · Admin" : ""}${b.muss_wechseln ? " · Startpasswort" : ""}</span>
         <span class="hinweis">${b.tipps} Tipps</span>
+        <button class="knopf klein" data-umbenennen="${b.id}" data-name="${esc(b.name)}">Umbenennen</button>
         <button class="knopf klein" data-reset="${b.id}" data-name="${esc(b.name)}">Passwort neu</button>
         ${b.admin ? "" : `<button class="knopf klein rot" data-del="${b.id}" data-name="${esc(b.name)}">Löschen</button>`}</div>`).join("")}
     </div>`;
@@ -314,6 +315,12 @@ async function admin(el, info){
   el.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
     if (!confirm(`Neues Startpasswort für ${b.dataset.name}? Das alte gilt dann nicht mehr.`)) return;
     const r = await api("admin/zuruecksetzen", {id:+b.dataset.reset}); admin(el, `Spitzname: ${b.dataset.name}\nStartpasswort: ${r.startpasswort}`);
+  });
+  el.querySelectorAll("[data-umbenennen]").forEach(b => b.onclick = async () => {
+    const neu = (prompt(`Neuer Spitzname für ${b.dataset.name}:`, b.dataset.name) || "").trim();
+    if (!neu || neu === b.dataset.name) return;
+    try { await api("admin/umbenennen", {id:+b.dataset.umbenennen, name:neu}); if (b.dataset.name === ICH.name) ICH.name = neu; nav(); admin(el, `${b.dataset.name} heisst jetzt ${neu}. Das Passwort bleibt gleich.`); }
+    catch (x) { alert(x.message); }
   });
   el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     if (!confirm(`${b.dataset.name} wirklich löschen? Alle Tipps dieses Kontos werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.`)) return;
