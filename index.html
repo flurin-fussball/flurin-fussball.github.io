@@ -69,6 +69,7 @@ nav.tabs::-webkit-scrollbar{display:none}
   border-bottom:3px solid transparent;
 }
 .tab > span{display:inline-block;transform:skewX(calc(var(--skew) * -1))}
+.tab em{font-style:inherit}
 .tab:hover{color:#fff;background:#1d2a5a}
 a.tab{text-decoration:none;display:inline-block}
 .tab.tipp-link{background:var(--pink);color:#fff;box-shadow:0 0 18px rgba(255,46,136,.45)}
@@ -310,6 +311,34 @@ footer p{margin:0 0 8px}
 .konto-leiste a,.konto-leiste button{font:inherit;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;cursor:pointer;text-decoration:none}
 .konto-leiste a{background:var(--lime);color:#0a0f1f}
 .konto-leiste button{background:transparent;color:var(--muted);border:1px solid var(--line)}
+
+/* ---------- Handy: Menue als feste Leiste unten, alle Reiter immer sichtbar ---------- */
+.tab i{font-style:normal;margin-right:6px}
+.tab .kurz{display:none}
+@media (min-width:641px){
+  nav.tabs{flex-wrap:wrap;overflow:visible}
+}
+@media (min-width:641px) and (max-width:1100px){
+  nav.tabs .knopf-hint{display:none}
+  nav.tabs .tab{padding:10px 13px;font-size:13px}
+}
+@media (max-width:640px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  nav.leiste-unten{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;margin:0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:2px;
+    background:rgba(8,12,28,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);overflow:visible}
+  nav.leiste-unten .tab{transform:none;padding:6px 0 5px;background:transparent;box-shadow:none;border:0;border-radius:12px;
+    font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;font-style:normal;min-width:0;display:flex;justify-content:center;align-items:center}
+  nav.leiste-unten .tab>span{transform:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  nav.leiste-unten .tab i{margin:0;font-size:21px;line-height:1}
+  nav.leiste-unten .tab .voll{display:none}
+  nav.leiste-unten .tab .kurz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  nav.leiste-unten .tab.aktiv{background:rgba(198,255,0,.13);color:var(--lime)}
+  nav.leiste-unten .tab.aktiv i{filter:drop-shadow(0 0 6px rgba(198,255,0,.7))}
+  nav.leiste-unten .knopf-hint{display:none}
+  nav.leiste-unten[hidden]{display:none}
+  nav.leiste-unten .tab.tipp-link{color:var(--pink)}
+}
 </style>
 </head>
 <body>
@@ -327,14 +356,14 @@ footer p{margin:0 0 8px}
   </header>
   <div id="warnung"></div>
 
-  <nav class="tabs" role="tablist">
-    <a class="tab tipp-link" href="https://flurin-tipp.tail7099f2.ts.net/" rel="noopener"><span>🎯 Tippspiel</span></a>
+  <nav class="tabs leiste-unten" role="tablist" aria-label="Bereiche">
+    <a class="tab tipp-link" href="https://flurin-tipp.tail7099f2.ts.net/" rel="noopener"><span><i>🎯</i><em class="voll">Tippspiel</em><em class="kurz">Tippspiel</em></span></a>
     <span class="knopf-hint">LB</span>
-    <button class="tab aktiv" data-tab="resultate"><span>Resultate</span></button>
-    <button class="tab" data-tab="spielplan"><span>Spielplan</span></button>
-    <button class="tab" data-tab="tabellen"><span>Tabellen</span></button>
-    <button class="tab" data-tab="meine"><span>★ Meine Teams</span></button>
-    <button class="tab" data-tab="arena"><span>🎮 Arena</span></button>
+    <button class="tab aktiv" data-tab="resultate"><span><i>⚽</i><em class="voll">Resultate</em><em class="kurz">Resultate</em></span></button>
+    <button class="tab" data-tab="spielplan"><span><i>📅</i><em class="voll">Spielplan</em><em class="kurz">Spielplan</em></span></button>
+    <button class="tab" data-tab="tabellen"><span><i>📊</i><em class="voll">Tabellen</em><em class="kurz">Tabellen</em></span></button>
+    <button class="tab" data-tab="meine"><span><i>★</i><em class="voll">Meine Teams</em><em class="kurz">Meine</em></span></button>
+    <button class="tab" data-tab="arena"><span><i>🎮</i><em class="voll">Arena</em><em class="kurz">Arena</em></span></button>
     <span class="knopf-hint">RB</span>
   </nav>
 

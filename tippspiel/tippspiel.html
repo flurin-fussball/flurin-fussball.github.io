@@ -35,6 +35,7 @@ nav::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;padding:11px 16px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:14px;
   background:var(--panel2);transform:skewX(var(--skew));color:var(--muted)}
 .tab>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
+.tab em{font-style:inherit}
 .tab.aktiv{background:var(--pink);color:#fff;box-shadow:0 0 22px rgba(255,46,136,.55)}
 .karte{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);margin:8px 0;padding:14px;
   clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
@@ -96,6 +97,27 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:v
 .abz b{display:block;margin-top:6px;font-size:14px;text-transform:uppercase;font-style:italic}
 .abz small{display:block;opacity:.7;font-size:12px;margin-top:4px;line-height:1.35}
 .abz.zu{opacity:.45}.abz.zu .emo{filter:grayscale(1)}
+
+/* ---------- Handy: Menue als feste Leiste unten, alle Reiter immer sichtbar ---------- */
+.tab i{font-style:normal;margin-right:6px}
+.tab .kurz{display:none}
+@media (min-width:641px){nav.leiste-unten{flex-wrap:wrap;overflow:visible}}
+@media (max-width:640px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  nav.leiste-unten{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;margin:0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:2px;
+    background:rgba(8,12,28,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);overflow:visible}
+  nav.leiste-unten .tab{transform:none;padding:6px 0 5px;background:transparent;box-shadow:none;border:0;border-radius:12px;
+    font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;font-style:normal;min-width:0;display:flex;justify-content:center;align-items:center}
+  nav.leiste-unten .tab>span{transform:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  nav.leiste-unten .tab i{margin:0;font-size:21px;line-height:1}
+  nav.leiste-unten .tab .voll{display:none}
+  nav.leiste-unten .tab .kurz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  nav.leiste-unten .tab.aktiv{background:rgba(255,46,136,.16);color:var(--pink)}
+  nav.leiste-unten .tab.aktiv i{filter:drop-shadow(0 0 6px rgba(255,46,136,.7))}
+  nav.leiste-unten .knopf-hint{display:none}
+  nav.leiste-unten[hidden]{display:none}
+}
 </style>
 </head>
 <body>
@@ -200,10 +222,13 @@ function passwortSeite(pflicht){
 
 /* ---- Navigation ---- */
 function nav(){
-  const tabs = [["tippen","Tippen"],["resultate","Meine Punkte"],["rangliste","🏆 Rangliste"],["abzeichen","🏅 Abzeichen"],["konto","Konto"]];
-  if (ICH.admin) tabs.push(["admin","Admin"]);
+  const tabs = [["tippen","✍️","Tippen","Tippen"],["resultate","📈","Meine Punkte","Punkte"],["rangliste","🏆","Rangliste","Rangliste"],
+                ["abzeichen","🏅","Abzeichen","Abzeichen"],["konto","👤","Konto","Konto"]];
+  if (ICH.admin) tabs.push(["admin","🛠️","Admin","Admin"]);
   $("#nav").hidden = false;
-  $("#nav").innerHTML = tabs.map(([k,t]) => `<button class="tab${k === tab ? " aktiv" : ""}" data-tab="${k}"><span>${t}</span></button>`).join("");
+  $("#nav").className = "leiste-unten";
+  $("#nav").style.setProperty("--n", tabs.length);
+  $("#nav").innerHTML = tabs.map(([k,ico,voll,kurz]) => `<button class="tab${k === tab ? " aktiv" : ""}" data-tab="${k}"><span><i>${ico}</i><em class="voll">${voll}</em><em class="kurz">${kurz}</em></span></button>`).join("");
   $("#ich").innerHTML = `<b>${esc(ICH.name)}</b><button id="aus">Abmelden</button>`;
   $("#aus").onclick = async () => { await api("logout", {}); ICH = null; loginSeite(); };
 }
