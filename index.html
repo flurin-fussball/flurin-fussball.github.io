@@ -107,6 +107,14 @@ a.tab{text-decoration:none;display:inline-block}
 .land-liste .liga-kopf{background:var(--panel);margin-top:6px}
 .land-liste .liga{margin:0}
 .pfeil{transition:.2s;color:var(--muted)}
+.liga.mit-pin{position:relative}
+.liga.mit-pin > .liga-kopf{padding-right:52px;min-height:40px}
+.liga > .pin{position:absolute;top:0;right:0;width:46px;height:40px;border:0;background:none;font-size:18px;cursor:pointer;z-index:1;
+  filter:grayscale(1);opacity:.35;transition:.15s}
+.liga > .pin:hover{opacity:.7}
+.liga > .pin.an{filter:none;opacity:1;text-shadow:0 0 12px rgba(255,210,63,.8)}
+.liga.gepinnt > .liga-kopf{border-left-color:var(--gold)}
+.chip.gepinnt{border-color:var(--gold)}
 .offen > .liga-kopf .pfeil{transform:rotate(90deg)}
 
 /* ---------- Spielkarte ---------- */
@@ -691,10 +699,30 @@ function karte(s){
 const sternKnopf = (id, name) => { const an = istFavTeam(id, name);
   return `<button class="stern${an ? " an" : ""}" data-fav="${esc(name)}" data-fav-id="${id ?? ""}" aria-label="Lieblingsteam">${an ? "★" : "☆"}</button>`; };
 
+/* ---- Angepinnte Ligen (nur im eigenen Browser gespeichert) ---- */
+const KEY_LIGEN = "ff_ligen";
+let ligaPins = lies(KEY_LIGEN, []).map(String);
+// Tabellen der Nationalteams gehoeren zu diesen Wettbewerben bei den Resultaten
+const LIGA_VON = {9051:5, 9052:5, 9053:5, 9054:5, 9061:1040, 9062:1040, 9063:1040, 9070:960, 9080:8};
+const spielLiga = id => String(LIGA_VON[id] || id);
+const pinRang = lid => ligaPins.findIndex(p => p === String(lid) || spielLiga(p) === String(lid));
+const ligaGepinnt = lid => pinRang(lid) >= 0;
+const tabelleGepinnt = tid => ligaPins.includes(String(tid)) || ligaPins.includes(spielLiga(tid));
+function pinUmschalten(id, art){
+  id = String(id);
+  const an = art === "tabelle" ? tabelleGepinnt(id) : ligaGepinnt(id);
+  if (an) ligaPins = ligaPins.filter(p => p !== id && p !== spielLiga(id) && spielLiga(p) !== id);
+  else ligaPins.push(id);
+  schreib(KEY_LIGEN, ligaPins);
+  return !an;
+}
+const pinKnopf = (id, art) => { const an = art === "tabelle" ? tabelleGepinnt(id) : ligaGepinnt(id);
+  return `<button class="pin${an ? " an" : ""}" data-pin="${id}" data-pin-art="${art}" aria-label="${an ? "Liga lösen" : "Liga anpinnen"}" title="${an ? "Angepinnt: kommt zuerst. Tippen zum Lösen." : "Anpinnen: diese Liga kommt dann immer zuerst"}">📌</button>`; };
+
 function ligaBlock(lid, spiele, {klappbar = false} = {}){
   const L = D.ligen[lid] || {};
   const auf = !klappbar || offeneLaender.has(String(lid));
-  return `<section class="liga${istTop(+lid) ? " top" : ""}${klappbar && auf ? " offen" : ""}">
+  return `<section class="liga mit-pin${istTop(+lid) || ligaGepinnt(lid) ? " top" : ""}${ligaGepinnt(lid) ? " gepinnt" : ""}${klappbar && auf ? " offen" : ""}">${pinKnopf(lid, "liga")}
     <button class="liga-kopf" ${klappbar ? `data-land="${lid}"` : "disabled"}>
       <span class="fl">${flagge(L.f)}</span><span>${esc(L.n)}</span>
       <span class="land">${esc(landName(L))}${klappbar ? ` · ${spiele.length} <span class="pfeil">▶</span>` : ""}</span>
@@ -709,6 +737,8 @@ function gruppiere(spiele){
 }
 function sortiereLigen(ids){
   return [...ids].sort((a, b) => {
+    const pa = pinRang(a), pb = pinRang(b);
+    if (pa >= 0 || pb >= 0) return (pa < 0 ? 999 : pa) - (pb < 0 ? 999 : pb);
     const ta = D.top.indexOf(a), tb = D.top.indexOf(b);
     if (ta >= 0 || tb >= 0) return (ta < 0 ? 99 : ta) - (tb < 0 ? 99 : tb);
     const la = D.ligen[a] || {}, lb = D.ligen[b] || {};
@@ -789,7 +819,7 @@ function resultate(){
   if (!tage.length) return `<div class="leer">Noch keine Spiele geladen.</div>`;
   if (!tagWahl || !tage.includes(tagWahl)) tagWahl = tage.includes(heute()) ? heute() : tage[tage.length - 1];
   const spiele = D.spiele.filter(s => tagVon(s.t) === tagWahl && passtSuche(s));
-  const top = spiele.filter(s => istTop(s.l) || istFav(s));
+  const top = spiele.filter(s => istTop(s.l) || istFav(s) || ligaGepinnt(s.l));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
   let html = radioKarte() + zeitungKarte() + appKarte() + `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
@@ -804,8 +834,9 @@ function resultate(){
   if (suche) html += `<div class="st-kopf" style="margin-top:14px">⚽ Spiele am ${esc(tagName(tagWahl))}</div>`;
   const ids = sortiereLigen(g.keys());
   if (ansicht === "alle" && !suche){
-    const topIds = ids.filter(i => istTop(i)), rest = ids.filter(i => !istTop(i));
+    const topIds = ids.filter(i => istTop(i) || ligaGepinnt(i)), rest = ids.filter(i => !istTop(i) && !ligaGepinnt(i));
     html += topIds.map(i => ligaBlock(i, g.get(i))).join("");
+    if (!ligaPins.length) html += `<p class="quelle" style="margin:14px 0 0">Tipp: Mit 📌 rechts neben einer Liga pinnst du sie an. Dann kommt sie immer zuerst, auch bei «Top-Ligen» und im Spielplan.</p>`;
     html += `<div class="land-liste">${rest.map(i => ligaBlock(i, g.get(i), {klappbar:true})).join("")}</div>`;
   } else {
     html += ids.map(i => ligaBlock(i, g.get(i))).join("");
@@ -813,7 +844,7 @@ function resultate(){
   return html;
 }
 function spielplan(){
-  const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s) || suche) && passtSuche(s));
+  const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s) || ligaGepinnt(s.l) || suche) && passtSuche(s));
   let html = `<div class="leiste"><input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(sucheFeld)}"></div>`;
   const treffer = suchTreffer();
   html += treffer;
@@ -832,15 +863,16 @@ let tabWahl = null;
 function tabellen(){
   const ids = (D.tabellen_reihe || Object.keys(D.tabellen || {})).filter(id => (D.tabellen || {})[id]);
   if (!ids.length) return gesperrt("Tabellen", "Die Tabellen werden gerade geladen. Schau später wieder vorbei.");
-  if (!tabWahl || !D.tabellen[tabWahl]) tabWahl = ids.includes("207") ? "207" : ids[0];
+  if (!tabWahl || !D.tabellen[tabWahl]) tabWahl = ids.find(tabelleGepinnt) || (ids.includes("207") ? "207" : ids[0]);
   const T = D.tabellen[tabWahl];
   const name = id => { const x = D.tabellen[id]; return (x.name || (D.ligen[id] || {}).n || "Liga"); };
   const fl = id => flagge(D.tabellen[id].f || (D.ligen[id] || {}).f);
-  const chip = id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`;
-  const klubs = ids.filter(id => !D.tabellen[id].national), nat = ids.filter(id => D.tabellen[id].national);
+  const chip = id => `<button class="chip${id === tabWahl ? " aktiv" : ""}${tabelleGepinnt(id) ? " gepinnt" : ""}" data-tabelle="${id}"><span>${tabelleGepinnt(id) ? "📌 " : ""}${fl(id)} ${esc(name(id))}</span></button>`;
+  const pinZuerst = l => [...l.filter(tabelleGepinnt), ...l.filter(id => !tabelleGepinnt(id))];
+  const klubs = pinZuerst(ids.filter(id => !D.tabellen[id].national)), nat = pinZuerst(ids.filter(id => D.tabellen[id].national));
   let html = `<div class="leiste scroll">${klubs.map(chip).join("")}</div>`;
   if (nat.length) html += `<div class="leiste scroll nat-leiste"><span class="nat-titel">🌍 Nationalteams</span>${nat.map(chip).join("")}</div>`;
-  html += `<section class="liga top"><div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
+  html += `<section class="liga top mit-pin${tabelleGepinnt(tabWahl) ? " gepinnt" : ""}">${pinKnopf(tabWahl, "tabelle")}<div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
     ${T.gruppen.map((g, gi) => `${T.gnamen && T.gnamen[gi] ? `<h3 class="gruppe-titel">${esc(T.gnamen[gi])}</h3>` : ""}<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
     ${g.map(r => `<tr${istFavTeam(null, r.team) ? ' class="fav"' : ""}><td><span class="rang">${r.rang}</span></td><td class="t">${r.platzhalter ? `<span class="t-zelle"><span class="tab-team"><span class="wappen platz">?</span><span class="platz-name">${esc(platzName(r.team))}</span></span></span>` : `<span class="t-zelle">${sternKnopf(null, r.team)}<button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(anzeigeName(r.team, T.frauen))}</button></span>`}</td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
     </table>`).join("")}
@@ -1531,6 +1563,8 @@ document.addEventListener("click", e => {
   const au = e.target.closest("[data-ansage],[data-radio]");
   if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
+  const pn = e.target.closest("[data-pin]");
+  if (pn){ e.stopPropagation(); if (pinUmschalten(pn.dataset.pin, pn.dataset.pinArt)) konfetti(pn); zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
   const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }
 });
@@ -1568,7 +1602,7 @@ function serie(){
 /* ---- News: neu seit dem letzten Besuch ---- */
 function news(){
   const gesehen = lies(KEY_SEEN, null);
-  const relevant = D.spiele.filter(s => FERTIG.has(s.s) && (istTop(s.l) || istFav(s)));
+  const relevant = D.spiele.filter(s => FERTIG.has(s.s) && (istTop(s.l) || istFav(s) || ligaGepinnt(s.l)));
   const sig = s => `${s.gh}:${s.ga}`;
   const neu = gesehen ? relevant.filter(s => gesehen[s.id] !== sig(s)) : [];
   const jetzt = {}; for (const s of relevant) jetzt[s.id] = sig(s);
