@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#070b1a">
 <meta name="robots" content="noindex">
 <title>Flurin Fussball</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="symbole/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fussball">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <style>
 :root{
@@ -339,6 +345,87 @@ footer p{margin:0 0 8px}
   nav.leiste-unten[hidden]{display:none}
   nav.leiste-unten .tab.tipp-link{color:var(--pink)}
 }
+
+/* ---------- Wer wird Meister? ---------- */
+.prog{margin-top:22px}
+.prog h2{font-style:italic;text-transform:uppercase;margin:0 0 4px;font-size:18px}
+.prog .unter{color:var(--muted);font-size:13px;margin:0 0 10px}
+.prog table{width:100%;border-collapse:collapse;font-size:14px}
+.prog th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right;padding:6px 4px;white-space:nowrap}
+.prog th.t,.prog td.t{text-align:left}
+.prog td{padding:6px 4px;border-bottom:1px solid #1a2348;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog td.t{white-space:normal}
+.prog .balken{position:relative;min-width:84px}
+.prog .balken i{position:absolute;left:0;top:5px;bottom:5px;background:linear-gradient(90deg,var(--lime),#7dffa8);opacity:.28;border-radius:2px}
+.prog .balken b{position:relative;color:var(--lime)}
+.prog .trend{font-size:11px;margin-left:4px}
+.prog .trend.up{color:#7dffa8}.prog .trend.ab{color:var(--pink)}
+.prog .rot{color:#ff8fb3}
+@media (max-width:520px){
+  .prog table{font-size:13px}
+  .prog th,.prog td{padding:6px 2px}
+  .prog th{font-size:9px;letter-spacing:.03em}
+  .prog .balken{min-width:58px}
+  .prog .tab-team .wappen{display:none}
+}
+.prog-zeile{margin-top:10px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.prog-zeile b{color:var(--lime)}
+
+/* ---------- Team-Duell ---------- */
+.duell-knopf{margin-top:6px;border:1px solid var(--line);background:var(--bg);color:var(--cyan);font:inherit;font-size:11px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;padding:4px 8px;cursor:pointer}
+.duell-kopf{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:4px 0 10px}
+.duell-kopf .wappen{width:56px;height:56px;margin:0 auto 6px}
+.duell-kopf b{display:block;font-size:16px;font-style:italic;text-transform:uppercase;line-height:1.15}
+.duell-kopf small{color:var(--muted);font-size:11px}
+.vs{font-size:34px;font-weight:900;font-style:italic;color:var(--pink);text-shadow:0 0 18px rgba(255,46,136,.6)}
+.vgl{padding:8px 0;border-bottom:1px solid #1a2348}
+.vgl .z{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.vgl .z>span:first-child{text-align:left}.vgl .z>span:last-child{text-align:right}
+.vgl .l{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.vgl .w{font-weight:900;font-size:16px}
+.vgl .w.besser{color:var(--lime)}
+.vgl .form{flex-wrap:nowrap;gap:3px}.vgl .form .f{min-width:21px;padding:2px 4px;font-size:12px}
+.vgl .kraft2{display:flex;height:5px;margin-top:6px;background:#1a2348}
+.vgl .kraft2 i{display:block;background:var(--lime)}.vgl .kraft2 i+i{background:var(--cyan)}
+.tipp3{display:flex;height:26px;margin:8px 0 4px;font-size:12px;font-weight:900;color:#0a0f1f;overflow:hidden}
+.tipp3 i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:0}
+.tipp3 .a{background:var(--lime)}.tipp3 .x{background:#8c96c4}.tipp3 .b{background:var(--cyan)}
+.team-suche{width:100%;margin:6px 0 10px}
+.team-liste button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #1a2348;background:none;color:inherit;
+  font:inherit;padding:8px 2px;cursor:pointer}
+.team-liste button:hover{background:var(--panel2)}
+.team-liste .wappen{width:26px;height:26px;font-size:8px}
+
+/* ---------- Wochen-Zeitung ---------- */
+.zeitung-karte{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:linear-gradient(90deg,#4a3a12,var(--panel));border:1px solid var(--line);padding:12px 14px;margin:-4px 0 14px}
+.zeitung-karte .ic{flex:none;width:52px;height:52px;border-radius:50%;background:#ffd54a;color:#0a0f1f;font-size:26px;display:grid;place-items:center}
+.zeitung-karte b{display:block;font-size:16px}.zeitung-karte small{color:var(--muted);font-size:12px}
+.blatt .kopfzeile{text-align:center;border-bottom:3px double #ffd54a;padding-bottom:8px;margin:0 26px 10px}
+.blatt .kopfzeile h2{font-family:Georgia,"Times New Roman",serif;font-style:normal;text-transform:none;font-size:clamp(24px,7vw,34px);margin:0;color:#ffd54a;letter-spacing:.01em}
+.blatt .kopfzeile small{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.blatt article{padding:12px 0;border-bottom:1px solid #1a2348}
+.blatt article h3{margin:0 0 6px}
+.blatt .schlag{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:700;line-height:1.2;margin:2px 0 4px}
+.blatt p{margin:4px 0;font-size:15px;line-height:1.45}
+.blatt .zahlenreihe{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.blatt .podest{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:8px 0 2px}
+.blatt .podest div{flex:1;max-width:150px;text-align:center;background:var(--bg);border:1px solid var(--line);padding:8px 4px}
+.blatt .podest div:first-child{order:2;border-color:#ffd54a;padding-top:16px}
+.blatt .podest div:nth-child(2){order:1}.blatt .podest div:nth-child(3){order:3}
+.blatt .podest em{display:block;font-style:normal;font-size:22px}
+.blatt .podest b{display:block;font-size:13px}.blatt .podest small{color:var(--muted);font-size:11px}
+
+/* ---------- App aufs Handy ---------- */
+.app-karte{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);padding:8px 10px;margin:-4px 0 14px;font-size:13px;color:var(--muted)}
+.app-karte img{width:34px;height:34px;border-radius:8px}
+.app-karte button{font:inherit;cursor:pointer}
+.app-karte .los{margin-left:auto;border:0;background:var(--cyan);color:#0a0f1f;font-weight:900;padding:7px 10px;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+.app-karte .weg{border:0;background:none;color:var(--muted);font-size:18px;padding:2px 4px}
+.schritte{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.schritte li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #1a2348;font-size:15px}
+.schritte li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#0a0f1f;font-weight:900;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -482,7 +569,7 @@ function karte(s){
   return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
     <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
       <div class="team ${hS}">${sternKnopf(s.hi)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(s.h)}</button></div>
-      <div class="resultat">${mitte}<div>${statusHtml(s)}</div></div>
+      <div class="resultat">${mitte}<div>${statusHtml(s)}</div>${!gespielt && !LIVE.has(s.s) && tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<button class="duell-knopf" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}">⚔️ Duell</button>` : ""}</div>
       <div class="team gast ${aS}">${sternKnopf(s.ai)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(s.a)}</button></div>
     </div>
     ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
@@ -533,7 +620,7 @@ function resultate(){
   const top = spiele.filter(s => istTop(s.l) || istFav(s));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
-  let html = radioKarte() + `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
+  let html = radioKarte() + zeitungKarte() + appKarte() + `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
     <div class="leiste">
       <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
@@ -581,6 +668,7 @@ function tabellen(){
       <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
       ${T.torjaeger.slice(0, 10).map(r => `<tr><td><span class="rang">${r.rang ?? ""}</span></td><td class="t">${esc(r.name)}</td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td class="p">${r.tore}</td></tr>`).join("")}
       </table>` : ""}
+    <div id="prognose"></div>
     ${T.quelle === "Wikipedia" ? `<p class="quelle">Quelle: <a href="${esc(T.url)}" target="_blank" rel="noopener">Wikipedia, «${esc(T.artikel)}»</a>, Lizenz CC BY-SA 4.0. Von Freiwilligen gepflegt, ohne Gewähr.</p>` : ""}
   </section>`;
   return html;
@@ -600,6 +688,7 @@ function zeichne(){
   const fokus = document.activeElement && document.activeElement.id === "suche";
   el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
   if (tab === "arena") arenaFuellen();
+  if (tab === "tabellen") prognoseFuellen();
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
@@ -623,6 +712,7 @@ function tabellenZeile(key, lid){
 }
 async function steckbrief(name, lid){
   statistik(st => st.steckbriefe = (st.steckbriefe || 0) + 1);
+  document.querySelectorAll(".brief-hg").forEach(x => x.remove());
   const key = teamKey(name);
   const tz = tabellenZeile(key, lid);
   const anzeige = tz ? tz.r.team : name;
@@ -635,7 +725,7 @@ async function steckbrief(name, lid){
   const esc_ = e => { if (e.key === "Escape") zu(); };
   document.addEventListener("keydown", esc_);
   hg.addEventListener("click", e => { if (e.target === hg || e.target.closest(".zu")) zu(); });
-  const [archiv, kal] = await Promise.all([lade("archiv.json"), lade("kalender.json")]);
+  const [archiv, kal, prog] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json")]);
   const jetzt = Date.now() / 1000;
   const letzte = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const naechste = (kal.spiele || []).filter(z => (z[5] === key || z[6] === key) && z[2] > jetzt - 3*3600).sort((a, b) => a[2] - b[2]).slice(0, 5);
@@ -651,6 +741,8 @@ async function steckbrief(name, lid){
       <div class="kachel"><b>${r.pkt}</b><span>Punkte</span></div>
       <div class="kachel"><b>${r.s ?? "–"}-${r.u ?? "–"}-${r.n ?? "–"}</b><span>S-U-N</span></div>
       <div class="kachel"><b>${r.td > 0 ? "+" : ""}${r.td ?? "–"}</b><span>Tordiff.</span></div></div>`;
+    const pl = ((prog.ligen || {})[tz.id] || {}), pt = (pl.teams || []).find(t => t.key === key);
+    if (pt) h += `<div class="prog-zeile">🔮 Chance auf Platz 1: <b>${prozent(pt.p1)}</b> · ${esc(pl.zonen.oben_text)}: <b>${prozent(pt.oben)}</b> · ${esc(pl.zonen.unten_text)}: <b>${prozent(pt.unten)}</b></div>`;
   }
   if (letzte.length){
     const erg = z => { const heim = z[6] === key, f = heim ? z[4] : z[5], g = heim ? z[5] : z[4]; return {f, g, k: f > g ? "S" : f < g ? "N" : "U", gegner: heim ? z[3] : z[2], heim}; };
@@ -667,6 +759,7 @@ async function steckbrief(name, lid){
   const kalUrl = TIPP.replace("https://", "") + "/kalender/" + encodeURIComponent(key) + ".ics";
   h += `<div class="bknoepfe">
     ${teamId ? `<button class="haupt" data-fav="${teamId}"><span>${fav.has(teamId) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span></button>` : ""}
+    <button data-vergleich="${esc(anzeige)}" data-lid="${tz ? tz.id : lid}"><span>⚔️ Vergleichen</span></button>
     ${naechste.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
     ${tz && tz.r.wiki ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tz.r.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>Wikipedia</span></a>` : ""}
   </div>
@@ -722,6 +815,9 @@ const ABZEICHEN = [
   {id:"scout",  emo:"🔍", titel:"Scout",            text:"10 Team-Steckbriefe angeschaut", ok: x => (x.st.steckbriefe || 0) >= 10},
   {id:"tab10",  emo:"📊", titel:"Tabellen-Profi",   text:"10 verschiedene Tabellen angeschaut", ok: x => (x.st.tabellen || []).length >= 10},
   {id:"live",   emo:"🔴", titel:"Live dabei",       text:"Ein Spiel live mitverfolgt", ok: x => x.st.live === 1},
+  {id:"app",    emo:"📲", titel:"App-Profi",        text:"Die Seite als App auf dem Handy geöffnet", ok: x => (x.st.app || 0) >= 1},
+  {id:"duell",  emo:"⚔️", titel:"Fachsimpler",      text:"5 Team-Duelle angeschaut", ok: x => (x.st.duelle || 0) >= 5},
+  {id:"zeitung",emo:"📰", titel:"Zeitungsleser",    text:"Die Wochen-Zeitung gelesen", ok: x => (x.st.zeitung || 0) >= 1},
   {id:"radio",  emo:"📻", titel:"Radio-Hörer",      text:"Das Morgen-Radio angehört", ok: x => (x.st.radio || 0) >= 1},
   {id:"stadion",emo:"📣", titel:"Stadion-Stimmung", text:"10 Tor-Ansagen angehört", ok: x => (x.st.ansagen || 0) >= 10},
   {id:"quiz1",  emo:"🧠", titel:"Quiz-Starter",     text:"Das erste Quiz gelöst", ok: x => x.q.tage >= 1},
@@ -778,6 +874,7 @@ async function abgleichen(){
     }
     if (!r.ok) return;
     const j = await r.json(), st = j.stand || {};
+    if (j.tippwoche) TIPPWOCHE = j.tippwoche;
     const roh = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };   // ohne neuen Abgleich
     roh(KEY_ABZ, st.abz || {}); roh(KEY_QUIZ, st.quiz || {}); roh(KEY_ELFER, st.elfer || {}); roh(KEY_STAT, st.stats || {}); roh(KEY_BESUCH, st.besuch || {});
     const warNeu = konto.neu;
@@ -965,6 +1062,230 @@ function abzeichenZeigen(el){
     <div class="abz-gitter">${ABZEICHEN.map(a => `<div class="abz${hat[a.id] ? (hat[a.id] === heute() ? " neu" : "") : " zu"}"><div class="emo">${hat[a.id] ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}${hat[a.id] ? `<br>✓ ${datum(hat[a.id])}` : ""}</small></div>`).join("")}</div>`;
 }
 
+/* ---- App aufs Handy ---- */
+let installHilfe = null;
+const alsApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const istIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installHilfe = e; if (tab === "resultate") zeichne(); });
+window.addEventListener("appinstalled", () => { statistik(st => st.app = 1); installHilfe = null; zeichne(); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if (alsApp()) setTimeout(() => statistik(st => st.app = 1), 1500);
+function appKarte(){
+  if (alsApp() || lies("ff_app_weg", false)) return "";
+  if (!installHilfe && !(istIOS() || matchMedia("(pointer: coarse)").matches)) return "";
+  return `<div class="app-karte"><img src="symbole/icon-192.png" alt=""><span>Flurin Fussball als <b style="color:var(--text)">App</b> auf den Startbildschirm</span>
+    <button class="los" data-app-install>Installieren</button><button class="weg" data-app-weg aria-label="Hinweis ausblenden">✕</button></div>`;
+}
+async function appInstallieren(){
+  if (installHilfe){ installHilfe.prompt(); const w = await installHilfe.userChoice.catch(() => ({})); if (w.outcome === "accepted") statistik(st => st.app = 1); installHilfe = null; zeichne(); return; }
+  const f = fenster("App installieren");
+  const ios = istIOS();
+  f.inhalt.innerHTML = `<h2 style="font-style:italic;text-transform:uppercase;margin:0 30px 6px 0">📲 Als App installieren</h2>
+    <p>So kommt Flurin Fussball mit eigenem Symbol auf den Startbildschirm:</p>
+    <ol class="schritte">${ios
+      ? `<li>Die Seite in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Viereck mit Pfeil nach oben).</li><li><b>«Zum Home-Bildschirm»</b> wählen (eventuell etwas nach unten scrollen).</li><li>Oben rechts auf <b>«Hinzufügen»</b> tippen.</li>`
+      : `<li>Oben rechts im Browser auf das <b>Menü</b> (drei Punkte) tippen.</li><li><b>«App installieren»</b> oder <b>«Zum Startbildschirm hinzufügen»</b> wählen.</li><li>Mit <b>«Installieren»</b> bestätigen.</li>`}</ol>
+    <p class="quelle">Die App ist dieselbe Seite, nur ohne Browser-Leiste. Ohne Internet zeigt sie die zuletzt geladenen Resultate.</p>`;
+}
+
+/* ---- Wochen-Zeitung (zeitung.json, montags auf dem M5 geschrieben) ---- */
+let ZEITUNG = null, TIPPWOCHE = null;
+async function holeZeitung(){
+  const z = await lade("zeitung.json");
+  if (!z || !z.datum || (Date.now() - Date.parse(z.datum + "T00:00:00")) > 8 * 86400e3) return;
+  ZEITUNG = z;
+  if (tab === "resultate" && !document.querySelector(".brief-hg")) zeichne();
+}
+function zeitungKarte(){
+  if (!ZEITUNG) return "";
+  const neu = lies("ff_zeitung_gelesen", "") !== ZEITUNG.datum;
+  return `<button class="zeitung-karte" data-zeitung><span class="ic">📰</span><span><b>Wochen-Zeitung${neu ? ` <span class="neu-punkt" style="color:var(--pink)">● neu</span>` : ""}</b>
+    <small>KW ${ZEITUNG.kw} · Schlagzeilen, Torjäger der Woche, Meister-Rechner${AUDIO && AUDIO.woche && AUDIO.woche.datum === ZEITUNG.datum ? " · mit Wochen-Radio" : ""}</small></span></button>`;
+}
+function zeitungZeigen(){
+  const z = ZEITUNG;
+  statistik(st => { st.zeitung = (st.zeitung || 0) + 1; });
+  try { localStorage.setItem("ff_zeitung_gelesen", JSON.stringify(z.datum)); } catch {}
+  const f = fenster("Wochen-Zeitung");
+  const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"}).format(new Date(t*1000));
+  const mannschaft = (n, l) => `<button class="tab-team link" data-team="${esc(n)}"${l ? ` data-lid="${l}"` : ""}>${esc(n)}</button>`;
+  const w = AUDIO && AUDIO.woche && AUDIO.woche.datum === z.datum ? AUDIO.woche : null;
+  let h = `<div class="blatt"><div class="kopfzeile"><h2>Flurins Fussball-Woche</h2><small>${esc(z.titel)}</small></div>`;
+  if (w){
+    const dauer = `${Math.floor(w.dauer / 60)}:${String(w.dauer % 60).padStart(2, "0")}`;
+    h += `<div class="radio" style="margin:6px 0 4px"><button class="play" data-radio="${esc(w.datei)}" aria-label="Wochen-Radio abspielen">▶</button>
+      <div class="rt"><b>📻 Wochen-Radio</b><small>${dauer} Min. · die Zeitung zum Anhören</small></div></div>`;
+  }
+  for (const a of z.artikel){
+    if (a.art === "schlagzeile") h += `<article><h3>${esc(a.titel)}</h3><div class="schlag">${esc(a.text)}</div></article>`;
+    else if (a.art === "torfestival") h += `<article><h3>⚽ ${esc(a.titel)}</h3><p>${esc(a.text)}</p></article>`;
+    else if (a.art === "torjaeger") h += `<article><h3>👟 ${esc(a.titel)}</h3><div class="podest">${a.liste.map((t, i) => `<div><em>${["🥇","🥈","🥉"][i]}</em><b>${esc(t.name)}</b><small>${esc(t.team)} · ${t.tore} ${t.tore === 1 ? "Tor" : "Tore"}</small></div>`).join("")}</div></article>`;
+    else if (a.art === "schweiz") h += `<article><h3>🇨🇭 ${esc(a.titel)}</h3>${a.resultate.map(r => `<div class="bzeile"><span>${esc(r.h)} gegen ${esc(r.a)}</span><b>${r.gh}:${r.ga}</b></div>`).join("")}${a.text ? `<p>${esc(a.text)}</p>` : ""}</article>`;
+    else if (a.art === "spitze") h += `<article><h3>🏔️ ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.liga)}: ${mannschaft(x.team)}</span><span class="d">${x.pkt} Pkt, ${x.abstand === 0 ? "punktgleich mit " + esc(x.zweiter) : x.abstand + " vor " + esc(x.zweiter)}</span></div>`).join("")}</article>`;
+    else if (a.art === "meister") h += `<article><h3>🔮 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.liga)}: ${mannschaft(x.team)}</span><b>${prozent(x.p1)}</b></div>`).join("")}
+      ${a.beweger ? `<p>Grösste Bewegung der Woche: <b>${esc(a.beweger.team)}</b> (${esc(a.beweger.liga)}) von ${prozent(a.beweger.vor)} auf ${prozent(a.beweger.jetzt)}.</p>` : ""}
+      <p class="quelle">Chance auf Platz 1 laut Meister-Rechner (Tabellen-Seite).</p></article>`;
+    else if (a.art === "vorschau") h += `<article><h3>📅 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.h)} (${x.rh}.) gegen ${esc(x.a)} (${x.ra}.)</span><span class="d">${datum(x.t)}, ${zeitVon(x.t)}</span></div>`).join("")}</article>`;
+  }
+  if (TIPPWOCHE && TIPPWOCHE.liste && TIPPWOCHE.liste.length){
+    h += `<article><h3>🎯 Tippspiel der Woche</h3>${TIPPWOCHE.liste.map((x, i) => `<div class="bzeile"><span>${i === 0 || x.pkt === TIPPWOCHE.liste[0].pkt ? "🏆 " : ""}${x.ich ? "<b>" : ""}${esc(x.name)}${x.ich ? " (du)</b>" : ""}</span><b>${x.pkt} Pkt</b></div>`).join("")}
+      <p class="quelle">Nur sichtbar auf Geräten, die mit einem Tippspiel-Konto verbunden sind.</p></article>`;
+  }
+  h += `<div class="zahlenreihe"><div class="kachel"><b>${z.zahlen.spiele}</b><span>Spiele erfasst</span></div><div class="kachel"><b>${z.zahlen.tore}</b><span>Tore</span></div></div>
+    <p class="quelle" style="margin-top:12px">Automatisch aus den Resultaten der Woche geschrieben (API-Football, OpenLigaDB, Wikipedia). ${esc(z.hinweis || "")} Angaben ohne Gewähr.</p></div>`;
+  f.inhalt.innerHTML = h;
+  pruefeAbzeichen();
+  if (tab === "resultate") zeichne();
+}
+
+/* ---- Team-Duell ---- */
+function fenster(titel){
+  document.querySelectorAll(".brief-hg").forEach(x => x.remove());
+  const hg = document.createElement("div");
+  hg.className = "brief-hg";
+  hg.innerHTML = `<div class="brief" role="dialog" aria-modal="true" aria-label="${esc(titel)}"><button class="zu" aria-label="Schliessen">✕</button><div class="brief-inhalt">Lade …</div></div>`;
+  document.body.appendChild(hg);
+  const zu = () => { hg.remove(); document.removeEventListener("keydown", taste); };
+  const taste = e => { if (e.key === "Escape") zu(); };
+  document.addEventListener("keydown", taste);
+  hg.addEventListener("click", e => { if (e.target === hg || e.target.closest(".zu")) zu(); });
+  return {hg, inhalt: hg.querySelector(".brief-inhalt"), zu};
+}
+function teamWaehlen(name, lid){
+  const f = fenster("Team zum Vergleichen wählen");
+  const key = teamKey(name), eigene = tabellenZeile(key, lid);
+  const alle = [];
+  for (const [id, T] of Object.entries(D.tabellen || {})) for (const g of T.gruppen) for (const r of g)
+    if (norm(r.team) !== key) alle.push({team: r.team, lid: +id, liga: T.name, gleich: eigene && id === eigene.id});
+  const liste = q => {
+    const n = norm(q || "");
+    const treffer = alle.filter(t => n ? norm(t.team).includes(n) : t.gleich).slice(0, 40);
+    return treffer.length ? treffer.map(t => `<button data-wahl="${esc(t.team)}" data-wlid="${t.lid}">${wappen(t.team)}<span>${esc(t.team)} <small style="color:var(--muted)">${esc(t.liga)}</small></span></button>`).join("")
+      : `<p class="quelle">Kein Team gefunden.</p>`;
+  };
+  f.inhalt.innerHTML = `<h2 style="font-style:italic;text-transform:uppercase;margin:0 30px 4px 0">⚔️ ${esc(name)} vergleichen mit …</h2>
+    <input class="suche team-suche" type="search" placeholder="Team suchen (alle Ligen)" aria-label="Team suchen">
+    <div class="team-liste">${liste("")}</div>`;
+  const inp = f.inhalt.querySelector("input"), box = f.inhalt.querySelector(".team-liste");
+  inp.addEventListener("input", () => { box.innerHTML = liste(inp.value); });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-wahl]"); if (b) duell(name, lid, b.dataset.wahl, +b.dataset.wlid); });
+}
+function siegchancen(ra, rb, heimA){
+  // gleiches Rechenmodell wie skript/prognose.py
+  const mu = (heimA === true ? 0.3 : heimA === false ? -0.3 : 0) + 0.8 * (ra - rb);
+  const la = Math.max(0.15, 1.35 + mu / 2), lb = Math.max(0.15, 1.35 - mu / 2);
+  const pois = l => { const p = [Math.exp(-l)]; for (let k = 1; k <= 10; k++) p.push(p[k-1] * l / k); return p; };
+  const pa = pois(la), pb = pois(lb);
+  let a = 0, x = 0, b = 0;
+  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++){ const w = pa[i] * pb[j]; if (i > j) a += w; else if (i < j) b += w; else x += w; }
+  const s = a + x + b;
+  return {a: 100 * a / s, x: 100 * x / s, b: 100 * b / s};
+}
+async function duell(nameA, lidA, nameB, lidB){
+  statistik(st => st.duelle = (st.duelle || 0) + 1);
+  const f = fenster("Team-Duell");
+  const [archiv, kal, prog] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json")]);
+  const jetzt = Date.now() / 1000;
+  const info = (name, lid) => {
+    const key = teamKey(name), tz = tabellenZeile(key, lid);
+    const spiele = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]);
+    const erg = spiele.slice(0, 10).map(z => { const h = z[6] === key, fu = h ? z[4] : z[5], ge = h ? z[5] : z[4]; return {fu, ge, k: fu > ge ? "S" : fu < ge ? "N" : "U"}; });
+    const torj = [];
+    for (const T of Object.values(D.tabellen || {})) for (const r of (T.torjaeger || [])) if (teamKey(r.team) === key) torj.push(r);
+    torj.sort((a, b) => b.tore - a.tore);
+    const pl = tz ? (prog.ligen || {})[tz.id] : null, pt = pl ? pl.teams.find(t => t.key === key) : null;
+    const r = tz ? tz.r : null;
+    return {name: tz ? r.team : name, key, tz, r, erg, torj: torj[0], pt, pl,
+            staerke: r && r.sp ? (r.td / r.sp) * r.sp / (r.sp + 5) : 0};
+  };
+  const A = info(nameA, lidA), B = info(nameB, lidB);
+  const gleicheLiga = A.tz && B.tz && A.tz.id === B.tz.id;
+  const zeile = (label, wa, wb, va, vb, hoeherBesser = true, balken = true) => {
+    const ok = va != null && vb != null && !isNaN(va) && !isNaN(vb);
+    const besser = !ok || va === vb ? "" : (va > vb) === hoeherBesser ? "a" : "b";
+    let bar = "";
+    if (ok && balken){
+      const lo = Math.min(va, vb, 0), x = va - lo + 0.0001, y = vb - lo + 0.0001;
+      const ax = hoeherBesser ? x : y, by = hoeherBesser ? y : x;
+      bar = `<div class="kraft2"><i style="width:${100 * ax / (ax + by)}%"></i><i style="width:${100 * by / (ax + by)}%"></i></div>`;
+    }
+    return `<div class="vgl"><div class="z"><span class="w${besser === "a" ? " besser" : ""}">${wa}</span><span class="l">${label}</span><span class="w${besser === "b" ? " besser" : ""}">${wb}</span></div>${bar}</div>`;
+  };
+  const zahl2 = x => x == null || isNaN(x) ? "–" : x.toFixed(2).replace(".", ",");
+  const formPkt = t => t.erg.slice(0, 5).reduce((s, e) => s + (e.k === "S" ? 3 : e.k === "U" ? 1 : 0), 0);
+  const chips = t => t.erg.length ? `<span class="form" style="display:inline-flex;gap:3px">${t.erg.slice(0, 5).reverse().map(e => `<span class="f ${e.k}">${e.k}</span>`).join("")}</span>` : "–";
+  const avg = (t, feld) => t.erg.length >= 3 ? t.erg.reduce((s, e) => s + e[feld], 0) / t.erg.length : null;
+  const ligaKurz = t => t.tz ? esc(t.tz.T.name) : "";
+  let h = `<div class="duell-kopf">
+    <div>${wappen(A.name)}<b>${esc(A.name)}</b><small>${ligaKurz(A)}</small></div><div class="vs">VS</div>
+    <div>${wappen(B.name)}<b>${esc(B.name)}</b><small>${ligaKurz(B)}</small></div></div>`;
+  if (A.r && B.r){
+    if (gleicheLiga) h += zeile("Tabellenplatz", A.r.rang + ".", B.r.rang + ".", A.r.rang, B.r.rang, false, false);
+    else h += zeile("Tabellenplatz", `${A.r.rang}. von ${A.tz.n}`, `${B.r.rang}. von ${B.tz.n}`, null, null);
+    h += zeile("Punkte pro Spiel", zahl2(A.r.pkt / A.r.sp), zahl2(B.r.pkt / B.r.sp), A.r.pkt / A.r.sp, B.r.pkt / B.r.sp);
+    h += zeile("Siege", `${A.r.s} von ${A.r.sp}`, `${B.r.s} von ${B.r.sp}`, A.r.s / A.r.sp, B.r.s / B.r.sp);
+    h += zeile("Tordifferenz pro Spiel", zahl2(A.r.td / A.r.sp), zahl2(B.r.td / B.r.sp), A.r.td / A.r.sp, B.r.td / B.r.sp);
+  }
+  if (A.erg.length || B.erg.length){
+    h += zeile("Form (letzte 5)", chips(A), chips(B), A.erg.length ? formPkt(A) : null, B.erg.length ? formPkt(B) : null, true, false);
+    h += zeile(`Tore pro Spiel (letzte ${Math.max(A.erg.length, B.erg.length)})`, zahl2(avg(A, "fu")), zahl2(avg(B, "fu")), avg(A, "fu"), avg(B, "fu"));
+    h += zeile("Gegentore pro Spiel", zahl2(avg(A, "ge")), zahl2(avg(B, "ge")), avg(A, "ge"), avg(B, "ge"), false);
+  }
+  if (A.torj || B.torj) h += zeile("Bester Torjäger", A.torj ? `${esc(A.torj.name)} (${A.torj.tore})` : "–", B.torj ? `${esc(B.torj.name)} (${B.torj.tore})` : "–",
+    A.torj ? A.torj.tore : null, B.torj ? B.torj.tore : null, true, false);
+  if (A.pt && B.pt) h += zeile("Chance auf Platz 1", prozent(A.pt.p1), prozent(B.pt.p1), A.pt.p1, B.pt.p1);
+  // Direkte Duelle diese Saison und das naechste Duell
+  const direkt = (archiv.spiele || []).filter(z => (z[6] === A.key && z[7] === B.key) || (z[6] === B.key && z[7] === A.key)).sort((a, b) => a[1] - b[1]);
+  const naechstes = (kal.spiele || []).filter(z => ((z[5] === A.key && z[6] === B.key) || (z[5] === B.key && z[6] === A.key)) && z[2] > jetzt - 3 * 3600).sort((a, b) => a[2] - b[2])[0];
+  const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",year:"2-digit"}).format(new Date(t*1000));
+  if (direkt.length) h += `<h3>Direkte Duelle (erfasst)</h3>` + direkt.map(z => `<div class="bzeile"><span>${esc(z[2])} gegen ${esc(z[3])}</span><span><b>${z[4]}:${z[5]}</b> <span class="d">${datum(z[1])}</span></span></div>`).join("");
+  if (A.r && B.r){
+    const heimA = naechstes ? naechstes[5] === A.key : null;
+    const c = siegchancen(A.staerke, B.staerke, heimA);
+    h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell am ${datum(naechstes[2])}` : " (neutraler Platz)"}</h3>
+      <div class="tipp3"><i class="a" style="width:${c.a}%">${Math.round(c.a)}%</i><i class="x" style="width:${c.x}%">${Math.round(c.x)}%</i><i class="b" style="width:${c.b}%">${Math.round(c.b)}%</i></div>
+      <div class="bzeile" style="border:0"><span>Sieg ${esc(A.name)}</span><span class="d">Unentschieden</span><span>Sieg ${esc(B.name)}</span></div>
+      <p class="quelle">Rechenmodell aus Tordifferenz pro Spiel${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich"}. Keine sichere Vorhersage.</p>`;
+  }
+  h += `<div class="bknoepfe"><button data-team="${esc(A.name)}" data-lid="${lidA}"><span>Steckbrief ${esc(A.name)}</span></button><button data-team="${esc(B.name)}" data-lid="${lidB}"><span>Steckbrief ${esc(B.name)}</span></button></div>
+    <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Form und Tore: erfasste Resultate dieser Saison (API-Football, OpenLigaDB). Angaben ohne Gewähr.</p>`;
+  f.inhalt.innerHTML = h;
+}
+
+/* ---- Wer wird Meister? (prognose.json, jede Nacht auf dem M5 gerechnet) ---- */
+function prozent(x){
+  if (x == null) return "–";
+  if (x <= 0) return "–";
+  if (x < 1) return "<1%";
+  if (x >= 99.95) return "100%";
+  if (x > 99) return ">99%";
+  return Math.round(x) + "%";
+}
+async function prognoseFuellen(){
+  const el = document.getElementById("prognose");
+  if (!el) return;
+  const lid = tabWahl, P = await lade("prognose.json"), L = (P.ligen || {})[lid];
+  if (!L || tabWahl !== lid || !document.getElementById("prognose")) return;
+  const cl = lid === "2";
+  const trend = t => {
+    if (t.vor == null) return "";
+    const d = t.p1 - t.vor;
+    return Math.abs(d) < 1 ? "" : `<span class="trend ${d > 0 ? "up" : "ab"}" title="vor einer Woche ${prozent(t.vor)}">${d > 0 ? "▲" : "▼"}${Math.round(Math.abs(d))}</span>`;
+  };
+  const zeilen = [...L.teams].sort((a, b) => (a.rang ?? 99) - (b.rang ?? 99));
+  const hinweis = [
+    L.luecke > 0.3 ? "Der genaue Spielplan der Restsaison ist hier noch nicht bekannt, deshalb lost der Computer die Gegner aus (geschätzt)." : "",
+    lid === "207" ? "Die Teilung der Liga nach 33 Runden ist nicht nachgebildet." : "",
+  ].filter(Boolean).join(" ");
+  el.innerHTML = `<div class="prog"><h2>🔮 ${cl ? "Wer wird Erster?" : "Wer wird Meister?"}</h2>
+    <p class="unter">Der Computer hat die restliche Saison ${(P.durchlaeufe || 0).toLocaleString("de-CH")} Mal durchgespielt. So oft landete jedes Team auf diesen Plätzen.${L.vergleich ? " Die Pfeile zeigen die Veränderung seit einer Woche." : ""}</p>
+    <table><tr><th class="t">Team</th><th>Platz 1</th><th>${esc(L.zonen.oben_text)}</th><th>${esc(L.zonen.unten_text)}</th><th>Ø Pkt</th></tr>
+    ${zeilen.map(t => `<tr><td class="t"><button class="tab-team link" data-team="${esc(t.team)}" data-lid="${lid}">${wappen(t.team)}${esc(t.team)}</button></td>
+      <td class="balken"><i style="width:${Math.min(100, t.p1)}%"></i><b>${prozent(t.p1)}</b>${trend(t)}</td>
+      <td>${prozent(t.oben)}</td><td class="${t.unten >= 50 ? "rot" : ""}">${prozent(t.unten)}</td><td>${t.endpunkte}</td></tr>`).join("")}</table>
+    <p class="quelle">Rechenmodell aus der aktuellen Tabelle (Punkte und Tordifferenz) und den bekannten Restspielen, keine sichere Vorhersage. ${hinweis} Ø Pkt = durchschnittliche Punkte am Saisonende.</p></div>`;
+}
+
 /* ---- Morgen-Radio und Stadionsprecher ---- */
 let AUDIO = null, spieler = null, spielerKnopf = null, spielerDatei = null;
 async function holeAudio(){
@@ -1000,6 +1321,10 @@ function abspielen(knopf){
 
 /* ---- Bedienung ---- */
 document.addEventListener("click", e => {
+  const dk = e.target.closest("[data-duell-h]");
+  if (dk){ e.stopPropagation(); duell(dk.dataset.duellH, +dk.dataset.lid, dk.dataset.duellA, +dk.dataset.lid); return; }
+  const vg = e.target.closest("[data-vergleich]");
+  if (vg){ e.stopPropagation(); teamWaehlen(vg.dataset.vergleich, +vg.dataset.lid); return; }
   const tm = e.target.closest("[data-team]");
   if (tm){ e.stopPropagation(); steckbrief(tm.dataset.team, +tm.dataset.lid); return; }
   const f = e.target.closest("[data-fav]");
@@ -1011,6 +1336,9 @@ document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
   if (e.target.closest("[data-arena-trennen]")){ arenaTrennen(); return; }
+  if (e.target.closest("[data-zeitung]")){ zeitungZeigen(); return; }
+  if (e.target.closest("[data-app-install]")){ appInstallieren(); return; }
+  if (e.target.closest("[data-app-weg]")){ try { localStorage.setItem("ff_app_weg", "true"); } catch {} zeichne(); return; }
   const au = e.target.closest("[data-ansage],[data-radio]");
   if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
@@ -1131,7 +1459,7 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   abgleichen();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
   setTimeout(pruefeAbzeichen, 4000);
-  holeLive(); holeAudio();
+  holeLive(); holeAudio(); holeZeitung();
   setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && liveMoeglich()) holeLive(); });
 }).catch(() => {

@@ -14,9 +14,11 @@ echo "=== $(date '+%Y-%m-%d %H:%M:%S') Start"
 git pull --rebase --quiet origin main
 python3 skript/holen.py
 python3 skript/quiz.py || echo "Quiz fehlgeschlagen."
+python3 skript/prognose.py || echo "Prognose fehlgeschlagen."
+python3 skript/zeitung.py || echo "Zeitung fehlgeschlagen."
 # Automatische Tipps fuer das Konto Chrigi (Fehler hier stoppen den Nachtlauf nicht)
 python3 tippspiel/autotipp.py || echo "Autotipp fehlgeschlagen."
-for f in daten.json archiv.json kalender.json quiz.json; do [ -f "$f" ] && git add "$f"; done
+for f in daten.json archiv.json kalender.json quiz.json prognose.json zeitung.json; do [ -f "$f" ] && git add "$f"; done
 git add -A wappen 2>/dev/null || true
 if git diff --cached --quiet; then
   echo "Keine neuen Daten."

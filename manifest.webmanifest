@@ -1,0 +1,16 @@
+{
+  "name": "Flurin Fussball",
+  "short_name": "Fussball",
+  "description": "Resultate, Tabellen, Spielplan, Tippspiel und Arena",
+  "lang": "de-CH",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
+  "icons": [
+    {"src": "symbole/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "symbole/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "symbole/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

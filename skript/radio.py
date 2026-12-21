@@ -229,9 +229,17 @@ def index_schreiben(ix):
     os.replace(tmp, os.path.join(AUDIO, "index.json"))
 
 
+def zeitung_lesen():
+    try:
+        with open(os.path.join(os.path.dirname(HIER), "zeitung.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def aufraeumen(ix):
     grenze = time.time() - BEHALTEN_TAGE * 86400
-    behalten = {ix["radio"]["datei"]} if ix.get("radio") else set()
+    behalten = {ix[k]["datei"] for k in ("radio", "woche") if ix.get(k)}
     behalten |= {v["datei"] for tore in ix.get("tore", {}).values() for v in tore.values() if v.get("zeit", 0) >= grenze}
     ix["tore"] = {fid: {i: v for i, v in tore.items() if v["datei"] in behalten} for fid, tore in ix.get("tore", {}).items()}
     ix["tore"] = {k: v for k, v in ix["tore"].items() if v}
@@ -254,8 +262,10 @@ def main():
     os.makedirs(AUDIO, exist_ok=True)
     ix = index_lesen()
     neu_radio = not ix.get("radio") or ix["radio"].get("datum") != heute.isoformat()
+    zeitung = zeitung_lesen()
+    neu_woche = bool(zeitung.get("sprechtext")) and (ix.get("woche") or {}).get("datum") != zeitung.get("datum")
     offen = [a for a in ansagen if a[3] not in {int(i) for i in ix.get("tore", {}).get(a[2], {})}][:MAX_TORE]
-    if not neu_radio and not offen:
+    if not neu_radio and not neu_woche and not offen:
         print("Radio: nichts Neues.")
         return
     sys.path.insert(0, HIER)
@@ -268,6 +278,12 @@ def main():
         ix["radio"] = {"datei": datei, "datum": heute.isoformat(), "dauer": round(dauer), "text": text}
         index_schreiben(ix)
         print("Radio: %d s Audio nach %.0f s" % (dauer, time.time() - t0), flush=True)
+    if neu_woche:
+        datei = "woche-%s.mp3" % zeitung["datum"]
+        dauer = sp.sprechen("radio", zeitung["sprechtext"], os.path.join(AUDIO, datei))
+        ix["woche"] = {"datei": datei, "datum": zeitung["datum"], "kw": zeitung.get("kw"), "dauer": round(dauer)}
+        index_schreiben(ix)
+        print("Radio: Wochen-Radio %d s Audio" % dauer, flush=True)
     for datei, satz, fid, i in offen:
         sp.sprechen("stadion", satz, os.path.join(AUDIO, datei), pause=0.2)
         ix.setdefault("tore", {}).setdefault(fid, {})[str(i)] = {"datei": datei, "zeit": int(time.time())}

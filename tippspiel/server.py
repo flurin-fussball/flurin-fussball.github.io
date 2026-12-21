@@ -141,6 +141,7 @@ def punkte(th, ta, gh, ga):
 
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
 _DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
+STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app")
 
 
 def _zahl(x, hoch=10 ** 6):
@@ -163,7 +164,7 @@ def arena_sauber(d):
     elfer = {k: _zahl(e.get(k)) for k in ("best", "tore", "schuesse")}
     st = d.get("stats") if isinstance(d.get("stats"), dict) else {}
     tabs = st.get("tabellen") if isinstance(st.get("tabellen"), list) else []
-    stats = {k: _zahl(st.get(k)) for k in ("steckbriefe", "live", "radio", "ansagen")}
+    stats = {k: _zahl(st.get(k)) for k in STAT_FELDER}
     stats["tabellen"] = sorted({str(t)[:8] for t in tabs[:80] if re.fullmatch(r"\d{1,6}", str(t))})
     b = d.get("besuch") if isinstance(d.get("besuch"), dict) else {}
     besuch = {"letzter": _datum(b.get("letzter")), "serie": _zahl(b.get("serie"), 100000)}
@@ -200,7 +201,7 @@ def arena_mischen(a, b):
     for k, v in a["abz"].items():
         abz[k] = min(v, abz[k]) if k in abz else v
     elfer = {k: max(a["elfer"][k], b["elfer"][k]) for k in a["elfer"]}
-    stats = {k: max(a["stats"][k], b["stats"][k]) for k in ("steckbriefe", "live", "radio", "ansagen")}
+    stats = {k: max(a["stats"][k], b["stats"][k]) for k in STAT_FELDER}
     stats["tabellen"] = sorted(set(a["stats"]["tabellen"]) | set(b["stats"]["tabellen"]))
     letzter, serie = _serie_mischen(a["besuch"], b["besuch"])
     besuch = {"letzter": letzter, "serie": serie}
@@ -225,6 +226,23 @@ def woche(t):
     d = dt.datetime.fromtimestamp(t, ZH).date()
     j, w, _ = d.isocalendar()
     return "%d-W%02d" % (j, w)
+
+
+def tippwoche(ich):
+    """Tippspiel der letzten abgeschlossenen Woche, fuer die Wochen-Zeitung verbundener Geraete."""
+    letzte = woche(time.time() - 7 * 86400)
+    with db() as c:
+        leute = {p["id"]: p["name"] for p in c.execute("SELECT id, name FROM benutzer")}
+        rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t JOIN spiel s ON s.tk=t.tk
+                            WHERE s.fertig=1 AND s.t>=?""", (int(time.time()) - 16 * 86400,)).fetchall()
+    w = {}
+    for r in rows:
+        p = punkte(r["h"], r["a"], r["gh"], r["ga"])
+        if p is None or woche(r["t"]) != letzte or r["benutzer_id"] not in leute:
+            continue
+        w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
+    liste = sorted(({"name": leute[i], "pkt": v, "ich": i == ich} for i, v in w.items()), key=lambda x: (-x["pkt"], x["name"].lower()))
+    return {"kw": letzte, "liste": liste[:5] + [x for x in liste[5:] if x["ich"]]}
 
 
 # ---------------------------------------------------------------- HTTP
@@ -327,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.live()
             if methode == "GET" and pfad == "/api/audio":
                 return self.audio_index()
-            m = re.fullmatch(r"/audio/((?:radio-\d{4}-\d{2}-\d{2})|(?:tor-\d{1,12}-\d{1,2}))\.mp3", pfad) if methode == "GET" else None
+            m = re.fullmatch(r"/audio/((?:(?:radio|woche)-\d{4}-\d{2}-\d{2})|(?:tor-\d{1,12}-\d{1,2}))\.mp3", pfad) if methode == "GET" else None
             if m:
                 return self.audio_datei(m.group(1) + ".mp3")
             m = re.fullmatch(r"/kalender/([a-z0-9 ]{2,60})\.ics", unquote(pfad)) if methode == "GET" else None
@@ -386,7 +404,7 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, ValueError):
             ix = {}
         tore = {fid: {i: v["datei"] for i, v in t.items()} for fid, t in (ix.get("tore") or {}).items()}
-        self.senden(200, {"radio": ix.get("radio"), "tore": tore}, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
+        self.senden(200, {"radio": ix.get("radio"), "woche": ix.get("woche"), "tore": tore}, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
 
     def audio_datei(self, datei):
         p = os.path.join(AUDIO, datei)
@@ -453,7 +471,7 @@ class Handler(BaseHTTPRequestHandler):
                          ON CONFLICT(benutzer_id) DO UPDATE SET daten=excluded.daten, zeit=excluded.zeit""",
                       (r["id"], json.dumps(stand, separators=(",", ":")), int(time.time())))
             c.execute("UPDATE arena_schluessel SET benutzt=? WHERE hash=?", (int(time.time()), th))
-        self.senden(200, {"name": r["name"], "stand": stand}, extra=self.arena_cors())
+        self.senden(200, {"name": r["name"], "stand": stand, "tippwoche": tippwoche(r["id"])}, extra=self.arena_cors())
 
     def api_POST_arena_verbinden(self):
         """Angemeldetes Konto erzeugt einen Schluessel fuer die Arena auf diesem Geraet."""
