@@ -26,4 +26,10 @@ else
   git push --quiet origin main
   echo "Veroeffentlicht."
 fi
+# Morgen-Radio und Tor-Ansagen (kuenstliche Stimmen, Audio bleibt auf dem M5, nicht im Git)
+TTS="${FF_TTS_PYTHON:-$HOME/wellenscanner/tts-venv/bin/python}"
+STIMMEN="${FF_STIMMEN:-$HOME/projekte/flurin-stimme}"
+if [ -x "$TTS" ] && [ -f "$STIMMEN/radio.wav" ] && [ -f "$STIMMEN/stadion.wav" ]; then
+  nice -n 15 "$TTS" -I skript/radio.py 2>&1 | grep "^Radio" || echo "Radio fehlgeschlagen."
+fi
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') Ende"

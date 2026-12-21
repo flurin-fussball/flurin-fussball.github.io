@@ -288,6 +288,20 @@ footer p{margin:0 0 8px}
 .abz small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
 .abz.zu{opacity:.45}.abz.zu .emo{filter:grayscale(1) brightness(.6)}
 .abz.neu{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,63,.35)}
+
+/* ---------- Morgen-Radio und Tor-Ansagen ---------- */
+.radio{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#3b1d6e,var(--panel));border:1px solid var(--line);padding:12px 14px;margin:10px 0 14px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.radio .play{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--lime);color:#0a0f1f;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 0 18px rgba(198,255,0,.35)}
+.radio .play.laeuft{background:var(--pink);color:#fff}
+.radio .rt{flex:1;min-width:0}
+.radio b{display:block;font-style:italic;text-transform:uppercase;font-size:16px;letter-spacing:.04em}
+.radio small{color:var(--muted);font-size:13px}
+.radio details{margin-top:6px;font-size:13px;color:var(--muted)}
+.radio summary{cursor:pointer;color:var(--cyan)}
+.radio details p{margin:6px 0 0;line-height:1.5;color:#dfe6ff}
+.ansage{border:0;background:transparent;cursor:pointer;font-size:16px;padding:0 4px;vertical-align:middle}
+.ansage.laeuft{filter:drop-shadow(0 0 6px var(--lime))}
 </style>
 </head>
 <body>
@@ -322,7 +336,8 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate und Kalender kommen vom selben Rechner; er speichert dabei keine IP-Adressen.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen.</p>
+    <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
 </div>
 
@@ -416,9 +431,11 @@ function karte(s){
   const hatDetails = tore !== undefined && (FERTIG.has(s.s) || (LIVE.has(s.s) && tore.length));
   let det = "";
   if (hatDetails){
-    det = tore.length ? tore.map(t => {
+    const ans = (AUDIO && AUDIO.tore[s.id]) || {};
+    det = tore.length ? tore.map((t, i) => {
       const min = t.min + (t.plus ? "+" + t.plus : "") + "'";
-      const txt = `<span class="wer">⚽ ${esc(t.wer)}</span>${t.art ? ` <span class="art">${esc(t.art)}</span>` : ""}${t.vorlage ? `<span class="vl">Vorlage: ${esc(t.vorlage)}</span>` : ""}`;
+      const knopf = ans[i] ? `<button class="ansage" data-ansage="${esc(ans[i])}" aria-label="Stadionsprecher anhören">🔊</button>` : "";
+      const txt = `<span class="wer">⚽ ${esc(t.wer)}</span>${knopf}${t.art ? ` <span class="art">${esc(t.art)}</span>` : ""}${t.vorlage ? `<span class="vl">Vorlage: ${esc(t.vorlage)}</span>` : ""}`;
       return t.seite === "h"
         ? `<div class="tor"><div>${txt}</div><div class="min">${min}</div><div></div></div>`
         : `<div class="tor"><div></div><div class="min">${min}</div><div class="re">${txt}</div></div>`;
@@ -478,7 +495,7 @@ function resultate(){
   const top = spiele.filter(s => istTop(s.l) || istFav(s));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
-  let html = `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
+  let html = radioKarte() + `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
     <div class="leiste">
       <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
@@ -667,6 +684,8 @@ const ABZEICHEN = [
   {id:"scout",  emo:"🔍", titel:"Scout",            text:"10 Team-Steckbriefe angeschaut", ok: x => (x.st.steckbriefe || 0) >= 10},
   {id:"tab10",  emo:"📊", titel:"Tabellen-Profi",   text:"10 verschiedene Tabellen angeschaut", ok: x => (x.st.tabellen || []).length >= 10},
   {id:"live",   emo:"🔴", titel:"Live dabei",       text:"Ein Spiel live mitverfolgt", ok: x => x.st.live === 1},
+  {id:"radio",  emo:"📻", titel:"Radio-Hörer",      text:"Das Morgen-Radio angehört", ok: x => (x.st.radio || 0) >= 1},
+  {id:"stadion",emo:"📣", titel:"Stadion-Stimmung", text:"10 Tor-Ansagen angehört", ok: x => (x.st.ansagen || 0) >= 10},
   {id:"quiz1",  emo:"🧠", titel:"Quiz-Starter",     text:"Das erste Quiz gelöst", ok: x => x.q.tage >= 1},
   {id:"quiz5",  emo:"💯", titel:"Alles gewusst",    text:"5 von 5 Fragen richtig", ok: x => x.q.perfekt >= 1},
   {id:"quizS",  emo:"📚", titel:"Quiz-Serie",       text:"5 Tage in Folge das Quiz gemacht", ok: x => x.q.serie >= 5},
@@ -847,6 +866,39 @@ function abzeichenZeigen(el){
     <div class="abz-gitter">${ABZEICHEN.map(a => `<div class="abz${hat[a.id] ? (hat[a.id] === heute() ? " neu" : "") : " zu"}"><div class="emo">${hat[a.id] ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}${hat[a.id] ? `<br>✓ ${datum(hat[a.id])}` : ""}</small></div>`).join("")}</div>`;
 }
 
+/* ---- Morgen-Radio und Stadionsprecher ---- */
+let AUDIO = null, spieler = null, spielerKnopf = null, spielerDatei = null;
+async function holeAudio(){
+  try { AUDIO = await fetch(TIPP + "/api/audio").then(r => r.json()); } catch { return; }
+  if (!AUDIO || !AUDIO.tore) { AUDIO = null; return; }
+  if (tab === "resultate" && !document.querySelector(".brief-hg")) zeichne();
+}
+function radioKarte(){
+  const r = AUDIO && AUDIO.radio;
+  if (!r) return "";
+  const tag = new Intl.DateTimeFormat("de-CH",{weekday:"long",day:"numeric",month:"long"}).format(new Date(r.datum + "T12:00:00"));
+  const dauer = `${Math.floor(r.dauer / 60)}:${String(r.dauer % 60).padStart(2, "0")}`;
+  const laeuft = spieler && !spieler.paused && spielerDatei === r.datei;
+  return `<div class="radio"><button class="play${laeuft ? " laeuft" : ""}" data-radio="${esc(r.datei)}" aria-label="Morgen-Radio abspielen">${laeuft ? "❚❚" : "▶"}</button>
+    <div class="rt"><b>📻 Morgen-Radio</b><small>${esc(tag)} · ${dauer} Min. · Resultate, Tabellen und die Spiele von heute</small>
+    <details><summary>Zum Mitlesen</summary><p>${esc(r.text)}</p></details></div></div>`;
+}
+function abspielen(knopf){
+  const datei = knopf.dataset.ansage || knopf.dataset.radio, istRadio = !!knopf.dataset.radio;
+  const zeige = an => { knopf.classList.toggle("laeuft", an); if (istRadio) knopf.textContent = an ? "❚❚" : "▶"; };
+  if (spieler && spielerDatei === datei){            // gleiche Datei: Pause oder weiter
+    if (spieler.paused){ spieler.play().catch(() => {}); zeige(true); } else { spieler.pause(); zeige(false); }
+    spielerKnopf = knopf; return;
+  }
+  if (spieler){ spieler.pause(); if (spielerKnopf){ spielerKnopf.classList.remove("laeuft"); if (spielerKnopf.dataset.radio) spielerKnopf.textContent = "▶"; } }
+  spieler = new Audio(TIPP + "/audio/" + encodeURIComponent(datei)); spielerDatei = datei; spielerKnopf = knopf;
+  statistik(st => { if (istRadio) st.radio = (st.radio || 0) + 1; else st.ansagen = (st.ansagen || 0) + 1; });
+  spieler.onended = () => { zeige(false); if (spielerKnopf === knopf) spielerDatei = null; };
+  zeige(true);
+  spieler.play().catch(() => { zeige(false); spielerDatei = null;
+    toast({kopf:"🔇 Abspielen geht gerade nicht", text:"Die Audiodatei konnte nicht geladen werden. Versuch es später nochmals."}); });
+}
+
 /* ---- Bedienung ---- */
 document.addEventListener("click", e => {
   const tm = e.target.closest("[data-team]");
@@ -859,6 +911,8 @@ document.addEventListener("click", e => {
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
+  const au = e.target.closest("[data-ansage],[data-radio]");
+  if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
   const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }
@@ -974,7 +1028,7 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   warnung(d);
   serie(); zeichne(); news();
   setTimeout(pruefeAbzeichen, 4000);
-  holeLive();
+  holeLive(); holeAudio();
   setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && liveMoeglich()) holeLive(); });
 }).catch(() => {

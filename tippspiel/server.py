@@ -29,6 +29,7 @@ DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel
 PORT = int(os.environ.get("FF_PORT", "8090"))
 LIVE = os.environ.get("FF_LIVE", os.path.expanduser("~/.local/share/flurin-tippspiel/live.json"))
 SEITE = "https://flurin-fussball.github.io"
+AUDIO = os.environ.get("FF_AUDIO", os.path.expanduser("~/.local/share/flurin-tippspiel/audio"))
 FERTIG = {"FT", "AET", "PEN"}
 SITZUNG_TAGE = 30
 COOKIE = "ff_sitzung"
@@ -227,6 +228,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise Fehler(404, "Nicht gefunden.")
             if methode == "GET" and pfad == "/api/live":
                 return self.live()
+            if methode == "GET" and pfad == "/api/audio":
+                return self.audio_index()
+            m = re.fullmatch(r"/audio/((?:radio-\d{4}-\d{2}-\d{2})|(?:tor-\d{1,12}-\d{1,2}))\.mp3", pfad) if methode == "GET" else None
+            if m:
+                return self.audio_datei(m.group(1) + ".mp3")
             m = re.fullmatch(r"/kalender/([a-z0-9 ]{2,60})\.ics", unquote(pfad)) if methode == "GET" else None
             if m:
                 return self.kalender(m.group(1))
@@ -272,6 +278,52 @@ class Handler(BaseHTTPRequestHandler):
             d = {}
         body = {"stand": d.get("stand"), "spiele": d.get("spiele") or {}}
         self.senden(200, body, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
+
+    # ---- Oeffentlich: Morgen-Radio und Tor-Ansagen (Dateien von skript/radio.py)
+    def audio_index(self):
+        try:
+            with open(os.path.join(AUDIO, "index.json")) as f:
+                ix = json.load(f)
+        except (OSError, ValueError):
+            ix = {}
+        tore = {fid: {i: v["datei"] for i, v in t.items()} for fid, t in (ix.get("tore") or {}).items()}
+        self.senden(200, {"radio": ix.get("radio"), "tore": tore}, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
+
+    def audio_datei(self, datei):
+        p = os.path.join(AUDIO, datei)
+        try:
+            with open(p, "rb") as f:
+                daten_ = f.read()
+        except OSError:
+            raise Fehler(404, "Nicht gefunden.")
+        n, von, bis, code = len(daten_), 0, len(daten_) - 1, 200
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+        if m and (m.group(1) or m.group(2)):  # Safari spielt Audio nur mit Teil-Abrufen
+            if m.group(1):
+                von = int(m.group(1))
+                bis = min(int(m.group(2)), n - 1) if m.group(2) else n - 1
+            else:
+                von, bis = max(0, n - int(m.group(2))), n - 1
+            if von > bis or von >= n:
+                self.send_response(416)
+                self.send_header("Content-Range", "bytes */%d" % n)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            code = 206
+        teil = daten_[von:bis + 1]
+        self.send_response(code)
+        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Content-Length", str(len(teil)))
+        self.send_header("Accept-Ranges", "bytes")
+        if code == 206:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (von, bis, n))
+        self.send_header("Cache-Control", "public, max-age=86400")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Access-Control-Allow-Origin", SEITE)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(teil)
 
     # ---- Oeffentlich: Kalender-Abo fuer ein Team (iCalendar)
     def kalender(self, team):
