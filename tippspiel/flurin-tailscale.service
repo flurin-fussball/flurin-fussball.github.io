@@ -1,0 +1,12 @@
+[Unit]
+Description=Eigenes Tailscale-Geraet "flurin-tipp" fuer das oeffentliche Tippspiel (ohne Root, Userspace)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 --statedir=%h/.local/share/flurin-tailscale --socket=%h/.local/share/flurin-tailscale/tailscaled.sock
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

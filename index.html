@@ -70,6 +70,8 @@ nav.tabs::-webkit-scrollbar{display:none}
 }
 .tab > span{display:inline-block;transform:skewX(calc(var(--skew) * -1))}
 .tab:hover{color:#fff;background:#1d2a5a}
+a.tab{text-decoration:none;display:inline-block}
+.tab.tipp-link{background:var(--pink);color:#fff;box-shadow:0 0 18px rgba(255,46,136,.45)}
 .tab.aktiv{background:var(--lime);color:#0a0f1f;box-shadow:0 0 22px rgba(198,255,0,.55)}
 
 /* ---------- Leisten ---------- */
@@ -227,6 +229,7 @@ footer p{margin:0 0 8px}
   <div id="warnung"></div>
 
   <nav class="tabs" role="tablist">
+    <a class="tab tipp-link" href="https://flurin-tipp.tail7099f2.ts.net/" rel="noopener"><span>🎯 Tippspiel</span></a>
     <span class="knopf-hint">LB</span>
     <button class="tab aktiv" data-tab="resultate"><span>Resultate</span></button>
     <button class="tab" data-tab="spielplan"><span>Spielplan</span></button>
@@ -241,7 +244,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt.</p>
   </footer>
 </div>
 
@@ -460,7 +463,7 @@ function zeichne(){
   const fokus = document.activeElement && document.activeElement.id === "suche";
   el.innerHTML = {resultate, spielplan, tabellen, meine}[tab]();
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
+  document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
 
 /* ---- Bedienung ---- */
@@ -469,7 +472,7 @@ document.addEventListener("click", e => {
   if (f){ e.stopPropagation(); const id = +f.dataset.fav;
     if (fav.has(id)) fav.delete(id); else { fav.add(id); konfetti(f); }
     schreib(KEY_FAV, [...fav]); zeichne(); return; }
-  const t = e.target.closest(".tab"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
+  const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; zeichne(); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
