@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""Tippspiel-Server fuer Flurin Fussball.
+
+Laeuft auf dem M5 hinter Tailscale Funnel. Nur Python-Standardbibliothek + SQLite.
+Die Datenbank liegt AUSSERHALB des Repositorys (Standard: ~/.local/share/flurin-tippspiel/tipps.db).
+
+Start:     python3 server.py                       (hoert auf 127.0.0.1:8090)
+Admin:     python3 server.py admin-anlegen NAME     (gibt ein Startpasswort aus)
+"""
+import datetime as dt
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import sys
+import threading
+import time
+from http import cookies
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+DATEN = os.environ.get("FF_DATEN", os.path.join(REPO, "daten.json"))
+DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel/tipps.db"))
+PORT = int(os.environ.get("FF_PORT", "8090"))
+FERTIG = {"FT", "AET", "PEN"}
+SITZUNG_TAGE = 30
+COOKIE = "ff_sitzung"
+ZH = None  # Zeitzone Zuerich, siehe woche()
+
+try:
+    from zoneinfo import ZoneInfo
+    ZH = ZoneInfo("Europe/Zurich")
+except Exception:  # pragma: no cover
+    ZH = dt.timezone(dt.timedelta(hours=1))
+
+WOERTER = ["tor", "ball", "pass", "flanke", "elfer", "kopfball", "pokal", "stadion", "trikot", "dribbel",
+           "fallrueckzieher", "abseits", "konter", "freistoss", "ecke", "sturm", "libero", "joker"]
+
+# ---------------------------------------------------------------- Datenbank
+_lock = threading.Lock()
+
+
+def db():
+    os.makedirs(os.path.dirname(DB), exist_ok=True)
+    c = sqlite3.connect(DB, timeout=10, check_same_thread=False)
+    c.row_factory = sqlite3.Row
+    c.execute("PRAGMA foreign_keys=ON")
+    return c
+
+
+def schema():
+    with db() as c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS benutzer(
+            id INTEGER PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE NOT NULL,
+            hash TEXT NOT NULL, salz TEXT NOT NULL, admin INTEGER DEFAULT 0,
+            muss_wechseln INTEGER DEFAULT 1, erstellt INTEGER);
+        CREATE TABLE IF NOT EXISTS sitzung(
+            token TEXT PRIMARY KEY, benutzer_id INTEGER NOT NULL REFERENCES benutzer(id) ON DELETE CASCADE,
+            ablauf INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS spiel(
+            tk TEXT PRIMARY KEY, liga INTEGER, t INTEGER, heim TEXT, gast TEXT,
+            gh INTEGER, ga INTEGER, fertig INTEGER DEFAULT 0, status TEXT);
+        CREATE TABLE IF NOT EXISTS tipp(
+            benutzer_id INTEGER NOT NULL REFERENCES benutzer(id) ON DELETE CASCADE,
+            tk TEXT NOT NULL, h INTEGER NOT NULL, a INTEGER NOT NULL, zeit INTEGER,
+            PRIMARY KEY(benutzer_id, tk));
+        CREATE TABLE IF NOT EXISTS sperre(schluessel TEXT PRIMARY KEY, anzahl INTEGER, bis INTEGER);
+        """)
+    os.chmod(DB, 0o600)
+
+
+def pw_hash(pw, salz=None):
+    salz = salz or secrets.token_hex(16)
+    h = hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salz), 300_000).hex()
+    return h, salz
+
+
+def startpasswort():
+    return "%s-%04d-%s" % (secrets.choice(WOERTER), secrets.randbelow(10000), secrets.choice(WOERTER))
+
+
+def name_ok(name):
+    return bool(re.fullmatch(r"[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 _.\-]{1,19}", name or ""))
+
+
+# ---------------------------------------------------------------- Spieldaten
+_cache = {"mtime": 0, "daten": None}
+
+
+def daten():
+    """Liest daten.json neu, wenn es sich geaendert hat, und archiviert Spiele/Resultate in der DB."""
+    try:
+        m = os.path.getmtime(DATEN)
+    except OSError:
+        return _cache["daten"] or {"spiele": [], "ligen": {}, "top": [], "wappen": {}}
+    if m != _cache["mtime"]:
+        with open(DATEN) as f:
+            d = json.load(f)
+        with _lock, db() as c:
+            for s in d.get("spiele", []):
+                tk = s.get("tk")
+                if not tk:
+                    continue
+                fertig = 1 if s.get("s") in FERTIG else 0
+                alt = c.execute("SELECT fertig FROM spiel WHERE tk=?", (tk,)).fetchone()
+                if alt and alt["fertig"] and not fertig:
+                    continue  # fertiges Resultat nie ueberschreiben
+                c.execute("""INSERT INTO spiel(tk,liga,t,heim,gast,gh,ga,fertig,status) VALUES(?,?,?,?,?,?,?,?,?)
+                    ON CONFLICT(tk) DO UPDATE SET liga=excluded.liga, t=excluded.t, heim=excluded.heim,
+                    gast=excluded.gast, gh=excluded.gh, ga=excluded.ga, fertig=excluded.fertig, status=excluded.status""",
+                          (tk, s["l"], s["t"], s["h"], s["a"], s.get("gh"), s.get("ga"), fertig, s.get("s")))
+        _cache.update(mtime=m, daten=d)
+    return _cache["daten"]
+
+
+def punkte(th, ta, gh, ga):
+    if gh is None or ga is None:
+        return None
+    if th == gh and ta == ga:
+        return 4
+    if th - ta == gh - ga:
+        return 3
+    if (th > ta) - (th < ta) == (gh > ga) - (gh < ga):
+        return 2
+    return 0
+
+
+def woche(t):
+    d = dt.datetime.fromtimestamp(t, ZH).date()
+    j, w, _ = d.isocalendar()
+    return "%d-W%02d" % (j, w)
+
+
+# ---------------------------------------------------------------- HTTP
+class Fehler(Exception):
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code, self.text = code, text
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "FlurinTippspiel/1.0"
+    sys_version = ""
+
+    def log_message(self, fmt, *args):  # keine IPs ins Log
+        sys.stderr.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), fmt % args if "/api/login" not in str(args) else "login"))
+
+    # ---- Hilfen
+    def ip(self):
+        xff = self.headers.get("X-Forwarded-For", "")
+        return xff.split(",")[0].strip() if xff and self.client_address[0] in ("127.0.0.1", "::1") else self.client_address[0]
+
+    def senden(self, code, body, typ="application/json; charset=utf-8", extra=None):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        elif isinstance(body, str):
+            body = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", typ)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                         "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        for k, v in (extra or []):
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def json_body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 10000:
+            raise Fehler(413, "Zu gross.")
+        try:
+            return json.loads(self.rfile.read(n) or b"{}")
+        except ValueError:
+            raise Fehler(400, "Ungültige Anfrage.")
+
+    def benutzer(self, pflicht=True):
+        roh = self.headers.get("Cookie", "")
+        k = cookies.SimpleCookie()
+        try:
+            k.load(roh)
+        except cookies.CookieError:
+            pass
+        token = k[COOKIE].value if COOKIE in k else ""
+        if token:
+            th = hashlib.sha256(token.encode()).hexdigest()
+            with db() as c:
+                r = c.execute("""SELECT b.* FROM sitzung s JOIN benutzer b ON b.id=s.benutzer_id
+                                 WHERE s.token=? AND s.ablauf>?""", (th, int(time.time()))).fetchone()
+            if r:
+                return r
+        if pflicht:
+            raise Fehler(401, "Bitte anmelden.")
+        return None
+
+    # ---- Routen
+    def do_GET(self):
+        self.verteilen("GET")
+
+    def do_POST(self):
+        self.verteilen("POST")
+
+    def verteilen(self, methode):
+        pfad = urlparse(self.path).path
+        try:
+            if methode == "GET" and pfad in ("/", "/index.html"):
+                with open(os.path.join(HIER, "tippspiel.html"), "rb") as f:
+                    return self.senden(200, f.read(), "text/html; charset=utf-8")
+            if methode == "GET" and re.fullmatch(r"/wappen/[0-9a-f]{12}\.png", pfad):
+                p = os.path.join(REPO, pfad.lstrip("/"))
+                if os.path.exists(p):
+                    with open(p, "rb") as f:
+                        return self.senden(200, f.read(), "image/png", [("Cache-Control", "max-age=86400")])
+                raise Fehler(404, "Nicht gefunden.")
+            if not pfad.startswith("/api/"):
+                raise Fehler(404, "Nicht gefunden.")
+            if methode == "POST" and self.headers.get("X-Tippspiel") != "1":
+                raise Fehler(403, "Nicht erlaubt.")
+            name = (methode + " " + pfad[5:]).replace("/", "_").replace(" ", "_")
+            f = getattr(self, "api_" + name, None)
+            if not f:
+                raise Fehler(404, "Nicht gefunden.")
+            f()
+        except Fehler as e:
+            self.senden(e.code, {"fehler": e.text})
+        except Exception as e:  # nie Details an Besucher
+            sys.stderr.write("FEHLER %s: %r\n" % (pfad, e))
+            self.senden(500, {"fehler": "Da ist etwas schiefgegangen."})
+
+    # ---- Anmelden
+    def sperre_pruefen(self, schluessel):
+        with db() as c:
+            r = c.execute("SELECT * FROM sperre WHERE schluessel=?", (schluessel,)).fetchone()
+        if r and r["anzahl"] >= 5 and r["bis"] > time.time():
+            raise Fehler(429, "Zu viele Versuche. Warte ein paar Minuten.")
+
+    def sperre_zaehlen(self, schluessel, ok):
+        with db() as c:
+            if ok:
+                c.execute("DELETE FROM sperre WHERE schluessel=?", (schluessel,))
+            else:
+                c.execute("""INSERT INTO sperre VALUES(?,1,?) ON CONFLICT(schluessel) DO UPDATE SET
+                             anzahl=CASE WHEN bis<? THEN 1 ELSE anzahl+1 END, bis=?""",
+                          (schluessel, int(time.time()) + 600, int(time.time()), int(time.time()) + 600))
+
+    def api_POST_login(self):
+        b = self.json_body()
+        name, pw = str(b.get("name", "")).strip(), str(b.get("passwort", ""))
+        for s in ("n:" + name.lower(), "ip:" + self.ip()):
+            self.sperre_pruefen(s)
+        with db() as c:
+            r = c.execute("SELECT * FROM benutzer WHERE name=?", (name,)).fetchone()
+        ok = bool(r) and hmac.compare_digest(pw_hash(pw, r["salz"])[0], r["hash"])
+        if not r:
+            pw_hash(pw)  # gleiche Rechenzeit
+        for s in ("n:" + name.lower(), "ip:" + self.ip()):
+            self.sperre_zaehlen(s, ok)
+        if not ok:
+            raise Fehler(401, "Name oder Passwort falsch.")
+        token = secrets.token_urlsafe(32)
+        with db() as c:
+            c.execute("DELETE FROM sitzung WHERE ablauf<?", (int(time.time()),))
+            c.execute("INSERT INTO sitzung VALUES(?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), r["id"],
+                                                          int(time.time()) + SITZUNG_TAGE * 86400))
+        sicher = "" if self.headers.get("Host", "").startswith(("localhost", "127.0.0.1")) else "; Secure"
+        self.senden(200, {"ok": True}, extra=[("Set-Cookie", "%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d%s"
+                                                % (COOKIE, token, SITZUNG_TAGE * 86400, sicher))])
+
+    def api_POST_logout(self):
+        roh = self.headers.get("Cookie", "")
+        k = cookies.SimpleCookie()
+        k.load(roh)
+        if COOKIE in k:
+            with db() as c:
+                c.execute("DELETE FROM sitzung WHERE token=?", (hashlib.sha256(k[COOKIE].value.encode()).hexdigest(),))
+        self.senden(200, {"ok": True}, extra=[("Set-Cookie", "%s=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0" % COOKIE)])
+
+    def api_GET_ich(self):
+        u = self.benutzer()
+        self.senden(200, {"name": u["name"], "admin": bool(u["admin"]), "muss_wechseln": bool(u["muss_wechseln"])})
+
+    def api_POST_passwort(self):
+        u = self.benutzer()
+        b = self.json_body()
+        alt, neu = str(b.get("alt", "")), str(b.get("neu", ""))
+        if not hmac.compare_digest(pw_hash(alt, u["salz"])[0], u["hash"]):
+            raise Fehler(400, "Das bisherige Passwort stimmt nicht.")
+        if len(neu) < 6 or len(neu) > 100:
+            raise Fehler(400, "Das neue Passwort braucht mindestens 6 Zeichen.")
+        if neu == alt:
+            raise Fehler(400, "Bitte ein anderes Passwort wählen.")
+        h, s = pw_hash(neu)
+        with db() as c:
+            c.execute("UPDATE benutzer SET hash=?, salz=?, muss_wechseln=0 WHERE id=?", (h, s, u["id"]))
+        self.senden(200, {"ok": True})
+
+    # ---- Tippen
+    def api_GET_spiele(self):
+        u = self.benutzer()
+        if u["muss_wechseln"]:
+            raise Fehler(403, "Bitte zuerst ein eigenes Passwort wählen.")
+        d = daten()
+        jetzt = int(time.time())
+        top = set(d.get("top", [])) | {207, 208}
+        with db() as c:
+            meine = {r["tk"]: r for r in c.execute("SELECT * FROM tipp WHERE benutzer_id=?", (u["id"],))}
+            offen = [s for s in d.get("spiele", []) if s.get("tk") and s["l"] in top
+                     and s.get("s") not in FERTIG and s["t"] > jetzt and s["t"] < jetzt + 8 * 86400
+                     and s.get("s") not in ("PST", "CANC", "ABD")]
+            seit = jetzt - 10 * 86400
+            vorbei = c.execute("SELECT * FROM spiel WHERE t<=? AND t>? ORDER BY t DESC", (jetzt, seit)).fetchall()
+            alle_tipps = {}
+            for r in c.execute("""SELECT t.tk, t.h, t.a, b.name FROM tipp t JOIN benutzer b ON b.id=t.benutzer_id
+                                  JOIN spiel s ON s.tk=t.tk WHERE s.t<=? AND s.t>?""", (jetzt, seit)):
+                alle_tipps.setdefault(r["tk"], []).append(r)
+        ligen = d.get("ligen", {})
+        def liga(lid):
+            return (ligen.get(str(lid)) or {}).get("n", "")
+        out_offen = [{"tk": s["tk"], "liga": liga(s["l"]), "l": s["l"], "t": s["t"], "h": s["h"], "a": s["a"],
+                      "tipp": [meine[s["tk"]]["h"], meine[s["tk"]]["a"]] if s["tk"] in meine else None}
+                     for s in sorted(offen, key=lambda s: s["t"])]
+        out_vorbei = []
+        for s in vorbei:
+            tipps = alle_tipps.get(s["tk"], [])
+            if not tipps and s["tk"] not in meine:
+                continue
+            m = meine.get(s["tk"])
+            out_vorbei.append({
+                "tk": s["tk"], "liga": liga(s["liga"]), "t": s["t"], "h": s["heim"], "a": s["gast"],
+                "gh": s["gh"], "ga": s["ga"], "fertig": bool(s["fertig"]), "status": s["status"],
+                "tipp": [m["h"], m["a"]] if m else None,
+                "punkte": punkte(m["h"], m["a"], s["gh"], s["ga"]) if m and s["fertig"] else None,
+                "andere": sorted([{"name": r["name"], "tipp": [r["h"], r["a"]],
+                                   "punkte": punkte(r["h"], r["a"], s["gh"], s["ga"]) if s["fertig"] else None}
+                                  for r in tipps], key=lambda x: x["name"].lower()),
+            })
+        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "wappen": d.get("wappen", {})})
+
+    def api_POST_tipp(self):
+        u = self.benutzer()
+        if u["muss_wechseln"]:
+            raise Fehler(403, "Bitte zuerst ein eigenes Passwort wählen.")
+        b = self.json_body()
+        tk = str(b.get("tk", ""))
+        try:
+            h, a = int(b.get("h")), int(b.get("a"))
+        except (TypeError, ValueError):
+            raise Fehler(400, "Bitte zwei Zahlen eingeben.")
+        if not (0 <= h <= 20 and 0 <= a <= 20):
+            raise Fehler(400, "Bitte Zahlen zwischen 0 und 20.")
+        d = daten()
+        s = next((x for x in d.get("spiele", []) if x.get("tk") == tk), None)
+        with db() as c:
+            r = c.execute("SELECT * FROM spiel WHERE tk=?", (tk,)).fetchone()
+        anpfiff = s["t"] if s else (r["t"] if r else None)
+        if anpfiff is None:
+            raise Fehler(404, "Spiel nicht gefunden.")
+        if time.time() >= anpfiff or (r and r["fertig"]):
+            raise Fehler(409, "Zu spät: Das Spiel hat schon begonnen.")
+        with db() as c:
+            c.execute("""INSERT INTO tipp VALUES(?,?,?,?,?) ON CONFLICT(benutzer_id,tk)
+                         DO UPDATE SET h=excluded.h, a=excluded.a, zeit=excluded.zeit""",
+                      (u["id"], tk, h, a, int(time.time())))
+        self.senden(200, {"ok": True})
+
+    def api_GET_rangliste(self):
+        self.benutzer()
+        daten()
+        with db() as c:
+            leute = c.execute("SELECT id, name FROM benutzer ORDER BY name COLLATE NOCASE").fetchall()
+            rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t
+                                JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
+        gesamt = {p["id"]: {"name": p["name"], "pkt": 0, "exakt": 0, "tipps": 0} for p in leute}
+        wochen = {}
+        for r in rows:
+            p = punkte(r["h"], r["a"], r["gh"], r["ga"])
+            g = gesamt.get(r["benutzer_id"])
+            if g is None or p is None:
+                continue
+            g["pkt"] += p
+            g["tipps"] += 1
+            g["exakt"] += p == 4
+            w = wochen.setdefault(woche(r["t"]), {})
+            w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
+        liste = sorted(gesamt.values(), key=lambda x: (-x["pkt"], -x["exakt"], x["name"].lower()))
+        diese = woche(time.time())
+        sieger = []
+        for kw in sorted(wochen, reverse=True):
+            w = wochen[kw]
+            if kw == diese or not w:
+                continue
+            best = max(w.values())
+            if best > 0:
+                sieger.append({"kw": kw, "pkt": best, "namen": sorted(gesamt[i]["name"] for i, v in w.items() if v == best and i in gesamt)})
+        pokale = {}
+        for s in sieger:
+            for n in s["namen"]:
+                pokale[n] = pokale.get(n, 0) + 1
+        for x in liste:
+            x["pokale"] = pokale.get(x["name"], 0)
+        woche_liste = sorted(({"name": gesamt[i]["name"], "pkt": v} for i, v in wochen.get(diese, {}).items() if i in gesamt),
+                             key=lambda x: (-x["pkt"], x["name"].lower()))
+        self.senden(200, {"gesamt": liste, "woche": {"kw": diese, "liste": woche_liste}, "sieger": sieger[:10]})
+
+    # ---- Admin
+    def admin(self):
+        u = self.benutzer()
+        if not u["admin"]:
+            raise Fehler(403, "Nur für den Admin.")
+        return u
+
+    def api_GET_admin_benutzer(self):
+        self.admin()
+        with db() as c:
+            r = c.execute("""SELECT b.id, b.name, b.admin, b.muss_wechseln, b.erstellt,
+                             (SELECT COUNT(*) FROM tipp t WHERE t.benutzer_id=b.id) AS tipps
+                             FROM benutzer b ORDER BY b.name COLLATE NOCASE""").fetchall()
+        self.senden(200, [dict(x) for x in r])
+
+    def api_POST_admin_anlegen(self):
+        self.admin()
+        name = str(self.json_body().get("name", "")).strip()
+        if not name_ok(name):
+            raise Fehler(400, "Spitzname: 2 bis 20 Zeichen, Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.")
+        pw = startpasswort()
+        h, s = pw_hash(pw)
+        try:
+            with db() as c:
+                c.execute("INSERT INTO benutzer(name,hash,salz,admin,muss_wechseln,erstellt) VALUES(?,?,?,0,1,?)",
+                          (name, h, s, int(time.time())))
+        except sqlite3.IntegrityError:
+            raise Fehler(409, "Diesen Spitznamen gibt es schon.")
+        self.senden(200, {"name": name, "startpasswort": pw})
+
+    def api_POST_admin_zuruecksetzen(self):
+        self.admin()
+        bid = int(self.json_body().get("id", 0))
+        pw = startpasswort()
+        h, s = pw_hash(pw)
+        with db() as c:
+            n = c.execute("UPDATE benutzer SET hash=?, salz=?, muss_wechseln=1 WHERE id=?", (h, s, bid)).rowcount
+            c.execute("DELETE FROM sitzung WHERE benutzer_id=?", (bid,))
+        if not n:
+            raise Fehler(404, "Benutzer nicht gefunden.")
+        self.senden(200, {"startpasswort": pw})
+
+    def api_POST_admin_loeschen(self):
+        u = self.admin()
+        bid = int(self.json_body().get("id", 0))
+        if bid == u["id"]:
+            raise Fehler(400, "Du kannst dich nicht selbst löschen.")
+        with db() as c:
+            n = c.execute("DELETE FROM benutzer WHERE id=?", (bid,)).rowcount
+        if not n:
+            raise Fehler(404, "Benutzer nicht gefunden.")
+        self.senden(200, {"ok": True})
+
+
+def admin_anlegen(name):
+    schema()
+    pw = startpasswort()
+    h, s = pw_hash(pw)
+    with db() as c:
+        if c.execute("SELECT 1 FROM benutzer WHERE name=?", (name,)).fetchone():
+            c.execute("UPDATE benutzer SET hash=?, salz=?, admin=1, muss_wechseln=1 WHERE name=?", (h, s, name))
+        else:
+            c.execute("INSERT INTO benutzer(name,hash,salz,admin,muss_wechseln,erstellt) VALUES(?,?,?,1,1,?)",
+                      (name, h, s, int(time.time())))
+    print("Admin:", name)
+    print("Startpasswort:", pw)
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "admin-anlegen":
+        return admin_anlegen(sys.argv[2])
+    schema()
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print("Tippspiel laeuft auf http://127.0.0.1:%d" % PORT, flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

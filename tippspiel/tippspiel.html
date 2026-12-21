@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<meta name="robots" content="noindex, nofollow">
+<title>Tippspiel · Flurin Fussball</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+:root{--bg:#070b1a;--panel:#0f1630;--panel2:#151f42;--line:#25315f;--text:#eef2ff;--muted:#8e9bc7;
+  --lime:#c6ff00;--cyan:#00e5ff;--pink:#ff2e88;--gold:#ffd23f;--skew:-12deg}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(255,46,136,.16),transparent 60%),
+  radial-gradient(900px 500px at -10% 20%,rgba(198,255,0,.10),transparent 60%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 22px),var(--bg);
+  background-attachment:fixed;color:var(--text);min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 40px}
+header{padding:18px 0 8px;display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;flex:none;display:grid;place-items:center;font-size:28px;
+  background:linear-gradient(135deg,var(--pink),var(--gold));clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);box-shadow:0 0 24px rgba(255,46,136,.45)}
+h1{margin:0;font-size:clamp(22px,6vw,34px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1;
+  background:linear-gradient(90deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.unter{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.unter a{color:var(--cyan)}
+.ich{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.ich b{display:block;color:#fff;font-size:15px}
+.ich button{margin-top:4px;background:none;border:1px solid var(--line);padding:3px 8px;font-size:11px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:20;margin:8px -14px 0;padding:10px 14px;background:linear-gradient(var(--bg) 70%,transparent);
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;padding:11px 16px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:14px;
+  background:var(--panel2);transform:skewX(var(--skew));color:var(--muted)}
+.tab>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
+.tab.aktiv{background:var(--pink);color:#fff;box-shadow:0 0 22px rgba(255,46,136,.55)}
+.karte{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);margin:8px 0;padding:14px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.karte h2{margin:0 0 10px;font-style:italic;text-transform:uppercase;font-weight:900;font-size:20px}
+label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password]{width:100%;background:var(--bg);border:2px solid var(--line);padding:11px 12px;font-size:16px;outline:none}
+input:focus{border-color:var(--cyan)}
+.knopf{border:0;padding:12px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;background:var(--lime);color:#0a0f1f;
+  transform:skewX(var(--skew));margin-top:14px}
+.knopf>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
+.knopf.klein{padding:7px 12px;font-size:12px;margin-top:0;background:#26336a;color:#fff}
+.knopf.rot{background:#5a1630;color:#ffb3c9}
+.meldung{margin-top:10px;font-size:14px;min-height:1em}
+.meldung.f{color:#ff8fb3}.meldung.ok{color:#7dffa8}
+.tag{font-style:italic;text-transform:uppercase;font-weight:900;color:var(--cyan);margin:22px 0 4px;font-size:18px}
+.liga{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.spiel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:6px}
+.team{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-weight:800;font-size:14px;min-width:0}
+.team span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wappen{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.25);overflow:hidden;background:#1a2450}
+.wappen img{width:100%;height:100%;object-fit:contain;background:#fff}
+.eingabe{display:flex;align-items:center;gap:4px}
+.zahl{display:flex;flex-direction:column;align-items:center}
+.zahl button{width:40px;height:26px;border:0;background:#26336a;font-weight:900;font-size:16px;line-height:1}
+.zahl button:active{background:var(--cyan);color:#000}
+.zahl output{width:40px;height:40px;display:grid;place-items:center;font-size:24px;font-weight:900;font-style:italic;background:var(--bg);border:2px solid var(--line)}
+.zahl output.leer{color:#3a4a8a}
+.dp{font-size:24px;font-weight:900}
+.status{text-align:center;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
+.status.gespeichert{color:#7dffa8}.status.offen{color:var(--gold)}
+.resultat{text-align:center}
+.resultat .gross{font-size:26px;font-weight:900;font-style:italic}
+.pkt{display:inline-block;margin-top:4px;padding:2px 8px;font-weight:900;font-size:12px}
+.p4{background:var(--lime);color:#000}.p3{background:var(--cyan);color:#000}.p2{background:#26336a}.p0{background:#3a1530;color:#ff8fb3}
+.andere{margin-top:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.andere b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:right;padding:6px 4px}
+td{padding:9px 4px;text-align:right;border-bottom:1px solid #1a2348}
+td.n,th.n{text-align:left}
+td.p{font-weight:900;color:var(--lime);font-size:18px}
+tr.ich td{background:rgba(255,46,136,.12)}
+.podest{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 6px}
+.podest div{text-align:center;padding:8px 6px;background:var(--panel2);min-width:86px;font-weight:900}
+.podest .r1{height:120px;background:linear-gradient(var(--gold),#a37a00);color:#1a1200}
+.podest .r2{height:95px;background:linear-gradient(#e6ecff,#8a96bf);color:#111}
+.podest .r3{height:75px;background:linear-gradient(#ff9d5c,#8f4a1c);color:#1a0b00}
+.podest small{display:block;font-size:12px;font-weight:700}
+.hinweis{color:var(--muted);font-size:13px;line-height:1.5}
+.benutzer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #1a2348;flex-wrap:wrap}
+.benutzer .nm{flex:1;font-weight:800}
+.pw{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:2px dashed var(--gold);padding:10px;font-size:18px;margin-top:8px;word-break:break-all}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🎯</div>
+    <div>
+      <h1>Tippspiel</h1>
+      <div class="unter"><a href="https://flurin-fussball.github.io/">← Flurin Fussball</a></div>
+    </div>
+    <div class="ich" id="ich"></div>
+  </header>
+  <nav id="nav" hidden></nav>
+  <main id="inhalt"><div class="karte">Lade …</div></main>
+  <footer>
+    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden nur Spitzname, Passwort (nur als unlesbarer Code) und Tipps, auf einem privaten Rechner in der Schweiz. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
+    <br>Punkte: genau richtig 4 · richtige Tordifferenz 3 · richtiger Sieger 2. Tippen geht bis zum Anpfiff.
+  </footer>
+</div>
+<script>
+(() => {
+"use strict";
+const TZ = "Europe/Zurich";
+let ICH = null, tab = "tippen", WAPPEN = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(pfad, daten){
+  const opt = daten === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Tippspiel":"1"}, body:JSON.stringify(daten)};
+  const r = await fetch("/api/" + pfad, Object.assign({credentials:"same-origin"}, opt));
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j.fehler || "Fehler " + r.status); e.code = r.status; throw e; }
+  return j;
+}
+
+/* ---- Farbkreise / freie Wappen (gleich wie Hauptseite) ---- */
+const STOPP = new Set(["fc","afc","cf","sc","ac","as","ssc","sv","club","de","the","calcio","cd","ud","rc","sd","real","fk","sk","bsc","1","vfb","vfl","tsg","us","ss","ogc","losc","rcd","ca","sporting","cp","sad","fsv","bv","borussia","football","hotspur"]);
+const ERSATZ = {munchen:"munich",koln:"cologne",monchengladbach:"gladbach",internazionale:"inter",wolverhampton:"wolves",nottm:"nottingham"};
+function norm(n){ // muss quellen.norm() in Python entsprechen
+  const w = (n||"").normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/&/g," ").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean).map(x => ERSATZ[x] || x);
+  const k = w.filter(x => !STOPP.has(x) && !/^\d{2,4}$/.test(x));
+  return (k.length ? k : w).join(" ");
+}
+function hash(s){ let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function kuerzel(name){ const t = name.split(/\s+/).filter(x => !/^(FC|SC|AC|AS|SV|CF|CD|BSC|1\.?)$/i.test(x)); const w = t.length ? t : [name];
+  return (w.length === 1 ? w[0].slice(0,3) : w[0][0] + w[1][0] + (w[2] ? w[2][0] : "")).toUpperCase(); }
+function wappen(name){
+  const f = WAPPEN[norm(name)];
+  if (f && /^wappen\/[0-9a-f]{12}\.png$/.test(f)) return `<span class="wappen"><img src="/${f}" alt="" loading="lazy"></span>`;
+  const h = hash(name), a = h % 360, b = (a + 40 + (h >> 8) % 140) % 360;
+  return `<span class="wappen" style="background:linear-gradient(135deg,hsl(${a} 75% 45%) 50%,hsl(${b} 70% 35%) 50%)">${esc(kuerzel(name))}</span>`;
+}
+const tagVon = t => new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t*1000));
+const zeit = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(t*1000));
+function tagName(t){
+  const d = tagVon(t), h = tagVon(Date.now()/1000), m = tagVon(Date.now()/1000 + 86400);
+  if (d === h) return "Heute"; if (d === m) return "Morgen";
+  return new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"long",day:"numeric",month:"numeric"}).format(new Date(t*1000));
+}
+function countdown(t){
+  const s = t - Date.now()/1000;
+  if (s < 3600) return `noch ${Math.max(1, Math.round(s/60))} Min.`;
+  if (s < 86400) return `noch ${Math.round(s/3600)} Std.`;
+  return `noch ${Math.round(s/86400)} Tage`;
+}
+
+/* ---- Login / Passwort ---- */
+function loginSeite(meldung){
+  $("#nav").hidden = true; $("#ich").innerHTML = "";
+  $("#inhalt").innerHTML = `<div class="karte"><h2>Anmelden</h2>
+    <form id="f" autocomplete="on">
+      <label for="n">Spitzname</label><input type="text" id="n" autocomplete="username" required autocapitalize="off">
+      <label for="p">Passwort</label><input type="password" id="p" autocomplete="current-password" required>
+      <button class="knopf"><span>Los geht's</span></button>
+      <div class="meldung f" id="m">${esc(meldung || "")}</div>
+    </form><p class="hinweis">Noch kein Konto? Frag den Admin (Flurins Papa).</p></div>`;
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    try { await api("login", {name:$("#n").value.trim(), passwort:$("#p").value}); start(); }
+    catch (x) { $("#m").textContent = x.message; }
+  };
+}
+function passwortSeite(pflicht){
+  $("#inhalt").innerHTML = `<div class="karte"><h2>${pflicht ? "Wähle dein eigenes Passwort" : "Passwort ändern"}</h2>
+    ${pflicht ? `<p class="hinweis">Du hast ein Startpasswort bekommen. Wähle jetzt ein eigenes, das nur du kennst (mindestens 6 Zeichen).</p>` : ""}
+    <form id="f">
+      <input type="text" autocomplete="username" value="${esc(ICH.name)}" hidden>
+      <label for="a">Bisheriges Passwort</label><input type="password" id="a" autocomplete="current-password" required>
+      <label for="n1">Neues Passwort</label><input type="password" id="n1" autocomplete="new-password" minlength="6" required>
+      <label for="n2">Neues Passwort nochmals</label><input type="password" id="n2" autocomplete="new-password" minlength="6" required>
+      <button class="knopf"><span>Speichern</span></button>
+      <div class="meldung" id="m"></div>
+    </form></div>`;
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const m = $("#m");
+    if ($("#n1").value !== $("#n2").value) { m.className = "meldung f"; m.textContent = "Die zwei neuen Passwörter sind nicht gleich."; return; }
+    try { await api("passwort", {alt:$("#a").value, neu:$("#n1").value}); ICH.muss_wechseln = false; m.className = "meldung ok"; m.textContent = "Gespeichert!"; setTimeout(start, 700); }
+    catch (x) { m.className = "meldung f"; m.textContent = x.message; }
+  };
+}
+
+/* ---- Navigation ---- */
+function nav(){
+  const tabs = [["tippen","Tippen"],["resultate","Meine Punkte"],["rangliste","🏆 Rangliste"],["konto","Konto"]];
+  if (ICH.admin) tabs.push(["admin","Admin"]);
+  $("#nav").hidden = false;
+  $("#nav").innerHTML = tabs.map(([k,t]) => `<button class="tab${k === tab ? " aktiv" : ""}" data-tab="${k}"><span>${t}</span></button>`).join("");
+  $("#ich").innerHTML = `<b>${esc(ICH.name)}</b><button id="aus">Abmelden</button>`;
+  $("#aus").onclick = async () => { await api("logout", {}); ICH = null; loginSeite(); };
+}
+document.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t){ tab = t.dataset.tab; zeige(); } });
+
+async function zeige(){
+  nav();
+  const el = $("#inhalt");
+  try {
+    if (tab === "tippen") await tippen(el);
+    else if (tab === "resultate") await resultate(el);
+    else if (tab === "rangliste") await rangliste(el);
+    else if (tab === "konto") passwortSeite(false);
+    else if (tab === "admin") await admin(el);
+  } catch (x) {
+    if (x.code === 401) return loginSeite();
+    el.innerHTML = `<div class="karte">${esc(x.message)}</div>`;
+  }
+}
+
+/* ---- Tippen ---- */
+let SPIELE = null;
+async function tippen(el){
+  SPIELE = await api("spiele"); WAPPEN = SPIELE.wappen || {};
+  if (!SPIELE.offen.length){ el.innerHTML = `<div class="karte"><h2>Gerade nichts zu tippen</h2><p class="hinweis">Sobald neue Spiele der Top-Ligen feststehen, erscheinen sie hier. Schau morgen wieder vorbei!</p></div>`; return; }
+  let html = "", letzter = "";
+  for (const s of SPIELE.offen){
+    const tg = tagVon(s.t);
+    if (tg !== letzter){ html += `<div class="tag">${tagName(s.t)}</div>`; letzter = tg; }
+    const [h, a] = s.tipp || [null, null];
+    html += `<div class="karte" data-tk="${esc(s.tk)}">
+      <div class="liga">${esc(s.liga)} · ${zeit(s.t)} Uhr</div>
+      <div class="spiel">
+        <div class="team">${wappen(s.h)}<span>${esc(s.h)}</span></div>
+        <div class="eingabe">${zahl("h", h)}<span class="dp">:</span>${zahl("a", a)}</div>
+        <div class="team">${wappen(s.a)}<span>${esc(s.a)}</span></div>
+      </div>
+      <div class="status ${s.tipp ? "gespeichert" : "offen"}">${s.tipp ? "✓ Getippt" : "Noch nicht getippt"} · ${countdown(s.t)}</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+const zahl = (seite, v) => `<div class="zahl" data-seite="${seite}"><button data-d="1" aria-label="mehr">▲</button><output class="${v == null ? "leer" : ""}">${v == null ? "–" : v}</output><button data-d="-1" aria-label="weniger">▼</button></div>`;
+const timer = {};
+document.addEventListener("click", e => {
+  const b = e.target.closest(".zahl button"); if (!b) return;
+  const karte = b.closest("[data-tk]"), out = b.parentElement.querySelector("output");
+  const andere = karte.querySelector(`.zahl[data-seite="${b.parentElement.dataset.seite === "h" ? "a" : "h"}"] output`);
+  let v = out.classList.contains("leer") ? 0 : +out.textContent; v = Math.min(20, Math.max(0, v + (out.classList.contains("leer") ? 0 : +b.dataset.d)));
+  out.textContent = v; out.classList.remove("leer");
+  if (andere.classList.contains("leer")){ andere.textContent = 0; andere.classList.remove("leer"); }
+  const st = karte.querySelector(".status"); st.className = "status"; st.textContent = "Speichere …";
+  clearTimeout(timer[karte.dataset.tk]);
+  timer[karte.dataset.tk] = setTimeout(async () => {
+    const h = +karte.querySelector('.zahl[data-seite="h"] output').textContent, a = +karte.querySelector('.zahl[data-seite="a"] output').textContent;
+    try { await api("tipp", {tk:karte.dataset.tk, h, a}); st.className = "status gespeichert"; st.textContent = `✓ Gespeichert: ${h}:${a}`; }
+    catch (x) { st.className = "status offen"; st.textContent = x.message; }
+  }, 600);
+});
+
+/* ---- Meine Punkte ---- */
+async function resultate(el){
+  const d = await api("spiele"); WAPPEN = d.wappen || {};
+  if (!d.vorbei.length){ el.innerHTML = `<div class="karte"><h2>Noch keine Resultate</h2><p class="hinweis">Hier siehst du nach dem Anpfiff, wie alle getippt haben, und nach dem Spiel deine Punkte.</p></div>`; return; }
+  el.innerHTML = d.vorbei.map(s => {
+    const res = s.gh != null ? `${s.gh}:${s.ga}` : "–:–";
+    const p = s.punkte;
+    return `<div class="karte"><div class="liga">${esc(s.liga)} · ${tagName(s.t)} ${zeit(s.t)}${s.fertig ? "" : " · läuft / offen"}</div>
+      <div class="spiel"><div class="team">${wappen(s.h)}<span>${esc(s.h)}</span></div>
+      <div class="resultat"><div class="gross">${res}</div>${s.tipp ? `<div class="hinweis">Dein Tipp ${s.tipp[0]}:${s.tipp[1]}</div>` : `<div class="hinweis">nicht getippt</div>`}
+      ${p != null ? `<span class="pkt p${p}">+${p} Punkte</span>` : ""}</div>
+      <div class="team">${wappen(s.a)}<span>${esc(s.a)}</span></div></div>
+      ${s.andere.length ? `<div class="andere">${s.andere.map(o => `<span><b>${esc(o.name)}</b> ${o.tipp[0]}:${o.tipp[1]}${o.punkte != null ? ` (+${o.punkte})` : ""}</span>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+/* ---- Rangliste ---- */
+async function rangliste(el){
+  const r = await api("rangliste");
+  const g = r.gesamt.filter(x => x.tipps > 0);
+  const top3 = g.slice(0, 3);
+  const pod = top3.length ? `<div class="podest">${[1,0,2].filter(i => top3[i]).map(i => `<div class="r${i+1}">${["🥇","🥈","🥉"][i]}<br>${esc(top3[i].name)}<small>${top3[i].pkt} Pkt</small></div>`).join("")}</div>` : "";
+  const zeile = (x, i) => `<tr class="${x.name === ICH.name ? "ich" : ""}"><td>${i+1}.</td><td class="n">${esc(x.name)}${x.pokale ? " " + "🏆".repeat(Math.min(x.pokale, 5)) : ""}</td><td>${x.tipps}</td><td>${x.exakt}</td><td class="p">${x.pkt}</td></tr>`;
+  const kw = r.woche.kw.split("-W")[1];
+  el.innerHTML = `<div class="karte"><h2>Gesamt</h2>${pod}
+      ${g.length ? `<table><tr><th>#</th><th class="n">Name</th><th>Tipps</th><th>Exakt</th><th>Pkt</th></tr>${g.map(zeile).join("")}</table>` : `<p class="hinweis">Noch keine Punkte. Die Rangliste startet nach den ersten fertigen Spielen.</p>`}
+    </div>
+    <div class="karte"><h2>Diese Woche (KW ${+kw})</h2>
+      ${r.woche.liste.length ? `<table>${r.woche.liste.map((x, i) => `<tr class="${x.name === ICH.name ? "ich" : ""}"><td>${i+1}.</td><td class="n">${esc(x.name)}</td><td class="p">${x.pkt}</td></tr>`).join("")}</table>` : `<p class="hinweis">Diese Woche gibt es noch keine Punkte.</p>`}
+    </div>
+    ${r.sieger.length ? `<div class="karte"><h2>🏆 Wochensieger</h2>${r.sieger.map(s => `<div class="benutzer"><span class="nm">KW ${+s.kw.split("-W")[1]}: ${s.namen.map(esc).join(", ")}</span><span>${s.pkt} Pkt</span></div>`).join("")}</div>` : ""}`;
+}
+
+/* ---- Admin ---- */
+async function admin(el, info){
+  const liste = await api("admin/benutzer");
+  el.innerHTML = `<div class="karte"><h2>Neues Konto</h2>
+      <p class="hinweis">Nur Spitznamen, keine Nachnamen. Das Startpasswort gibst du dem Kind (am besten persönlich). Beim ersten Login wählt es ein eigenes.</p>
+      <form id="neu"><label for="nn">Spitzname</label><input type="text" id="nn" maxlength="20" required autocomplete="off">
+      <button class="knopf"><span>Konto anlegen</span></button><div class="meldung" id="m"></div></form>
+      ${info ? `<div class="pw">${esc(info)}</div><p class="hinweis">Notiere das jetzt: Es wird nur einmal angezeigt.</p>` : ""}
+    </div>
+    <div class="karte"><h2>Konten (${liste.length})</h2>
+      ${liste.map(b => `<div class="benutzer"><span class="nm">${esc(b.name)}${b.admin ? " · Admin" : ""}${b.muss_wechseln ? " · Startpasswort" : ""}</span>
+        <span class="hinweis">${b.tipps} Tipps</span>
+        <button class="knopf klein" data-reset="${b.id}" data-name="${esc(b.name)}">Passwort neu</button>
+        ${b.admin ? "" : `<button class="knopf klein rot" data-del="${b.id}" data-name="${esc(b.name)}">Löschen</button>`}</div>`).join("")}
+    </div>`;
+  $("#neu").onsubmit = async e => {
+    e.preventDefault();
+    try { const r = await api("admin/anlegen", {name:$("#nn").value.trim()}); admin(el, `Spitzname: ${r.name}\nStartpasswort: ${r.startpasswort}`); }
+    catch (x) { $("#m").className = "meldung f"; $("#m").textContent = x.message; }
+  };
+  el.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+    if (!confirm(`Neues Startpasswort für ${b.dataset.name}? Das alte gilt dann nicht mehr.`)) return;
+    const r = await api("admin/zuruecksetzen", {id:+b.dataset.reset}); admin(el, `Spitzname: ${b.dataset.name}\nStartpasswort: ${r.startpasswort}`);
+  });
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm(`${b.dataset.name} wirklich löschen? Alle Tipps dieses Kontos werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.`)) return;
+    await api("admin/loeschen", {id:+b.dataset.del}); admin(el);
+  });
+}
+
+/* ---- Start ---- */
+async function start(){
+  try { ICH = await api("ich"); }
+  catch (x) { return loginSeite(x.code === 401 ? "" : x.message); }
+  if (ICH.muss_wechseln){ nav(); $("#nav").hidden = true; return passwortSeite(true); }
+  zeige();
+}
+start();
+})();
+</script>
+</body>
+</html>

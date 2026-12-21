@@ -121,6 +121,8 @@ nav.tabs::-webkit-scrollbar{display:none}
   font-size:11px;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
   border:2px solid rgba(255,255,255,.25);
 }
+.wappen.bild{background:#fff;overflow:hidden;padding:3px}
+.wappen.bild img{width:100%;height:100%;object-fit:contain}
 .stern{border:0;background:none;font-size:17px;padding:2px;color:#4a578d;line-height:1;flex:none}
 .stern.an{color:var(--gold);text-shadow:0 0 10px rgba(255,210,63,.8)}
 .resultat{text-align:center;min-width:86px}
@@ -157,6 +159,13 @@ table.tab-l{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px
 .tab-l td.t,.tab-l th.t{text-align:left}
 .tab-l td.p{font-weight:900;color:var(--lime)}
 .tab-l tr.fav td{background:rgba(255,210,63,.08)}
+.leiste.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-left:-2px}
+.leiste.scroll::-webkit-scrollbar{display:none}
+.leiste.scroll .chip{flex:none}
+.tab-team{display:inline-flex;align-items:center;gap:8px}
+.tab-team .wappen{width:24px;height:24px;font-size:8px;border-width:1px}
+.quelle{font-size:11px;color:var(--muted);margin:6px 0 14px}
+.quelle a{color:var(--cyan)}
 .tab-l .rang{display:inline-block;width:24px;text-align:center;font-weight:900}
 
 /* ---------- News-Popups ---------- */
@@ -231,7 +240,7 @@ footer p{margin:0 0 8px}
   <footer>
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
-    <p>Daten: API-Football (api-sports.io). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen von Vereinen, Wettbewerben und Marken gehören ihren Inhabern. Die farbigen Kreise sind keine offiziellen Wappen.</p>
+    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
     <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren.</p>
   </footer>
 </div>
@@ -266,7 +275,14 @@ function tagName(iso){
   return new Intl.DateTimeFormat("de-CH",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}).format(new Date(iso));
 }
 
-/* ---- Farbkreise statt Wappen ---- */
+/* ---- Wappen: gemeinfrei von Wikimedia Commons, sonst Farbkreis ---- */
+const STOPP = new Set(["fc","afc","cf","sc","ac","as","ssc","sv","club","de","the","calcio","cd","ud","rc","sd","real","fk","sk","bsc","1","vfb","vfl","tsg","us","ss","ogc","losc","rcd","ca","sporting","cp","sad","fsv","bv","borussia","football","hotspur"]);
+const ERSATZ = {munchen:"munich",koln:"cologne",monchengladbach:"gladbach",internazionale:"inter",wolverhampton:"wolves",nottm:"nottingham"};
+function norm(n){ // muss quellen.norm() in Python entsprechen
+  const w = (n||"").normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/&/g," ").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean).map(x => ERSATZ[x] || x);
+  const k = w.filter(x => !STOPP.has(x) && !/^\d{2,4}$/.test(x));
+  return (k.length ? k : w).join(" ");
+}
 function hash(s){ let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
 function kuerzel(name){
   const w = name.replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x => x && !/^(FC|SC|AC|AS|SV|VfB|VfL|CF|CD|SS|US|RC|FK|SK|BSC|TSG|1\.?|CA|SE|AFC|Club|de|del|la|le)$/i.test(x));
@@ -275,6 +291,8 @@ function kuerzel(name){
   return (t[0][0] + t[1][0] + (t[2] ? t[2][0] : "")).toUpperCase();
 }
 function wappen(name){
+  const f = (D && D.wappen || {})[norm(name)];
+  if (f && /^wappen\/[0-9a-f]{12}\.png$/.test(f)) return `<span class="wappen bild"><img src="${f}" alt="" loading="lazy"></span>`;
   const h = hash(name), a = h % 360, b = (a + 40 + (h >> 8) % 140) % 360;
   return `<span class="wappen" style="background:linear-gradient(135deg,hsl(${a} 75% 45%) 50%,hsl(${b} 70% 35%) 50%)">${esc(kuerzel(name))}</span>`;
 }
@@ -407,20 +425,25 @@ function spielplan(){
     const g = gruppiere(liste);
     html += sortiereLigen(g.keys()).map(i => ligaBlock(i, g.get(i))).join("");
   }
-  if (D.plan !== "pro") html += gesperrt("Die ganze nächste Woche", "Im Moment siehst du Spiele bis morgen. Bald kommen alle Spiele der nächsten 7 Tage dazu.");
+  html += `<p class="quelle">Spielplan: API-Football, OpenLigaDB und openfootball. Anstosszeiten können sich noch ändern.</p>`;
   return html;
 }
+let tabWahl = null;
 function tabellen(){
-  const ids = Object.keys(D.tabellen || {});
-  if (!ids.length) return gesperrt("Tabellen", "Dieses Level ist noch gesperrt. Bald siehst du hier die Tabellen aller Ligen.");
-  return sortiereLigen(ids.map(Number)).map(lid => {
-    const T = D.tabellen[lid], L = D.ligen[lid] || {};
-    return `<section class="liga top"><div class="liga-kopf"><span class="fl">${flagge(L.f)}</span><span>${esc(L.n || "Liga " + lid)}</span><span class="land">Saison ${T.saison}</span></div>
-      ${T.gruppen.map(g => `${g[0] && g[0].gruppe && T.gruppen.length > 1 ? `<div style="margin:10px 0 0;color:var(--muted);font-weight:800">${esc(g[0].gruppe)}</div>` : ""}
-      <table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
-      ${g.map(r => `<tr class="${fav.has(r.id) ? "fav" : ""}"><td><span class="rang">${r.rang}</span></td><td class="t">${esc(r.team)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.td > 0 ? "+" : ""}${r.td}</td><td class="p">${r.pkt}</td></tr>`).join("")}
-      </table>`).join("")}</section>`;
-  }).join("");
+  const ids = (D.tabellen_reihe || Object.keys(D.tabellen || {})).filter(id => (D.tabellen || {})[id]);
+  if (!ids.length) return gesperrt("Tabellen", "Die Tabellen werden gerade geladen. Schau später wieder vorbei.");
+  if (!tabWahl || !D.tabellen[tabWahl]) tabWahl = ids.includes("207") ? "207" : ids[0];
+  const T = D.tabellen[tabWahl];
+  const name = id => { const x = D.tabellen[id]; return (x.name || (D.ligen[id] || {}).n || "Liga"); };
+  const fl = id => flagge(D.tabellen[id].f || (D.ligen[id] || {}).f);
+  let html = `<div class="leiste scroll">${ids.map(id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`).join("")}</div>`;
+  html += `<section class="liga top"><div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
+    ${T.gruppen.map(g => `<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
+    ${g.map(r => `<tr><td><span class="rang">${r.rang}</span></td><td class="t"><span class="tab-team">${wappen(r.team)}${esc(r.team)}</span></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
+    </table>`).join("")}
+    ${T.quelle === "Wikipedia" ? `<p class="quelle">Quelle: <a href="${esc(T.url)}" target="_blank" rel="noopener">Wikipedia, «${esc(T.artikel)}»</a>, Lizenz CC BY-SA 4.0. Von Freiwilligen gepflegt, ohne Gewähr.</p>` : ""}
+  </section>`;
+  return html;
 }
 function meine(){
   if (!fav.size) return `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel auf den Stern neben dem Team.</p></div>`;
@@ -448,6 +471,7 @@ document.addEventListener("click", e => {
     schreib(KEY_FAV, [...fav]); zeichne(); return; }
   const t = e.target.closest(".tab"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
+  const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; zeichne(); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
   const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }

@@ -20,6 +20,9 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quellen  # noqa: E402
+
 API = "https://v3.football.api-sports.io"
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
@@ -35,6 +38,8 @@ TOP_LIGEN = [
     140,  # La Liga
     135,  # Serie A
     61,   # Ligue 1
+    88,   # Eredivisie
+    94,   # Primeira Liga
     1,    # Weltmeisterschaft
     4,    # Europameisterschaft
     5,    # Nations League
@@ -167,9 +172,13 @@ def main():
     # Alte Resultate der letzten 7 Tage behalten (so waechst ein Archiv).
     grenze = int(dt.datetime.combine(heute - dt.timedelta(days=7), dt.time()).replace(
         tzinfo=dt.timezone.utc).timestamp())
+    alte_vorschau = []
     for s in alt.get("spiele") or []:
-        if s["t"] >= grenze:
+        if isinstance(s["id"], str):
+            alte_vorschau.append(s)
+        elif s["t"] >= grenze:
             spiele[s["id"]] = s
+    tkmap = {int(k): v for k, v in (alt.get("tkmap") or {}).items()}
 
     for tag in tage:
         print("Hole Spiele vom", tag)
@@ -185,10 +194,37 @@ def main():
             ligen[str(lg["id"])] = {"n": lg["name"], "c": lg["country"], "f": flagge(lg.get("flag"))}
             spiele[f["fixture"]["id"]] = spiel_kurz(f)
 
+    # Spielplan eine Woche voraus aus freien Quellen (wenn kein Pro).
+    print("Hole Vorschau (OpenLigaDB, openfootball)")
+    vorschau, vf = quellen.vorschau(heute, tage=7)
+    fehler += vf
+    if vf:  # Quelle ausgefallen: alte Vorschau behalten
+        bekannt = {v["id"] for v in vorschau}
+        vorschau += [v for v in alte_vorschau if v["id"] not in bekannt and v["t"] > time.time() - 86400]
+    saison_jahr = quellen.saison_str(heute)[1]
+    # Tipp-Schluessel: verbindet Vorschau-Spiele mit den spaeteren API-Football-Spielen.
+    for s in spiele.values():
+        if s["l"] not in TOP_LIGEN:
+            continue
+        if s["id"] in tkmap:
+            s["tk"] = tkmap[s["id"]]
+            continue
+        treffer = [v for v in vorschau + alte_vorschau if v["l"] == s["l"] and abs(v["t"] - s["t"]) < 5 * 86400
+                   and quellen.gleich(v["h"], s["h"]) and quellen.gleich(v["a"], s["a"])]
+        s["tk"] = treffer[0]["tk"] if treffer else quellen.tipp_schluessel(s["l"], saison_jahr, s["h"], s["a"])
+        tkmap[s["id"]] = s["tk"]
+    vergeben = {s.get("tk") for s in spiele.values()}
+    for v in vorschau:
+        if v["tk"] not in vergeben and v["t"] > time.time() - 3 * 3600:
+            spiele[v["id"]] = v
+            ligen.setdefault(str(v["l"]), {"n": {39: "Premier League", 40: "Championship", 140: "La Liga", 135: "Serie A",
+                                                   61: "Ligue 1", 88: "Eredivisie", 94: "Primeira Liga", 78: "Bundesliga",
+                                                   2: "UEFA Champions League"}.get(v["l"], "Liga"), "c": "", "f": ""})
+
     # Torschuetzen und Vorlagen fuer beendete Spiele der Top-Ligen.
     neue_tore = {}
     kandidaten = sorted(
-        (s for s in spiele.values() if s["l"] in TOP_LIGEN and s["s"] in FERTIG),
+        (s for s in spiele.values() if s["l"] in TOP_LIGEN and s["s"] in FERTIG and isinstance(s["id"], int)),
         key=lambda s: (TOP_LIGEN.index(s["l"]), -s["t"]))
     ohne_tore = 0
     for s in kandidaten:
@@ -215,6 +251,11 @@ def main():
             len(luecken), luecken[0]["h"], luecken[0]["a"]))
 
     tabellen = alt.get("tabellen") or {}
+    if not a.pro:
+        print("Hole Tabellen (Wikipedia)")
+        neu, tf = quellen.tabellen(heute)
+        tabellen.update(neu)
+        fehler += tf
     if a.pro:
         jahr = heute.year
         for lid in TOP_LIGEN:
@@ -235,6 +276,34 @@ def main():
                     }
                     break
 
+    # Gemeinfreie Wappen (Wikimedia Commons), schrittweise pro Lauf.
+    namen = {}  # Reihenfolge = Wichtigkeit: Tabellen (Schweiz zuerst), dann Spiele der Top-Ligen
+    reihe = [str(x[0]) for x in quellen.TABELLEN]
+    for lid in sorted(tabellen, key=lambda k: reihe.index(k) if k in reihe else 99):
+        for g in tabellen[lid].get("gruppen", []):
+            for r in g:
+                namen.setdefault(quellen.norm(r["team"]), (r["team"], r.get("wiki")))
+    print("Pruefe Wappen (Wikidata/Commons)")
+    try:
+        widx = quellen.wappen_aktualisieren([(k, v[0], v[1]) for k, v in namen.items()], REPO, max_neu=int(os.environ.get("WAPPEN_MAX", "400")))
+    except Exception as e:  # Wappen sind nur Schmuck
+        widx = {}
+        fehler.append("Wappen konnten nicht gepr\u00fcft werden (%s)." % type(e).__name__)
+    wappen = {k: v["f"] for k, v in widx.items() if "f" in v}
+    # Spielnamen (API-Football, openfootball) den Tabellennamen zuordnen
+    tabnamen = [(quellen.norm(n), n) for n, _ in namen.values()]
+    for s in spiele.values():
+        if s["l"] not in TOP_LIGEN and s["l"] not in (207, 208):
+            continue
+        for nm in (s["h"], s["a"]):
+            k = quellen.norm(nm)
+            if k in wappen:
+                continue
+            for tk_, tn in tabnamen:
+                if tk_ in wappen and quellen.gleich(nm, tn):
+                    wappen[k] = wappen[tk_]
+                    break
+
     daten = {
         "stand": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "plan": "pro" if a.pro else "gratis",
@@ -244,6 +313,9 @@ def main():
         "spiele": sorted(spiele.values(), key=lambda s: s["t"]),
         "tore": {str(k): v for k, v in neue_tore.items()},
         "tabellen": tabellen,
+        "tabellen_reihe": [str(x[0]) for x in quellen.TABELLEN if str(x[0]) in tabellen],
+        "wappen": wappen,
+        "tkmap": {str(k): v for k, v in tkmap.items() if k in spiele},
         "fehler": fehler + api.fehler,
     }
     tmp = ZIEL + ".tmp"
