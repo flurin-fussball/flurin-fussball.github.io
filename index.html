@@ -39,6 +39,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Kopf ---------- */
 header{padding:18px 0 8px;display:flex;align-items:center;gap:14px}
+.hilfe-knopf{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--cyan);background:rgba(0,229,255,.08);color:var(--cyan);
+  font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 0 12px rgba(0,229,255,.25)}
+.hilfe-knopf:hover{background:rgba(0,229,255,.2)}
+.link-knopf{background:none;border:0;color:var(--cyan);font:inherit;font-weight:800;padding:0;cursor:pointer;text-decoration:underline}
+.hilfe h2{font-style:italic;text-transform:uppercase;margin:0 30px 6px 0}
+.hilfe details{border-bottom:1px solid #1a2348;padding:2px 0}
+.hilfe summary{cursor:pointer;font-weight:900;padding:10px 0;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center}
+.hilfe summary::-webkit-details-marker{display:none}
+.hilfe summary::after{content:"▶";margin-left:auto;color:var(--muted);font-size:11px;transition:.2s}
+.hilfe details[open] summary::after{transform:rotate(90deg)}
+.hilfe ul{margin:0 0 10px;padding-left:20px;color:#d6dcf5;font-size:14px;line-height:1.5}
+.hilfe li{margin:3px 0}
 .logo{
   width:54px;height:54px;flex:none;display:grid;place-items:center;font-size:30px;
   background:linear-gradient(135deg,var(--lime),var(--cyan));
@@ -145,6 +157,20 @@ a.tab{text-decoration:none;display:inline-block}
 .nat-leiste{margin-top:-4px}
 .nat-titel{flex:none;align-self:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:4px}
 .platz-name{color:var(--muted);font-style:italic}
+.weg-titel{font-size:18px;font-style:italic;text-transform:uppercase;margin:16px 0 2px}
+.ko-karte{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.ko-karte.final{border-color:var(--gold);box-shadow:0 0 22px rgba(255,210,63,.25)}
+.ko-nr{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ko-paar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.ko-paar > :last-child{justify-content:flex-end;text-align:right}
+.ko-team{display:flex;align-items:center;gap:8px;min-width:0;font-weight:800}
+.ko-paar > :last-child.ko-team{flex-direction:row-reverse}
+.ko-team .wappen{width:30px;height:30px;font-size:9px;flex:none}
+.ko-team .platz-name{font-size:13px;font-weight:700;line-height:1.25}
+.ko-erg{font-size:22px;font-weight:900;color:var(--lime);min-width:44px;text-align:center}
+.ko-spiel{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid #1a2348;margin-top:8px;padding-top:6px}
+.ko-spiel b{color:#fff;flex:none}
+.ko-team.link{background:none;border:0;color:inherit;font:inherit;font-weight:800;padding:0;cursor:pointer;text-align:inherit}
 .wappen.schild{border:0;border-radius:0;background:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .wappen.schild i{font-style:normal;width:88%;height:100%;display:grid;place-items:center;padding-bottom:8%;box-sizing:border-box;
   clip-path:polygon(50% 0,100% 10%,100% 48%,97% 64%,90% 77%,78% 89%,50% 100%,22% 89%,10% 77%,3% 64%,0 48%,0 10%);
@@ -469,6 +495,7 @@ footer p{margin:0 0 8px}
       <div class="stand" id="stand">Lade Daten …</div>
     </div>
     <div class="streak" id="streak" title="So viele Tage in Folge warst du da"></div>
+    <button class="hilfe-knopf" data-hilfe aria-label="Hilfe: alle Funktionen erklärt" title="Hilfe">?</button>
   </header>
   <div id="warnung"></div>
 
@@ -484,6 +511,7 @@ footer p{margin:0 0 8px}
   <main id="inhalt"></main>
 
   <footer>
+    <p><button class="link-knopf" data-hilfe>❓ Hilfe: alle Funktionen dieser Seite erklärt</button></p>
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
@@ -559,7 +587,7 @@ function landCode(name){
   if (!NAT){
     NAT = {};
     try { const en = new Intl.DisplayNames(["en"], {type:"region"});
-      for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++){ const c = String.fromCharCode(a, b), n = en.of(c); if (n && n !== c) NAT[n.toLowerCase()] = c.toLowerCase(); }
+      for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++){ const c = String.fromCharCode(a, b), n = en.of(c); if (n && n !== c && !NAT[n.toLowerCase()]) NAT[n.toLowerCase()] = c.toLowerCase(); }   // erstes Kürzel gewinnt (FR statt FX)
     } catch {}
     Object.assign(NAT, NAT_EXTRA);
   }
@@ -860,6 +888,48 @@ function spielplan(){
   return html;
 }
 let tabWahl = null;
+/* ---- K.-o.-Runde (z. B. Nations League: Viertelfinal bis Final) ---- */
+const MONAT_LANG = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function zhZeitpunkt(datum, zeit){   // Datum und Uhrzeit in Schweizer Zeit -> Sekunden
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || "") || !/^\d{1,2}:\d{2}$/.test(zeit || "")) return null;
+  const [J, M, T] = datum.split("-").map(Number), [h, m] = zeit.split(":").map(Number);
+  let t = Date.UTC(J, M - 1, T, h - 1, m);
+  const std = +new Intl.DateTimeFormat("en-GB", {timeZone:TZ, hour:"2-digit", hourCycle:"h23"}).format(new Date(t));
+  if (std !== h) t -= 3600e3;
+  return t / 1000;
+}
+function koDatum(sp){
+  const ts = zhZeitpunkt(sp.datum, sp.zeit);
+  if (ts) return new Intl.DateTimeFormat("de-CH", {timeZone:TZ, weekday:"short", day:"numeric", month:"long"}).format(new Date(ts * 1000)) + ", " + sp.zeit;
+  return `${sp.tage} ${MONAT_LANG[(sp.monat || 1) - 1]} ${String(sp.datum).slice(0, 4)}${sp.zeit ? ", " + sp.zeit : ""}`;
+}
+const koTeam = (name, offen, lid) => offen
+  ? `<span class="ko-team"><span class="wappen platz">?</span><span class="platz-name">${esc(name)}</span></span>`
+  : `<button class="ko-team link" data-team="${esc(name)}" data-lid="${lid}">${wappen(name)}<span>${esc(anzeigeName(name))}</span></button>`;
+function weg(ko, lid){
+  let h = `<div class="weg"><h2 class="weg-titel">🏆 Weg zum Final</h2>`;
+  for (const rd of ko){
+    h += `<h3 class="gruppe-titel">${esc(rd.runde)}</h3>`;
+    if (rd.runde === "Viertelfinals"){
+      const paare = [];
+      for (const sp of rd.spiele){ const k = [sp.h, sp.a].sort().join("|"); let p = paare.find(x => x.k === k); if (!p){ p = {k, spiele: []}; paare.push(p); } p.spiele.push(sp); }
+      h += paare.map((p, i) => {
+        const s1 = p.spiele[0], A = s1.h, B = s1.a, fertig = p.spiele.every(s => s.gh != null);
+        let ga = 0, gb = 0;
+        for (const s of p.spiele) if (s.gh != null){ if (s.h === A){ ga += s.gh; gb += s.ga; } else { ga += s.ga; gb += s.gh; } }
+        return `<div class="ko-karte"><div class="ko-nr">Viertelfinal ${i + 1}</div>
+          <div class="ko-paar">${koTeam(A, s1.h_offen, lid)}<b class="ko-erg" title="Total aus Hin- und Rückspiel">${fertig ? `${ga}:${gb}` : "–"}</b>${koTeam(B, s1.a_offen, lid)}</div>
+          ${p.spiele.map((s, j) => `<div class="ko-spiel"><span>${j ? "Rückspiel" : "Hinspiel"} · ${esc(koDatum(s))}${s.ort ? ` · ${esc(s.ort)}` : ""}</span><b>${s.gh != null ? `${s.h === A ? s.gh : s.ga}:${s.h === A ? s.ga : s.gh}${s.zusatz ? " " + esc(s.zusatz) : ""}` : ""}</b></div>`).join("")}</div>`;
+      }).join("");
+    } else {
+      h += rd.spiele.map((s, i) => `<div class="ko-karte${rd.runde === "Final" ? " final" : ""}">${rd.runde === "Halbfinals" ? `<div class="ko-nr">Halbfinal ${i + 1}</div>` : ""}
+        <div class="ko-paar">${koTeam(s.h, s.h_offen, lid)}<b class="ko-erg">${s.gh != null ? `${s.gh}:${s.ga}` : "–"}</b>${koTeam(s.a, s.a_offen, lid)}</div>
+        <div class="ko-spiel"><span>${esc(koDatum(s))}${s.ort ? ` · ${esc(s.ort)}` : ""}</span><b>${esc(s.zusatz || "")}</b></div></div>`).join("");
+    }
+  }
+  return h + `<p class="quelle" style="margin:8px 0 0">Viertelfinal mit Hin- und Rückspiel: Wer zusammen mehr Tore schiesst, kommt weiter. Die vier Sieger spielen im Juni die Finalrunde. Zeiten in Schweizer Zeit. Quelle: Wikipedia.</p></div>
+    <h2 class="weg-titel" style="margin-top:22px">📋 Gruppenphase</h2>`;
+}
 function tabellen(){
   const ids = (D.tabellen_reihe || Object.keys(D.tabellen || {})).filter(id => (D.tabellen || {})[id]);
   if (!ids.length) return gesperrt("Tabellen", "Die Tabellen werden gerade geladen. Schau später wieder vorbei.");
@@ -873,6 +943,7 @@ function tabellen(){
   let html = `<div class="leiste scroll">${klubs.map(chip).join("")}</div>`;
   if (nat.length) html += `<div class="leiste scroll nat-leiste"><span class="nat-titel">🌍 Nationalteams</span>${nat.map(chip).join("")}</div>`;
   html += `<section class="liga top mit-pin${tabelleGepinnt(tabWahl) ? " gepinnt" : ""}">${pinKnopf(tabWahl, "tabelle")}<div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
+    ${T.ko ? weg(T.ko, tabWahl) : ""}
     ${T.gruppen.map((g, gi) => `${T.gnamen && T.gnamen[gi] ? `<h3 class="gruppe-titel">${esc(T.gnamen[gi])}</h3>` : ""}<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
     ${g.map(r => `<tr${istFavTeam(null, r.team) ? ' class="fav"' : ""}><td><span class="rang">${r.rang}</span></td><td class="t">${r.platzhalter ? `<span class="t-zelle"><span class="tab-team"><span class="wappen platz">?</span><span class="platz-name">${esc(platzName(r.team))}</span></span></span>` : `<span class="t-zelle">${sternKnopf(null, r.team)}<button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(anzeigeName(r.team, T.frauen))}</button></span>`}</td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
     </table>`).join("")}
@@ -948,7 +1019,14 @@ async function steckbrief(name, lid){
   const [archiv, kal, prog] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json")]);
   const jetzt = Date.now() / 1000;
   const letzte = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const naechste = (kal.spiele || []).filter(z => (z[5] === key || z[6] === key) && z[2] > jetzt - 3*3600).sort((a, b) => a[2] - b[2]).slice(0, 5);
+  const kalSpiele = (kal.spiele || []).filter(z => (z[5] === key || z[6] === key) && z[2] > jetzt - 3*3600);
+  const koSpiele = [];
+  for (const T of Object.values(D.tabellen || {})) for (const rd of (T.ko || [])) for (const s of rd.spiele){
+    const ts = zhZeitpunkt(s.datum, s.zeit);
+    if (ts && ts > jetzt - 3*3600 && ((!s.h_offen && teamKey(s.h) === key) || (!s.a_offen && teamKey(s.a) === key)))
+      koSpiele.push([0, 0, ts, s.h, s.a, teamKey(s.h), teamKey(s.a), rd.runde]);
+  }
+  const naechste = [...kalSpiele, ...koSpiele].sort((a, b) => a[2] - b[2]).slice(0, 5);
   const torj = [];
   for (const [id, T] of Object.entries(D.tabellen || {})) for (const r of (T.torjaeger || [])) if (teamKey(r.team) === key) torj.push({...r, liga: T.name});
   const L = tz ? tz.T : null;
@@ -970,7 +1048,7 @@ async function steckbrief(name, lid){
     h += letzte.map(z => { const e = erg(z); return `<div class="bzeile"><span>${e.heim ? "gegen" : "bei"} ${esc(e.gegner)}</span><span><b>${e.f}:${e.g}</b> <span class="d">${datum(z[1])}</span></span></div>`; }).join("");
   }
   if (naechste.length){
-    h += `<h3>Nächste Spiele</h3>` + naechste.map(z => { const heim = z[5] === key; return `<div class="bzeile"><span>${heim ? "gegen" : "bei"} ${esc(heim ? z[4] : z[3])}</span><span class="d">${datum(z[2])}, ${zeitVon(z[2])}</span></div>`; }).join("");
+    h += `<h3>Nächste Spiele</h3>` + naechste.map(z => { const heim = z[5] === key; return `<div class="bzeile"><span>${heim ? "gegen" : "bei"} ${esc(anzeigeName(heim ? z[4] : z[3]))}${z[7] ? ` <span class="d">(${esc(z[7].replace(/s$/, ""))})</span>` : ""}</span><span class="d">${datum(z[2])}, ${zeitVon(z[2])}</span></div>`; }).join("");
   }
   if (torj.length){
     h += `<h3>Torjäger</h3>` + torj.map(r => `<div class="bzeile"><span>⚽ ${esc(r.name)}</span><span><b>${r.tore}</b> <span class="d">Tore, ${esc(r.liga)}</span></span></div>`).join("");
@@ -980,7 +1058,7 @@ async function steckbrief(name, lid){
   h += `<div class="bknoepfe">
     <button class="haupt" data-fav="${esc(anzeige)}" data-fav-id="${teamId ?? ""}"><span>${istFavTeam(teamId, anzeige) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span></button>
     <button data-vergleich="${esc(anzeige)}" data-lid="${tz ? tz.id : lid}"><span>⚔️ Vergleichen</span></button>
-    ${naechste.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
+    ${kalSpiele.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
     ${tz && tz.r.wiki ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tz.r.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>Wikipedia</span></a>` : ""}
   </div>
   <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate: API-Football, OpenLigaDB. Spielplan: openfootball, OpenLigaDB. Angaben ohne Gewähr.${letzte.length < 5 ? " Die Formkurve wächst mit jedem Spieltag." : ""}</p>`;
@@ -1359,6 +1437,71 @@ function zeitungZeigen(){
 }
 
 /* ---- Team-Duell ---- */
+/* ---- Hilfe: alle Funktionen erklärt ---- */
+const HILFE = [
+  ["🧭", "Menü", [
+    "Auf dem Handy ist das Menü unten, auf dem Computer oben: Tippspiel, Resultate, Spielplan, Tabellen, Meine Teams und Arena.",
+    "Auf dem Computer wechseln die Tasten <b>Q</b> und <b>E</b> zum vorherigen oder nächsten Bereich. Die Taste <b>?</b> öffnet diese Hilfe."]],
+  ["⚽", "Resultate", [
+    "Oben wählst du den Tag, zum Beispiel Gestern, Heute oder Morgen.",
+    "<b>Top-Ligen</b> zeigt die wichtigsten Ligen. <b>Alle Länder</b> zeigt alle Spiele des Tages, nach Ländern sortiert. Tippe auf ein Land, um es aufzuklappen.",
+    "Tippe auf ein Spiel mit <b>▼ TORE</b>: Dann siehst du die Torschützen mit Minute, oft auch die Vorlage.",
+    "Steht 🔊 neben einem Tor, sagt der Stadionsprecher das Tor an.",
+    "Läuft ein Spiel gerade, steht dort <b>Live</b> mit der Minute. Der Computer holt die Live-Resultate etwa alle 15 Minuten."]],
+  ["🔍", "Suche", [
+    "Das Suchfeld findest du bei Resultate und Spielplan. Tippe einen Verein, ein Land oder eine Liga ein, zum Beispiel «FC Basel», «Schweiz» oder «Premier League».",
+    "Die Suche findet alle Vereine und Nationalteams, auch wenn sie gerade nicht spielen. Tippe auf einen Treffer für seinen Steckbrief."]],
+  ["☆", "Lieblingsteams", [
+    "Tippe auf den Stern ☆ neben einem Team: bei einem Spiel, in der Tabelle, in der Suche oder im Steckbrief. Dann wird er gold ★.",
+    "Spiele deiner Lieblingsteams kommen zuerst und haben einen goldenen Rand. Unter <b>Meine Teams</b> siehst du alle deine Teams und ihre Spiele.",
+    "Nochmals tippen nimmt das Team wieder heraus."]],
+  ["📌", "Ligen anpinnen", [
+    "Rechts neben jedem Liganamen steht ein grauer Pin 📌. Tippe darauf, dann wird er farbig und die Liga ist angepinnt.",
+    "Angepinnte Ligen kommen überall zuerst: bei den Resultaten (auch bei «Top-Ligen»), im Spielplan und vorne in der Reihe der Tabellen.",
+    "So musst du kleine Ligen nicht jedes Mal bei «Alle Länder» suchen. Nochmals tippen löst den Pin."]],
+  ["📋", "Steckbrief eines Teams", [
+    "Tippe auf einen Teamnamen. Du siehst Tabellenplatz, Punkte, Form (S = Sieg, U = Unentschieden, N = Niederlage), letzte und nächste Spiele, Torjäger und die Meister-Chance.",
+    "<b>📅 Kalender abonnieren</b>: Die Spiele des Teams erscheinen im Kalender auf dem Handy oder Computer."]],
+  ["⚔️", "Team-Duell", [
+    "Bei kommenden Spielen gibt es den Knopf <b>Duell</b>, im Steckbrief den Knopf <b>Vergleichen</b>.",
+    "Zwei Teams stehen dann nebeneinander: Platz, Punkte, Form, Tore und Torjäger. Dazu kommt ein Computer-Tipp, wie das Spiel ausgehen könnte."]],
+  ["📅", "Spielplan", [
+    "Hier stehen die kommenden Spiele der Top-Ligen, deiner Lieblingsteams und deiner angepinnten Ligen. Mit der Suche siehst du die Spiele aller Ligen."]],
+  ["📊", "Tabellen", [
+    "Oben stehen die Ligen der Vereine. Darunter in der Reihe <b>🌍 Nationalteams</b>: Nations League der Herren und Frauen, EM-Qualifikation 2028 und Frauen-WM 2027.",
+    "<b>🔮 Wer wird Meister?</b> Unter der Tabelle von 12 Ligen spielt der Computer jede Nacht den Rest der Saison 5000 Mal durch. Er zeigt, wie gross die Chance jedes Teams auf Platz 1 ist. Kleine Pfeile zeigen, wie sich die Chance seit der Vorwoche verändert hat. Das ist eine Rechnung, keine sichere Vorhersage.",
+    "<b>🏆 Weg zum Final</b>: In der Nations League A siehst du die Viertelfinals, Halbfinals und den Final.",
+    "Ein graues Feld mit <b>?</b> heisst: Dieser Platz ist noch offen, zum Beispiel «Sieger NL-Viertelfinal 1»."]],
+  ["🎮", "Arena", [
+    "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen.",
+    "<b>⚽ Elfmeter</b>: Tippe auf eine Ecke im Tor. Drücke dann «Schiessen», wenn der Zeiger im grünen Feld ist.",
+    "<b>🏅 Abzeichen</b>: Für viele Dinge auf der Seite gibt es Abzeichen. Schau in der Arena nach, welche dir noch fehlen.",
+    "Mit <b>Mit Tippspiel-Konto verbinden</b> wird dein Arena-Stand in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät."]],
+  ["🎯", "Tippspiel", [
+    "Mit deinem Login tippst du Resultate, bis zum Anpfiff.",
+    "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger."]],
+  ["📻", "Morgen-Radio und Wochen-Zeitung", [
+    "<b>📻 Morgen-Radio</b>: Jeden Morgen erzählt eine Radiostimme die Resultate, Tabellen und die Spiele des Tages. Drücke ▶ zum Anhören.",
+    "<b>📰 Wochen-Zeitung</b>: Jeden Montag gibt es eine neue Ausgabe mit Schlagzeilen, Torjägern und Meister-Chancen, dazu ein Wochen-Radio.",
+    "Die Stimmen sind künstlich und gehören keinem echten Menschen."]],
+  ["🔥", "Tage in Folge und Neuigkeiten", [
+    "Oben rechts steht, an wie vielen Tagen in Folge du schon vorbeigeschaut hast.",
+    "Kommst du wieder, zeigen kleine Fenster, welche Resultate neu sind. Die deiner Lieblingsteams kommen zuerst, mit Konfetti."]],
+  ["📲", "App aufs Handy", [
+    "Die Seite kann wie eine App auf den Startbildschirm.",
+    "Auf dem Handy steht bei den Resultaten ein Kasten mit <b>Installieren</b>. Tippe darauf, dann erklärt die Seite die Schritte für dein Handy.",
+    "iPhone: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm»."]],
+  ["🔒", "Was wird gespeichert?", [
+    "Lieblingsteams, angepinnte Ligen und was du schon gesehen hast, bleiben nur in deinem Browser. Auf einem anderen Gerät musst du sie neu wählen.",
+    "Die Seite setzt keine Cookies und wertet Besucher nicht aus."]],
+];
+function hilfe(){
+  const f = fenster("Hilfe");
+  f.inhalt.innerHTML = `<div class="hilfe"><h2>❓ So funktioniert die Seite</h2>
+    <p class="quelle" style="margin:0 0 8px">Tippe auf ein Thema, um es aufzuklappen.</p>
+    ${HILFE.map(([emo, titel, punkte], i) => `<details${i < 1 ? " open" : ""}><summary><span>${emo}</span><span>${esc(titel)}</span></summary><ul>${punkte.map(p => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
+  </div>`;
+}
 function fenster(titel){
   document.querySelectorAll(".brief-hg").forEach(x => x.remove());
   const hg = document.createElement("div");
@@ -1563,6 +1706,7 @@ document.addEventListener("click", e => {
   const au = e.target.closest("[data-ansage],[data-radio]");
   if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
+  if (e.target.closest("[data-hilfe]")){ hilfe(); return; }
   const pn = e.target.closest("[data-pin]");
   if (pn){ e.stopPropagation(); if (pinUmschalten(pn.dataset.pin, pn.dataset.pinArt)) konfetti(pn); zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
@@ -1572,6 +1716,7 @@ document.addEventListener("keydown", e => {
   if (e.target.id === "suche") return;
   if (e.target.closest && e.target.closest(".elfer-box")) return;
   const reihe = ["resultate","spielplan","tabellen","meine","arena"];
+  if (e.key === "?" && !(e.target.closest && e.target.closest("input,textarea"))){ hilfe(); return; }
   if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : reihe.length - 1)) % reihe.length]; zeichne(); }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".zeile[role=button]")){ e.preventDefault(); e.target.click(); }
 });

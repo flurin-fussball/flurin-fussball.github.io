@@ -429,6 +429,58 @@ def _gruppen_abschnitte(text):
     return out
 
 
+# K.-o.-Runde (Viertelfinal bis Final) aus den "footballbox"-Kaesten des Wikipedia-Artikels
+KO_RUNDEN = {"Quarter-finals": "Viertelfinals", "Semi-finals": "Halbfinals", "Third_place_play-off": "Spiel um Platz 3",
+             "Final": "Final"}
+_KO_NAMEN = [(r"\bWinner\b", "Sieger"), (r"\bLoser\b", "Verlierer"), (r"\bquarter-final\b", "Viertelfinal"),
+             (r"\bMatch 1\b", "Halbfinal 1"), (r"\bMatch 2\b", "Halbfinal 2"), (r"\bsemi-final\b", "Halbfinal")]
+_MONATE = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                          "September", "October", "November", "December"])}
+
+
+def _klartext(x):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+
+
+def _ko_runden(text):
+    marken = [(m.start(), m.group(1)) for m in re.finditer(r'<h[234][^>]*\bid="([^"]+)"', text)]
+    runden = []
+    for i, (pos, kennung) in enumerate(marken):
+        if kennung not in KO_RUNDEN:
+            continue
+        # Unterabschnitte (Seeding, Summary, Matches) gehoeren noch zur Runde
+        ende = next((p for p, k in marken[i + 1:] if k in KO_RUNDEN or not re.match(r"(Seeding|Summary|Matches|Bracket)", k)), len(text))
+        spiele = []
+        for kasten in text[pos:ende].split('class="footballbox"')[1:]:
+            feld = {}
+            for c in ("fdate", "ftime", "fhome", "fscore", "faway", "fright"):
+                m = re.search(r'class="%s"[^>]*>(.*?)</(?:div|th|td)>' % c, kasten, re.S)
+                feld[c] = _klartext(m.group(1)) if m else ""
+            iso = re.search(r"\(\s*(\d{4}-\d{2}(?:-\d{2})?)\s*\)", feld["fdate"])
+            tage = re.match(r"(\d{1,2})(?:[–-](\d{1,2}))?\s+([A-Z][a-z]+)\s+(\d{4})", feld["fdate"])
+            erg = re.match(r"(\d+)\s*[–−-]\s*(\d+)", feld["fscore"])
+            namen = []
+            for t in (feld["fhome"], feld["faway"]):
+                t = re.sub(r"\s*\[\w+\]", "", t).strip()
+                offen = bool(re.match(r"(Winner|Loser)", t))
+                for a, b in _KO_NAMEN:
+                    t = re.sub(a, b, t, flags=re.I)
+                namen.append((t, offen))
+            spiele.append({
+                "datum": iso.group(1) if iso else "",
+                "tage": "%s.%s" % (tage.group(1), ("–%s." % tage.group(2)) if tage.group(2) else "") if tage else "",
+                "monat": _MONATE.get(tage.group(3)) if tage else None,
+                "zeit": (re.match(r"\d{1,2}:\d{2}", feld["ftime"]) or [""])[0],
+                "h": namen[0][0], "a": namen[1][0], "h_offen": namen[0][1] or None, "a_offen": namen[1][1] or None,
+                "gh": int(erg.group(1)) if erg else None, "ga": int(erg.group(2)) if erg else None,
+                "zusatz": _klartext(re.sub(r"^\d+\s*[–−-]\s*\d+", "", feld["fscore"])) if erg else "",
+                "ort": feld["fright"].replace(" , ", ", "),
+            })
+        if spiele:
+            runden.append({"runde": KO_RUNDEN[kennung], "spiele": spiele})
+    return runden
+
+
 def laender_tabellen(heute):
     """Tabellen der Nationalteams (Nations League, EM-Quali, Frauen-WM) von Wikipedia."""
     s_str, s_jahr = saison_str(heute)
@@ -475,6 +527,10 @@ def laender_tabellen(heute):
             "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(d["parse"]["title"].replace(" ", "_")),
             "gruppen": gruppen, "gnamen": gnamen,
         }
+        if lid == 9051:     # Liga A: Viertelfinals bis Final
+            ko = _ko_runden(text)
+            if ko:
+                out[str(lid)]["ko"] = ko
     return out, fehler
 
 
