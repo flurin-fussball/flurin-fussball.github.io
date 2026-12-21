@@ -1,0 +1,2808 @@
+{
+"a e kifisia": {
+"c": [
+"002147",
+"1F4FD1",
+"FFFFFF"
+],
+"m": "streifen"
+},
+"aarau": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"aberdeen": {
+"c": [
+"EF0000"
+]
+},
+"abha": {
+"x": "2026-12-21"
+},
+"abou qir": {
+"x": "2026-12-21"
+},
+"academico viseu": {
+"c": [
+"15161C"
+]
+},
+"adelaide united": {
+"c": [
+"DD001F",
+"121C33"
+]
+},
+"ado den haag": {
+"c": [
+"FFD23F"
+]
+},
+"aek athens": {
+"c": [
+"FFD23F",
+"15161C"
+]
+},
+"agf": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"191C51"
+]
+},
+"ajax": {
+"c": [
+"FFFFFF"
+]
+},
+"al ahli": {
+"c": [
+"FFFFFF",
+"008456"
+]
+},
+"al ahly": {
+"c": [
+"CC0000",
+"D7263D",
+"FFFFFF"
+]
+},
+"al diriyah": {
+"c": [
+"D2BA9C"
+]
+},
+"al ettifaq": {
+"c": [
+"006B3C",
+"2DB34A",
+"D7263D"
+]
+},
+"al faisaly": {
+"c": [
+"600020"
+]
+},
+"al fateh": {
+"x": "2026-12-21"
+},
+"al fayha": {
+"c": [
+"0044FF",
+"F36532"
+]
+},
+"al hazem": {
+"c": [
+"FAEB20"
+]
+},
+"al hilal": {
+"c": [
+"0000DF",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"al ittihad": {
+"c": [
+"FFDD00",
+"15161C"
+]
+},
+"al khaleej": {
+"c": [
+"FFD23F"
+]
+},
+"al kholood": {
+"c": [
+"F5F5DC"
+]
+},
+"al masry": {
+"c": [
+"00924F",
+"FFFFFF"
+]
+},
+"al mokawloon al arab": {
+"x": "2026-12-21"
+},
+"al nassr": {
+"c": [
+"FFD23F",
+"000044"
+]
+},
+"al qadsiah": {
+"c": [
+"FC1C14",
+"FFD23F"
+]
+},
+"al riyadh": {
+"c": [
+"D7263D",
+"15161C"
+],
+"m": "streifen"
+},
+"al shabab": {
+"c": [
+"FFFFFF"
+]
+},
+"al taawoun": {
+"x": "2026-12-21"
+},
+"alanyaspor": {
+"c": [
+"1F8633",
+"E67019"
+]
+},
+"alaves": {
+"c": [
+"FFFFFF"
+]
+},
+"alverca": {
+"c": [
+"1F4FD1"
+]
+},
+"amal tiznit": {
+"x": "2026-12-21"
+},
+"amazulu": {
+"c": [
+"006400"
+]
+},
+"amedspor": {
+"c": [
+"1E8C45"
+]
+},
+"anderlecht": {
+"c": [
+"5C2195",
+"FFFFFF",
+"E0B0FF"
+]
+},
+"angers": {
+"c": [
+"15161C",
+"FFFFFF",
+"FFD700"
+]
+},
+"antwerp": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"anyang": {
+"c": [
+"4B1D80",
+"171715"
+]
+},
+"aris": {
+"c": [
+"FFD23F",
+"15161C"
+]
+},
+"arminia bielefeld": {
+"c": [
+"0030FF",
+"15161C",
+"FFFFFF"
+]
+},
+"arouca": {
+"c": [
+"FFD23F",
+"1F4FD1"
+]
+},
+"arsenal": {
+"c": [
+"F00000",
+"D7263D",
+"FFFFFF"
+]
+},
+"artis brno": {
+"c": [
+"FFFFFF"
+]
+},
+"asteras tripolis": {
+"c": [
+"FFD23F",
+"1F4FD1"
+]
+},
+"aston villa": {
+"c": [
+"69091C",
+"77B5FE",
+"BBD5F2"
+]
+},
+"asyut petroleum": {
+"c": [
+"048341"
+]
+},
+"atalanta": {
+"c": [
+"15161C"
+]
+},
+"athletic bilbao": {
+"c": [
+"FFFFFF",
+"D7263D",
+"15161C"
+]
+},
+"athletico paranaense": {
+"c": [
+"FFFFFF",
+"D7263D",
+"15161C"
+]
+},
+"atlanta united": {
+"c": [
+"15161C"
+]
+},
+"atletico madrid": {
+"c": [
+"D7263D",
+"FFFFFF",
+"1F4FD1"
+]
+},
+"atletico mineiro": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"atromitos": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"auckland": {
+"c": [
+"15161C",
+"7DF9FF"
+]
+},
+"augsburg": {
+"c": [
+"EDE6DC",
+"680F00"
+]
+},
+"austin": {
+"c": [
+"3ADB69",
+"15161C"
+]
+},
+"austria lustenau": {
+"c": [
+"1E8C45"
+]
+},
+"austria wien": {
+"c": [
+"6A2C91",
+"FFFFFF"
+]
+},
+"auxerre": {
+"c": [
+"FFFFFF"
+]
+},
+"avispa fukuoka": {
+"c": [
+"00008C"
+]
+},
+"az": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"bahia": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"D7263D"
+]
+},
+"banik ostrava": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"barcelona": {
+"c": [
+"05003B",
+"1F4FD1",
+"D7263D"
+]
+},
+"basaksehir": {
+"c": [
+"F28C1E"
+]
+},
+"basel": {
+"c": [
+"1F4FD1",
+"D7263D"
+]
+},
+"bayer leverkusen": {
+"c": [
+"15161C"
+]
+},
+"bayern munich": {
+"c": [
+"D7263D"
+]
+},
+"benfica": {
+"c": [
+"FE0000",
+"D7263D",
+"FFFFFF"
+]
+},
+"besiktas": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"betis": {
+"c": [
+"359B5C",
+"FFFFFF"
+]
+},
+"beveren": {
+"c": [
+"FFD23F",
+"1F4FD1",
+"D7263D"
+]
+},
+"birmingham city": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"blackburn rovers": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"D7263D"
+]
+},
+"bochum": {
+"c": [
+"313055",
+"000080",
+"FFFFFF"
+]
+},
+"bod glimt": {
+"x": "2026-12-21"
+},
+"bohemians": {
+"c": [
+"009150",
+"FFFFFF"
+]
+},
+"bologna": {
+"c": [
+"00003C",
+"D7263D",
+"1F4FD1"
+]
+},
+"bolton wanderers": {
+"c": [
+"FFFFFF",
+"D7263D",
+"1F4FD1"
+]
+},
+"botafogo": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"bournemouth": {
+"c": [
+"15161C",
+"D7263D"
+]
+},
+"braga": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"brentford": {
+"c": [
+"FFFFFF",
+"D7263D",
+"15161C"
+]
+},
+"brest": {
+"c": [
+"EF0000"
+]
+},
+"brighton hove albion": {
+"c": [
+"1144DD",
+"FFFFFF"
+]
+},
+"brisbane roar": {
+"c": [
+"FF6700",
+"15161C",
+"691F5D"
+]
+},
+"bristol city": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"brndby": {
+"c": [
+"003DA5",
+"1F4FD1"
+]
+},
+"brugge": {
+"c": [
+"15161C",
+"1F4FD1"
+]
+},
+"bucheon": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"burnley": {
+"c": [
+"800032",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"cagliari": {
+"c": [
+"022249",
+"D7263D",
+"1F4FD1"
+]
+},
+"cambuur": {
+"c": [
+"FFEE00",
+"1F4FD1"
+]
+},
+"cardiff city": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"casa pia": {
+"c": [
+"15161C"
+]
+},
+"celta vigo": {
+"x": "2026-12-21"
+},
+"celtic": {
+"c": [
+"FFFFFF",
+"2DB34A"
+]
+},
+"central coast mariners": {
+"c": [
+"FEDF00",
+"000040"
+]
+},
+"ceramica cleopatra": {
+"c": [
+"880000",
+"15161C"
+]
+},
+"cercle brugge": {
+"c": [
+"00852D",
+"2DB34A",
+"15161C"
+]
+},
+"cerezo osaka": {
+"c": [
+"FA1A82",
+"000040"
+]
+},
+"chapecoense": {
+"c": [
+"007744",
+"2DB34A"
+]
+},
+"charleroi": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"charlotte": {
+"c": [
+"0085CA"
+]
+},
+"charlton athletic": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"chelsea": {
+"c": [
+"14349B",
+"002366",
+"FFFFFF"
+]
+},
+"chicago fire": {
+"c": [
+"D7263D"
+]
+},
+"chippa united": {
+"c": [
+"FFFFFF"
+]
+},
+"cincinnati": {
+"c": [
+"032BE4",
+"03134C"
+]
+},
+"cod meknes": {
+"c": [
+"D7263D"
+]
+},
+"cologne": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"colorado rapids": {
+"c": [
+"15161C"
+]
+},
+"columbus crew": {
+"c": [
+"FFF200",
+"15161C",
+"FFD23F"
+]
+},
+"como": {
+"c": [
+"215AAE",
+"FFFFFF"
+]
+},
+"copenhagen": {
+"c": [
+"FFFFFF"
+]
+},
+"corinthians": {
+"c": [
+"FCFAF5",
+"15161C"
+]
+},
+"coritiba": {
+"c": [
+"15161C",
+"DDDDDD"
+]
+},
+"corum": {
+"c": [
+"15161C"
+]
+},
+"coventry city": {
+"c": [
+"62B5E5"
+]
+},
+"cracovia": {
+"c": [
+"FFFFFF",
+"D7263D",
+"15161C"
+]
+},
+"cruzeiro": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"crystal palace": {
+"c": [
+"FFFFFF",
+"D7263D",
+"1F4FD1"
+]
+},
+"d c united": {
+"c": [
+"15161C"
+]
+},
+"daejeon hana citizen": {
+"c": [
+"007854",
+"950948"
+]
+},
+"dallas": {
+"x": "2026-12-21"
+},
+"darmstadt": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"deportivo a coruna": {
+"c": [
+"1F4FD1"
+]
+},
+"derby county": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"dh el jadida": {
+"c": [
+"008800"
+]
+},
+"dortmund": {
+"c": [
+"FFE300",
+"15161C"
+]
+},
+"dundee": {
+"c": [
+"172643",
+"FFFFFF"
+]
+},
+"dundee united": {
+"c": [
+"F16622",
+"15161C"
+]
+},
+"durban city": {
+"x": "2026-12-21"
+},
+"dynamo dresden": {
+"c": [
+"FFCC00",
+"15161C"
+]
+},
+"eintracht braunschweig": {
+"c": [
+"FFDD00",
+"0044FF"
+]
+},
+"eintracht frankfurt": {
+"c": [
+"15161C",
+"D7263D",
+"FFFFFF"
+]
+},
+"el gouna": {
+"x": "2026-12-21"
+},
+"el qanah": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"el sharkia enppi": {
+"x": "2026-12-21"
+},
+"elche": {
+"c": [
+"FFFFFF",
+"2DB34A"
+]
+},
+"elversberg": {
+"c": [
+"FFFFFF",
+"15161C",
+"FFD700"
+]
+},
+"energie cottbus": {
+"c": [
+"EF0000",
+"FFFFFF"
+]
+},
+"erzurumspor": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"espanyol": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"estoril praia": {
+"c": [
+"FFE000",
+"1F4FD1",
+"0033FF"
+]
+},
+"estrela da amadora": {
+"c": [
+"FFFFFF"
+]
+},
+"etoile carouge": {
+"c": [
+"000080",
+"15161C"
+]
+},
+"everton": {
+"c": [
+"1F4FD1",
+"002366",
+"FFFFFF"
+]
+},
+"excelsior": {
+"c": [
+"15161C",
+"D7263D"
+]
+},
+"eyupspor": {
+"c": [
+"FCF366"
+]
+},
+"fagiano okayama": {
+"x": "2026-12-21"
+},
+"falkirk": {
+"c": [
+"000066",
+"D7263D"
+]
+},
+"famalicao": {
+"c": [
+"FFFFFF"
+]
+},
+"far": {
+"c": [
+"15161C"
+]
+},
+"fenerbahce": {
+"c": [
+"FFD23F",
+"000080"
+]
+},
+"feyenoord": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"fiorentina": {
+"c": [
+"552A79",
+"FFFFFF"
+]
+},
+"flamengo": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"fluminense": {
+"c": [
+"800000",
+"FFFFFF"
+]
+},
+"fortuna sittard": {
+"x": "2026-12-21"
+},
+"freiburg": {
+"c": [
+"FE0000"
+]
+},
+"frosinone": {
+"c": [
+"F5D661",
+"1F4FD1"
+]
+},
+"fulham": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"fus rabat": {
+"c": [
+"D7263D"
+]
+},
+"galatasaray": {
+"c": [
+"270E8B",
+"FFD23F",
+"D7263D"
+]
+},
+"gamba osaka": {
+"c": [
+"000055",
+"15161C"
+]
+},
+"gangwon": {
+"c": [
+"F53A45",
+"15161C"
+]
+},
+"gaziantep": {
+"c": [
+"15161C"
+]
+},
+"genclerbirligi": {
+"c": [
+"15161C"
+]
+},
+"genk": {
+"c": [
+"007AFF",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"genoa": {
+"c": [
+"FFFFFF",
+"D7263D",
+"1F4FD1"
+]
+},
+"gent": {
+"c": [
+"0023DD",
+"007FFF"
+]
+},
+"getafe": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"ghazl el mahalla": {
+"x": "2026-12-21"
+},
+"gil vicente": {
+"c": [
+"D60000",
+"D7263D"
+]
+},
+"gimcheon sangmu": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"gks katowice": {
+"c": [
+"FFEE00",
+"FFD23F",
+"2DB34A"
+]
+},
+"gladbach": {
+"c": [
+"FFFFFF"
+]
+},
+"go ahead eagles": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"gornik zabrze": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"D7263D"
+]
+},
+"goztepe": {
+"c": [
+"15161C"
+]
+},
+"grasshopper": {
+"c": [
+"FFFFFF"
+]
+},
+"grazer ak": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"gremio": {
+"c": [
+"15161C",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"greuther furth": {
+"c": [
+"FFEFDD",
+"01744D"
+]
+},
+"groningen": {
+"c": [
+"15161C",
+"FFFFFF"
+]
+},
+"gwangju": {
+"c": [
+"EDBA23",
+"641C20"
+]
+},
+"hamburger": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"15161C"
+]
+},
+"hannover": {
+"c": [
+"FF0C0B",
+"15161C",
+"FFFFFF"
+]
+},
+"heart of midlothian": {
+"c": [
+"601F2E",
+"FFFFFF"
+]
+},
+"heerenveen": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"heidenheim": {
+"c": [
+"D7263D"
+]
+},
+"hertha": {
+"c": [
+"FFFFFF",
+"040404"
+]
+},
+"hibernian": {
+"c": [
+"335649",
+"FFFFFF"
+]
+},
+"hoffenheim": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"holstein kiel": {
+"c": [
+"0042FF",
+"FFFFFF",
+"D7263D"
+]
+},
+"horsens": {
+"c": [
+"FFEF00"
+]
+},
+"houston dynamo": {
+"c": [
+"FF6B00",
+"FFFFFF"
+]
+},
+"hradec kralove": {
+"c": [
+"FFFFFF"
+]
+},
+"hull city": {
+"c": [
+"15161C",
+"FFBF00",
+"FFFFFF"
+]
+},
+"hus agadir": {
+"c": [
+"D7263D"
+]
+},
+"incheon united": {
+"c": [
+"1F4FD1",
+"15161C"
+]
+},
+"inter miami": {
+"c": [
+"FFB0C0"
+]
+},
+"inter milan": {
+"c": [
+"15161C",
+"1F4FD1"
+]
+},
+"internacional": {
+"c": [
+"EF0000",
+"D7263D",
+"FFFFFF"
+]
+},
+"ipswich town": {
+"c": [
+"0333A0",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"ir tanger": {
+"x": "2026-12-21"
+},
+"iraklis": {
+"c": [
+"000066",
+"1F4FD1",
+"FFFFFF"
+],
+"m": "streifen"
+},
+"jablonec": {
+"c": [
+"0B6121",
+"FFFFFF"
+]
+},
+"jagiellonia biaystok": {
+"c": [
+"FFCC00",
+"D7263D"
+]
+},
+"jef united chiba": {
+"c": [
+"FFFFFF",
+"C8FE2E",
+"009939"
+]
+},
+"jeju": {
+"c": [
+"EC6B32",
+"D7263D",
+"000080"
+]
+},
+"jeonbuk hyundai motors": {
+"c": [
+"7FC652",
+"0A0C0B"
+]
+},
+"juventus": {
+"c": [
+"FFFFFF",
+"15161C",
+"FFC0DB"
+]
+},
+"kac marrakech": {
+"c": [
+"D7263D"
+]
+},
+"kaiserslautern": {
+"c": [
+"FF0019",
+"D7263D",
+"FFFFFF"
+]
+},
+"kaizer chiefs": {
+"x": "2026-12-21"
+},
+"kalamata": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"kansas city": {
+"c": [
+"A0D0FF"
+]
+},
+"karlsruher": {
+"c": [
+"1F4FD1"
+]
+},
+"kashima antlers": {
+"c": [
+"E20018",
+"00003E"
+]
+},
+"kashiwa reysol": {
+"x": "2026-12-21"
+},
+"kasmpasa": {
+"c": [
+"FFFFFF"
+],
+"m": "streifen"
+},
+"kawasaki frontale": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"kilmarnock": {
+"c": [
+"FFFFFF"
+]
+},
+"kocaelispor": {
+"c": [
+"006600"
+]
+},
+"konyaspor": {
+"c": [
+"008250"
+]
+},
+"korona kielce": {
+"c": [
+"FFEE00",
+"FFD23F",
+"D7263D"
+]
+},
+"kortrijk": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"kriens": {
+"c": [
+"FFFFFF"
+]
+},
+"kruger united": {
+"x": "2026-12-21"
+},
+"kyoto sanga": {
+"c": [
+"33254C",
+"6A2C91",
+"211613"
+]
+},
+"la galaxy": {
+"c": [
+"FFFFFF"
+]
+},
+"la louviere": {
+"c": [
+"009150"
+]
+},
+"lamontville golden arrows": {
+"c": [
+"0B6121"
+]
+},
+"lask": {
+"c": [
+"FFFFFF",
+"15161C",
+"FFDD00"
+]
+},
+"lausanne ouchy": {
+"c": [
+"D7263D"
+]
+},
+"lausanne sport": {
+"c": [
+"FFFFFF"
+]
+},
+"lazio": {
+"c": [
+"88BFF7",
+"FFFFFF",
+"000080"
+]
+},
+"le havre": {
+"c": [
+"8ED6F9",
+"000080",
+"0D2142"
+]
+},
+"le mans": {
+"c": [
+"D7263D",
+"FFD23F"
+]
+},
+"lecce": {
+"c": [
+"FFD23F",
+"D7263D",
+"000080"
+]
+},
+"lech poznan": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"leeds united": {
+"c": [
+"FFFFFF",
+"FFD23F",
+"1F4FD1"
+]
+},
+"legia warsaw": {
+"c": [
+"FFFFFF",
+"D7263D",
+"2DB34A"
+]
+},
+"lens": {
+"c": [
+"D7263D"
+]
+},
+"levadiakos": {
+"c": [
+"005754",
+"2DB34A",
+"FFFFFF"
+]
+},
+"levante": {
+"c": [
+"222730",
+"661424"
+]
+},
+"lille": {
+"c": [
+"FE0000",
+"221F64"
+]
+},
+"lincoln city": {
+"c": [
+"CE131A",
+"1C1819"
+],
+"m": "streifen"
+},
+"liverpool": {
+"c": [
+"8F1E32",
+"D7263D",
+"FFFFFF"
+]
+},
+"lommel": {
+"c": [
+"009150",
+"FFFFFF"
+]
+},
+"lorient": {
+"c": [
+"15161C",
+"F28C1E",
+"FFFFFF"
+]
+},
+"los angeles": {
+"c": [
+"15161C"
+]
+},
+"lugano": {
+"c": [
+"15161C"
+]
+},
+"luzern": {
+"c": [
+"000046"
+]
+},
+"lyngby": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"lyon": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"D7263D"
+]
+},
+"ma tetouan": {
+"c": [
+"D7263D",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"macarthur": {
+"c": [
+"FFFFFF",
+"080808"
+]
+},
+"machida zelvia": {
+"c": [
+"000066"
+]
+},
+"madrid": {
+"c": [
+"FFFFFF",
+"6A2C91"
+]
+},
+"magdeburg": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"mainz": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"malaga": {
+"c": [
+"FFFFFF",
+"77B5FE",
+"103E9E"
+]
+},
+"mamelodi sundowns": {
+"c": [
+"FFD23F",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"manchester city": {
+"c": [
+"98C6EB",
+"FFFFFF",
+"1C214F"
+]
+},
+"manchester united": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"maritimo": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"marseille": {
+"c": [
+"FFFFFF",
+"77B5FE"
+]
+},
+"marumo gallants": {
+"c": [
+"0018A8"
+]
+},
+"mas fez": {
+"c": [
+"F7D54B",
+"161616"
+]
+},
+"mechelen": {
+"c": [
+"FFD700",
+"D7263D",
+"15161C"
+]
+},
+"melbourne city": {
+"c": [
+"81C1FF",
+"007FFF",
+"FFFFFF"
+]
+},
+"melbourne victory": {
+"c": [
+"000947",
+"C0C0C0"
+]
+},
+"middlesbrough": {
+"c": [
+"D7263D"
+]
+},
+"midtjylland": {
+"c": [
+"15161C"
+]
+},
+"milan": {
+"c": [
+"15161C",
+"D7263D",
+"FFFFFF"
+]
+},
+"milford": {
+"x": "2026-12-21"
+},
+"millwall": {
+"c": [
+"000F36",
+"FFFFFF"
+]
+},
+"minnesota united": {
+"c": [
+"2C2526"
+]
+},
+"mirassol": {
+"c": [
+"FFF200"
+]
+},
+"mito hollyhock": {
+"c": [
+"1F4FD1",
+"FFFFFF",
+"D7263D"
+]
+},
+"mlada boleslav": {
+"c": [
+"0042FF"
+]
+},
+"modern sport": {
+"x": "2026-12-21"
+},
+"monaco": {
+"c": [
+"FE0000",
+"D7263D",
+"FFFFFF"
+]
+},
+"montakhab el suez petrojet": {
+"x": "2026-12-21"
+},
+"montreal": {
+"c": [
+"1F4FD1",
+"15161C"
+]
+},
+"monza": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"moreirense": {
+"c": [
+"FFFFFF",
+"1E8C45"
+]
+},
+"motherwell": {
+"c": [
+"FFBE00",
+"FFFFFF"
+]
+},
+"motor lublin": {
+"c": [
+"F8CB50",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"nacional": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"nagoya grampus": {
+"c": [
+"D70C18"
+]
+},
+"napoli": {
+"c": [
+"77B5FE",
+"FFFFFF"
+]
+},
+"nashville": {
+"c": [
+"ECE83A"
+]
+},
+"national bank of egypt": {
+"x": "2026-12-21"
+},
+"nec": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"neom": {
+"c": [
+"1F4FD1"
+]
+},
+"new england revolution": {
+"c": [
+"122946"
+]
+},
+"new york city": {
+"c": [
+"ABCAE9"
+]
+},
+"new york red bulls": {
+"c": [
+"15161C"
+]
+},
+"newcastle jets": {
+"c": [
+"B89C5C",
+"D7263D",
+"1F4FD1"
+]
+},
+"newcastle united": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"nice": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"nordsjlland": {
+"c": [
+"D7263D"
+]
+},
+"norwich city": {
+"c": [
+"FFD23F",
+"2DB34A"
+]
+},
+"nottingham forest": {
+"c": [
+"D70926",
+"FFFFFF"
+]
+},
+"nurnberg": {
+"c": [
+"900000",
+"15161C",
+"FFFFFF"
+]
+},
+"nyon": {
+"c": [
+"FFEE00",
+"15161C"
+],
+"m": "haelfte"
+},
+"ob": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"ofi": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"oh leuven": {
+"c": [
+"FFFFFF"
+]
+},
+"olympiacos": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"orlando city": {
+"c": [
+"7460EE",
+"41297A"
+]
+},
+"orlando pirates": {
+"c": [
+"15161C"
+]
+},
+"osasuna": {
+"c": [
+"15161C"
+]
+},
+"osnabruck": {
+"c": [
+"493AA6"
+]
+},
+"paderborn": {
+"c": [
+"15161C",
+"1F4FD1"
+]
+},
+"palmeiras": {
+"c": [
+"035F30",
+"FFFFFF"
+]
+},
+"panathinaikos": {
+"c": [
+"1B6A64",
+"2DB34A",
+"FFFFFF"
+]
+},
+"panetolikos": {
+"c": [
+"FFEA00",
+"1F4FD1"
+]
+},
+"paok": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"pardubice": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"paris": {
+"c": [
+"000060"
+]
+},
+"paris saint germain": {
+"c": [
+"0000CC",
+"D7263D",
+"FFFFFF"
+]
+},
+"parma": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"pec zwolle": {
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
+},
+"perth glory": {
+"c": [
+"470A68",
+"6A2C91",
+"F28C1E"
+]
+},
+"philadelphia union": {
+"c": [
+"182430"
+]
+},
+"piast gliwice": {
+"c": [
+"1F4FD1",
+"D7263D"
+]
+},
+"pogon szczecin": {
+"c": [
+"000423",
+"000080",
+"800020"
+]
+},
+"pohang steelers": {
+"c": [
+"15161C",
+"D7263D"
+],
+"m": "ringel"
+},
+"polokwane city": {
+"c": [
+"FF7F00"
+]
+},
+"portland timbers": {
+"c": [
+"0A4042"
+]
+},
+"porto": {
+"c": [
+"0122EB",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"portsmouth": {
+"c": [
+"1F4FD1",
+"FFFFFF",
+"D7263D"
+]
+},
+"preston north end": {
+"c": [
+"FFFFFF",
+"000055"
+]
+},
+"psv eindhoven": {
+"c": [
+"FFFFFF"
+]
+},
+"pyramids": {
+"c": [
+"FFFFFF"
+]
+},
+"queens park rangers": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"racing santander": {
+"c": [
+"FFFFFF",
+"2DB34A",
+"15161C"
+]
+},
+"radomiak radom": {
+"c": [
+"008020",
+"2DB34A",
+"FFFFFF"
+]
+},
+"raja": {
+"c": [
+"2DB34A"
+]
+},
+"rakow czestochowa": {
+"c": [
+"D7263D",
+"1F4FD1"
+]
+},
+"randers": {
+"c": [
+"80BFFF"
+]
+},
+"rangers": {
+"c": [
+"1F4FD1",
+"FFFFFF",
+"15161C"
+]
+},
+"rapid wien": {
+"c": [
+"009150",
+"FFFFFF"
+]
+},
+"rapperswil jona": {
+"c": [
+"CC3300",
+"15161C"
+]
+},
+"rayo vallecano": {
+"c": [
+"FFFFFF"
+]
+},
+"rb leipzig": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"rca zemamra": {
+"x": "2026-12-21"
+},
+"red bull bragantino": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"red bull salzburg": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"remo": {
+"c": [
+"111533",
+"FFFFFF"
+]
+},
+"rennes": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"richards bay": {
+"x": "2026-12-21"
+},
+"ried": {
+"c": [
+"175C49",
+"15161C",
+"2DB34A"
+]
+},
+"rio ave": {
+"c": [
+"FFFFFF",
+"007711"
+]
+},
+"rizespor": {
+"c": [
+"1F4FD1",
+"1E8C45"
+]
+},
+"roma": {
+"c": [
+"980729",
+"FFD23F",
+"D7263D"
+]
+},
+"rs berkane": {
+"c": [
+"FF6C00",
+"15161C"
+]
+},
+"sabah": {
+"x": "2026-12-21"
+},
+"salt lake": {
+"c": [
+"DF0000",
+"000360"
+]
+},
+"samsunspor": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"san diego": {
+"c": [
+"02152B"
+]
+},
+"san jose earthquakes": {
+"c": [
+"0079FB",
+"15161C"
+]
+},
+"sanfrecce hiroshima": {
+"c": [
+"533C82"
+]
+},
+"santa clara": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"santos": {
+"c": [
+"FFFFFF"
+]
+},
+"sao paulo": {
+"c": [
+"FFFFFF"
+]
+},
+"sassuolo": {
+"c": [
+"00A746",
+"15161C"
+]
+},
+"schalke": {
+"c": [
+"0000DD",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"scr altach": {
+"c": [
+"FFD23F",
+"FFFFFF",
+"15161C"
+]
+},
+"seattle sounders": {
+"c": [
+"00BD62",
+"97EAE0"
+]
+},
+"sekhukhune united": {
+"c": [
+"D7263D"
+]
+},
+"seoul": {
+"c": [
+"C70A1C",
+"1B1212"
+],
+"m": "streifen"
+},
+"servette": {
+"c": [
+"820013"
+]
+},
+"sevilla": {
+"c": [
+"FFFFFF",
+"D7263D",
+"E20000"
+]
+},
+"shakhtar donetsk": {
+"x": "2026-12-21"
+},
+"sheffield united": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"shimizu s pulse": {
+"c": [
+"FF8800"
+]
+},
+"sigma olomouc": {
+"c": [
+"000066"
+]
+},
+"silkeborg": {
+"c": [
+"EF0000",
+"FFFFFF"
+]
+},
+"sint truiden": {
+"c": [
+"FFD23F",
+"1F4FD1"
+]
+},
+"sion": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"siwelele": {
+"c": [
+"009A44"
+],
+"m": "streifen"
+},
+"slask wrocaw": {
+"c": [
+"004A34",
+"2DB34A",
+"FFFFFF"
+]
+},
+"slavia prague": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"slovacko": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"slovan bratislava": {
+"x": "2026-12-21"
+},
+"slovan liberec": {
+"c": [
+"15161C"
+]
+},
+"smouha": {
+"c": [
+"011AD3",
+"0F2F70"
+]
+},
+"snderjyske": {
+"c": [
+"A3D9F8",
+"FFFFFF"
+]
+},
+"sociedad": {
+"c": [
+"0042FF",
+"1F4FD1",
+"FFFFFF"
+]
+},
+"southampton": {
+"c": [
+"FFFFFF",
+"D7263D",
+"15161C"
+]
+},
+"sparta prague": {
+"c": [
+"8A1014",
+"FFFFFF",
+"15161C"
+]
+},
+"sparta rotterdam": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"sporting cp": {
+"c": [
+"FFFFFF",
+"2DB34A",
+"15161C"
+]
+},
+"st gallen": {
+"c": [
+"087B57",
+"FFFFFF"
+]
+},
+"st johnstone": {
+"c": [
+"1F4FD1"
+]
+},
+"st louis city": {
+"c": [
+"EC1458"
+]
+},
+"st mirren": {
+"x": "2026-12-21"
+},
+"st pauli": {
+"c": [
+"3D2E27"
+]
+},
+"standard liege": {
+"c": [
+"DD0000",
+"D7263D",
+"FFFFFF"
+]
+},
+"stellenbosch": {
+"c": [
+"A11B1B"
+]
+},
+"stoke city": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"strasbourg": {
+"c": [
+"0000DD",
+"FFFFFF"
+]
+},
+"sturm graz": {
+"c": [
+"15161C",
+"FFFFFF"
+]
+},
+"stuttgart": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"sunderland": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"swansea city": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"sydney": {
+"c": [
+"87CEEB",
+"1F4FD1",
+"1C2A47"
+]
+},
+"tala ea el gaish": {
+"x": "2026-12-21"
+},
+"telstar": {
+"c": [
+"FFFFFF"
+]
+},
+"teplice": {
+"c": [
+"FFDD00",
+"0033FF",
+"FFFFFF"
+]
+},
+"thun": {
+"c": [
+"D7263D"
+]
+},
+"tokyo": {
+"c": [
+"FFFFFF",
+"0000B8",
+"D7263D"
+]
+},
+"tokyo verdy": {
+"c": [
+"1E8C45"
+]
+},
+"torino": {
+"c": [
+"65001B"
+]
+},
+"toronto": {
+"c": [
+"AA182C"
+]
+},
+"tottenham": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"toulouse": {
+"c": [
+"3C0082",
+"7F00FF"
+]
+},
+"trabzonspor": {
+"c": [
+"5A1129",
+"800000",
+"77B5FE"
+]
+},
+"troyes": {
+"c": [
+"1F4FD1"
+]
+},
+"ts galaxy": {
+"c": [
+"15161C",
+"D7263D"
+],
+"m": "streifen"
+},
+"tsv hartberg": {
+"c": [
+"1F4FD1"
+]
+},
+"twente": {
+"c": [
+"D7263D"
+]
+},
+"udinese": {
+"c": [
+"15161C"
+]
+},
+"ulsan hd": {
+"c": [
+"102FDD"
+]
+},
+"union berlin": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"union sg": {
+"c": [
+"FFE000",
+"000055"
+]
+},
+"urawa red diamonds": {
+"c": [
+"15161C",
+"FFFFFF"
+]
+},
+"utrecht": {
+"c": [
+"ED1A2F"
+]
+},
+"uts rabat": {
+"c": [
+"F0B52A"
+]
+},
+"v varen nagasaki": {
+"c": [
+"FFFFFF",
+"1F4FD1"
+]
+},
+"vaduz": {
+"c": [
+"D7263D"
+]
+},
+"valencia": {
+"c": [
+"FFFFFF",
+"15161C",
+"F28C1E"
+]
+},
+"vancouver whitecaps": {
+"c": [
+"FFFFFF",
+"1F4FD1",
+"001F5E"
+]
+},
+"vasco da gama": {
+"c": [
+"15161C",
+"FFFFFF"
+]
+},
+"venezia": {
+"c": [
+"15161C",
+"F28C1E",
+"2DB34A"
+]
+},
+"viborg": {
+"c": [
+"006450",
+"FFFFFF"
+]
+},
+"viking": {
+"x": "2026-12-21"
+},
+"viktoria plzen": {
+"c": [
+"1F4FD1",
+"D7263D",
+"15161C"
+]
+},
+"villarreal": {
+"c": [
+"FFD23F"
+]
+},
+"vissel kobe": {
+"c": [
+"5F0101"
+]
+},
+"vitoria": {
+"c": [
+"D7263D",
+"15161C",
+"FFFFFF"
+]
+},
+"vitoria guimaraes": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"volos": {
+"c": [
+"D7263D",
+"1F4FD1"
+]
+},
+"wadi degla": {
+"c": [
+"F7D708",
+"15161C"
+]
+},
+"watford": {
+"c": [
+"FDF200",
+"FFD23F",
+"15161C"
+]
+},
+"wellington phoenix": {
+"c": [
+"15161C",
+"FFD23F"
+]
+},
+"werder bremen": {
+"c": [
+"FFFFFF",
+"009A59"
+]
+},
+"west bromwich albion": {
+"c": [
+"091453",
+"FFFFFF",
+"1F4FD1"
+]
+},
+"west ham united": {
+"c": [
+"7E1823",
+"FFFFFF"
+]
+},
+"westerlo": {
+"c": [
+"FFD23F",
+"1F4FD1"
+]
+},
+"western sydney wanderers": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"widzew odz": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"wieczysta krakow": {
+"c": [
+"FFEF00"
+]
+},
+"wil": {
+"c": [
+"FFFFFF"
+]
+},
+"willem ii": {
+"c": [
+"FFFFFF"
+]
+},
+"winterthur": {
+"c": [
+"D7263D",
+"FFFFFF",
+"15161C"
+]
+},
+"wisa krakow": {
+"c": [
+"D7263D",
+"FFFFFF"
+]
+},
+"wisa pock": {
+"c": [
+"1F4FD1"
+]
+},
+"wolfsberger": {
+"c": [
+"FFFFFF",
+"15161C"
+]
+},
+"wolfsburg": {
+"c": [
+"1A3A2F",
+"2DB34A"
+]
+},
+"wolves wanderers": {
+"c": [
+"F4B125",
+"15161C"
+]
+},
+"wrexham": {
+"c": [
+"D7263D",
+"FFFFFF",
+"2DB34A"
+]
+},
+"ws temara": {
+"c": [
+"FFFFFF",
+"D7263D"
+],
+"m": "streifen"
+},
+"wsg tirol": {
+"c": [
+"00924F"
+]
+},
+"wydad": {
+"c": [
+"D7263D"
+]
+},
+"xamax": {
+"c": [
+"D7263D",
+"15161C"
+]
+},
+"yokohama f marinos": {
+"c": [
+"1F4FD1",
+"FFFFFF",
+"D7263D"
+]
+},
+"young boys": {
+"c": [
+"FFEE00",
+"15161C"
+]
+},
+"yverdon sport": {
+"c": [
+"1E8C45"
+]
+},
+"zagebie lubin": {
+"c": [
+"FF6600",
+"B87333",
+"FFFFFF"
+]
+},
+"zamalek": {
+"c": [
+"FFFFFF",
+"D7263D"
+]
+},
+"zbrojovka brno": {
+"c": [
+"D7263D",
+"0044FF"
+]
+},
+"zed": {
+"c": [
+"15161C"
+]
+},
+"zlin": {
+"c": [
+"FFD23F",
+"1F4FD1"
+]
+},
+"zulte waregem": {
+"c": [
+"FF0026",
+"FFFFFF",
+"D7263D"
+]
+},
+"zurich": {
+"c": [
+"FFFFFF"
+]
+}
+}

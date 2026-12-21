@@ -538,3 +538,126 @@ def wappen_aktualisieren(teams, repo, max_neu=400):
         json.dump(idx, f, ensure_ascii=False, indent=0, sort_keys=True)
     os.replace(pfad + ".tmp", pfad)
     return idx
+
+
+# ------------------------------------------------------------------ Vereinsfarben
+# Fuer Vereine ohne freies Wappen zeichnet die Seite ein eigenes Schild in den
+# Vereinsfarben. Farben: Trikotfarben aus der Wikipedia-Infobox, dazu Wikidata
+# "offizielle Farbe" (P6364) -> Farbwert (P465). Farben sind keine geschuetzten Werke.
+# Grelle Grundfarben werden etwas weicher gemacht.
+WEICHER = {"FF0000": "D7263D", "0000FF": "1F4FD1", "FFFF00": "FFD23F", "00FF00": "2DB34A",
+           "008000": "1E8C45", "000000": "15161C", "800080": "6A2C91", "FFA500": "F28C1E"}
+
+
+def farben_aktualisieren(teams, repo):
+    """teams: Liste von (schluessel, name, wikipedia_titel_oder_None).
+    Speichert repo/wappen/farben.json: schluessel -> {"c": ["RRGGBB", ...]} oder {"x": Datum}."""
+    pfad = os.path.join(repo, "wappen", "farben.json")
+    idx = {}
+    if os.path.exists(pfad):
+        with open(pfad) as f:
+            idx = json.load(f)
+    heute = dt.date.today()
+    offen = []
+    for schluessel, name, titel in teams:
+        e = idx.get(schluessel)
+        if e and ("c" in e or (heute - dt.date.fromisoformat(e["x"])).days < 30):
+            continue
+        if titel and schluessel not in [o[0] for o in offen]:
+            offen.append((schluessel, name, titel))
+    if not offen:
+        return idx
+    print("  Farben: pruefe %d Vereine" % len(offen))
+    q_von = {}
+    for st in _stapel(offen):
+        d = _get("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageprops&ppprop=wikibase_item&redirects=1&titles="
+                 + urllib.parse.quote("|".join(t for _, _, t in st)), pause=1.0)
+        if not d:
+            raise RuntimeError("wikipedia")
+        umweg = {}
+        for x in d["query"].get("normalized", []) + d["query"].get("redirects", []):
+            umweg[x["from"]] = x["to"]
+        seiten = {p_["title"]: (p_.get("pageprops") or {}).get("wikibase_item") for p_ in d["query"]["pages"].values()}
+        for _, _, t in st:
+            z = t
+            for _ in range(3):
+                z = umweg.get(z, z)
+            q_von[t] = seiten.get(z)
+    farb_ids = {}
+    for st in _stapel(sorted({q for q in q_von.values() if q})):
+        d = _get("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=" + "|".join(st), pause=1.0)
+        if not d:
+            raise RuntimeError("wikidata")
+        for q, ent in d.get("entities", {}).items():
+            liste = []
+            for c in (ent.get("claims") or {}).get("P6364") or []:
+                try:
+                    liste.append(c["mainsnak"]["datavalue"]["value"]["id"])
+                except KeyError:
+                    pass
+            farb_ids[q] = liste
+    hex_von = {}
+    for st in _stapel(sorted({i for v in farb_ids.values() for i in v})):
+        d = _get("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=" + "|".join(st), pause=1.0)
+        if not d:
+            raise RuntimeError("wikidata")
+        for i, ent in d.get("entities", {}).items():
+            for c in (ent.get("claims") or {}).get("P465") or []:
+                try:
+                    h = c["mainsnak"]["datavalue"]["value"].strip().lstrip("#").upper()
+                except (KeyError, AttributeError):
+                    continue
+                if re.fullmatch(r"[0-9A-F]{6}", h):
+                    hex_von[i] = WEICHER.get(h, h)
+                    break
+    # Trikotfarben aus der Infobox des Wikipedia-Artikels (body1, shorts1, socks1, leftarm1)
+    trikot = {}
+    for st in _stapel(offen):
+        d = _get("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content"
+                 "&rvslots=main&redirects=1&titles=" + urllib.parse.quote("|".join(t for _, _, t in st)), pause=1.0)
+        if not d:
+            raise RuntimeError("wikipedia")
+        umweg = {}
+        for x in d["query"].get("normalized", []) + d["query"].get("redirects", []):
+            umweg[x["from"]] = x["to"]
+        texte = {}
+        for p_ in d["query"].get("pages", []):
+            texte[p_["title"]] = ((p_.get("revisions") or [{}])[0].get("slots", {}).get("main", {}).get("content") or "")
+        for _, _, t in st:
+            z = t
+            for _ in range(3):
+                z = umweg.get(z, z)
+            txt = texte.get(z, "")
+            feld = lambda n: (re.search(r"\|\s*" + n + r"\s*=\s*#?([0-9A-Fa-f]{6})\b", txt) or [None, None])[1]
+            muster = (re.search(r"\|\s*pattern_b1\s*=\s*([^\n|}]*)", txt) or [None, ""])[1].lower()
+            m = ("streifen" if "stripe" in muster else "ringel" if "hoop" in muster else
+                 "haelfte" if "half" in muster or "halves" in muster else "schaerpe" if "sash" in muster else "")
+            trikot[t] = ([feld(n) for n in ("body1", "shorts1", "socks1", "leftarm1")], m)
+
+    def nah(a, b):
+        return sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (0, 2, 4)) < 90
+
+    gefunden = 0
+    for schluessel, name, titel in offen:
+        kit, m = trikot.get(titel, ([None] * 4, ""))
+        wd = [hex_von.get(i) for i in farb_ids.get(q_von.get(titel), [])]
+        liste = []
+        for h in [kit[0]] + wd + kit[1:]:
+            if not h:
+                continue
+            h = h.upper()
+            h = WEICHER.get(h, h)
+            if not any(nah(h, x) for x in liste):
+                liste.append(h)
+        if liste:
+            idx[schluessel] = {"c": liste[:3]}
+            if m:
+                idx[schluessel]["m"] = m
+            gefunden += 1
+        else:
+            idx[schluessel] = {"x": heute.isoformat()}
+    print("  Farben: %d Vereine mit Farben" % gefunden)
+    with open(pfad + ".tmp", "w") as f:
+        json.dump(idx, f, ensure_ascii=False, indent=0, sort_keys=True)
+    os.replace(pfad + ".tmp", pfad)
+    return idx

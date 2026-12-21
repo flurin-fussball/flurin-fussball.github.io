@@ -307,6 +307,12 @@ def main():
         widx = {}
         fehler.append("Wappen konnten nicht gepr\u00fcft werden (%s)." % type(e).__name__)
     wappen = {k: v["f"] for k, v in widx.items() if "f" in v}
+    try:
+        fidx = quellen.farben_aktualisieren([(k, v[0], v[1]) for k, v in namen.items()], REPO)
+    except Exception as e:  # Farben sind nur Schmuck
+        fidx = {}
+        print("  Farben nicht geholt:", type(e).__name__)
+    farben = {k: v["c"] + ([v["m"]] if v.get("m") else []) for k, v in fidx.items() if "c" in v and k not in wappen}
     # Spielnamen (API-Football, openfootball) den Tabellennamen zuordnen
     tabnamen = [(quellen.norm(n), n) for n, _ in namen.values()]
     for s in spiele.values():
@@ -319,6 +325,12 @@ def main():
             for tk_, tn in tabnamen:
                 if tk_ in wappen and quellen.gleich(nm, tn):
                     wappen[k] = wappen[tk_]
+                    break
+            if k in wappen or k in farben:
+                continue
+            for tk_, tn in tabnamen:
+                if tk_ in farben and quellen.gleich(nm, tn):
+                    farben[k] = farben[tk_]
                     break
 
     # Team-Schluessel: verschiedene Schreibweisen (API-Football, openfootball) -> Name in der Tabelle
@@ -408,6 +420,7 @@ def main():
         "tabellen": tabellen,
         "tabellen_reihe": [str(x[0]) for x in quellen.TABELLEN if str(x[0]) in tabellen],
         "wappen": wappen,
+        "farben": farben,
         "alias": {k: v for k, v in alias.items() if k != v},
         "tkmap": {str(k): v for k, v in tkmap.items() if k in spiele},
         "fehler": fehler + api.fehler,

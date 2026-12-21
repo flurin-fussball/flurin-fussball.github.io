@@ -130,6 +130,10 @@ a.tab{text-decoration:none;display:inline-block}
   border:2px solid rgba(255,255,255,.25);
 }
 .wappen.bild{background:#fff;overflow:hidden;padding:3px}
+.wappen.schild{border:0;border-radius:0;background:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.wappen.schild i{font-style:normal;width:88%;height:100%;display:grid;place-items:center;padding-bottom:8%;box-sizing:border-box;
+  clip-path:polygon(50% 0,100% 10%,100% 48%,97% 64%,90% 77%,78% 89%,50% 100%,22% 89%,10% 77%,3% 64%,0 48%,0 10%);
+  color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}
 .wappen.bild img{width:100%;height:100%;object-fit:contain}
 .stern{border:0;background:none;font-size:17px;padding:2px;color:#4a578d;line-height:1;flex:none}
 .stern.an{color:var(--gold);text-shadow:0 0 10px rgba(255,210,63,.8)}
@@ -171,6 +175,11 @@ table.tab-l{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px
 .leiste.scroll::-webkit-scrollbar{display:none}
 .leiste.scroll .chip{flex:none}
 .tab-team{display:inline-flex;align-items:center;gap:8px}
+.t-zelle{display:inline-flex;align-items:center;gap:2px}
+.t-zelle .stern{font-size:15px;padding:2px 3px 2px 0}
+.meine-teams{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.meine-team{display:inline-flex;align-items:center;gap:4px;background:var(--panel,#121a3a);border:1px solid #26305c;border-radius:12px;padding:5px 12px 5px 6px}
+.meine-team .wappen{width:26px;height:26px;font-size:8px}
 .tab-team .wappen{width:24px;height:24px;font-size:8px;border-width:1px}
 .quelle{font-size:11px;color:var(--muted);margin:6px 0 14px}
 .quelle a{color:var(--cyan)}
@@ -453,7 +462,7 @@ footer p{margin:0 0 8px}
   <footer>
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
-    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
+    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
     <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie) wird dort beim Konto gespeichert, sonst bleibt er nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
@@ -490,7 +499,7 @@ function tagName(iso){
   return new Intl.DateTimeFormat("de-CH",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}).format(new Date(iso));
 }
 
-/* ---- Wappen: gemeinfrei von Wikimedia Commons, sonst Farbkreis ---- */
+/* ---- Wappen: gemeinfrei von Wikimedia Commons, sonst eigenes Schild in Vereinsfarben ---- */
 const STOPP = new Set(["fc","afc","cf","sc","ac","as","ssc","sv","club","de","the","calcio","cd","ud","rc","sd","real","fk","sk","bsc","1","vfb","vfl","tsg","us","ss","ogc","losc","rcd","ca","sporting","cp","sad","fsv","bv","borussia","football","hotspur"]);
 const ERSATZ = {munchen:"munich",koln:"cologne",monchengladbach:"gladbach",internazionale:"inter",wolverhampton:"wolves",nottm:"nottingham"};
 function norm(n){ // muss quellen.norm() in Python entsprechen
@@ -508,8 +517,38 @@ function kuerzel(name){
 function wappen(name){
   const f = (D && D.wappen || {})[norm(name)];
   if (f && /^wappen\/[0-9a-f]{12}\.png$/.test(f)) return `<span class="wappen bild"><img src="${f}" alt="" loading="lazy"></span>`;
-  const h = hash(name), a = h % 360, b = (a + 40 + (h >> 8) % 140) % 360;
-  return `<span class="wappen" style="background:linear-gradient(135deg,hsl(${a} 75% 45%) 50%,hsl(${b} 70% 35%) 50%)">${esc(kuerzel(name))}</span>`;
+  return schild(name, (D && D.farben || {})[norm(name)] || (D && D.farben || {})[teamKey(name)]);
+}
+// Eigenes Schild in den Vereinsfarben (Trikotfarben von Wikipedia/Wikidata). Kein offizielles Logo.
+const MUSTER = ["haelfte", "band", "schaerpe", "oben", "streifen", "viertel"];
+function rgb(hx){ const n = parseInt(hx, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+const abstand = (a, b) => { const x = rgb(a), y = rgb(b); return Math.abs(x[0]-y[0]) + Math.abs(x[1]-y[1]) + Math.abs(x[2]-y[2]); };
+const hellig = hx => { const [r, g, b] = rgb(hx); return (0.299*r + 0.587*g + 0.114*b) / 255; };
+function schild(name, farben){
+  const h = hash(name);
+  let c1, c2, m;
+  if (farben && farben.length){
+    const hexe = farben.filter(x => /^[0-9A-F]{6}$/i.test(x));
+    m = farben.find(x => MUSTER.includes(x) || x === "ringel");
+    c1 = hexe[0];
+    c2 = hexe.slice(1).sort((a, b) => abstand(c1, b) - abstand(c1, a))[0];
+    if (!c2 || abstand(c1, c2) < 60) c2 = hellig(c1) > 0.6 ? "1B2340" : "FFFFFF";
+    c1 = "#" + c1; c2 = "#" + c2;
+  } else {
+    const a = h % 360, b = (a + 40 + (h >> 8) % 140) % 360;
+    c1 = `hsl(${a} 70% 42%)`; c2 = `hsl(${b} 65% 28%)`;
+  }
+  m = m || MUSTER[(h >> 4) % MUSTER.length];
+  const bg = {
+    haelfte: `linear-gradient(90deg,${c1} 50%,${c2} 50%)`,
+    band: `linear-gradient(180deg,${c1} 36%,${c2} 36% 64%,${c1} 64%)`,
+    ringel: `repeating-linear-gradient(180deg,${c1} 0 20%,${c2} 20% 40%)`,
+    schaerpe: `linear-gradient(135deg,${c1} 38%,${c2} 38% 62%,${c1} 62%)`,
+    oben: `linear-gradient(180deg,${c2} 42%,${c1} 42%)`,
+    streifen: `linear-gradient(90deg,${c1} 20%,${c2} 20% 40%,${c1} 40% 60%,${c2} 60% 80%,${c1} 80%)`,
+    viertel: `conic-gradient(${c1} 0 25%,${c2} 0 50%,${c1} 0 75%,${c2} 0)`,
+  }[m];
+  return `<span class="wappen schild" title="Eigenes Wappen in den Vereinsfarben, kein offizielles Logo"><i style="background:${bg}">${esc(kuerzel(name))}</i></span>`;
 }
 function flagge(code){
   if (!code) return "🌍";
@@ -530,7 +569,29 @@ function landName(L){
   return L.c || "";
 }
 const istTop = id => D.top.includes(id);
-const istFav = s => fav.has(s.hi) || fav.has(s.ai);
+// Lieblingsteams: "k:<Team-Schluessel>" (gilt fuer jedes Team, auch ohne aktuelles Spiel).
+// Alte Eintraege sind Zahlen (Team-Nummer von API-Football) und werden beim Laden umgestellt.
+const favK = name => "k:" + teamKey(name);
+const istFavTeam = (id, name) => (id != null && fav.has(id)) || (!!name && fav.has(favK(name)));
+const istFav = s => istFavTeam(s.hi, s.h) || istFavTeam(s.ai, s.a);
+function favUmstellen(){
+  let geaendert = false;
+  for (const x of [...fav]) if (typeof x === "number"){
+    const s = D.spiele.find(s => s.hi === x || s.ai === x);
+    if (s){ fav.delete(x); fav.add(favK(s.hi === x ? s.h : s.a)); geaendert = true; }
+  }
+  if (geaendert) schreib(KEY_FAV, [...fav]);
+}
+function favUmschalten(id, name){
+  const an = istFavTeam(id, name), k = teamKey(name);
+  if (an){
+    if (id != null) fav.delete(id);
+    fav.delete(favK(name));
+    for (const s of D.spiele){ if (s.hi && teamKey(s.h) === k) fav.delete(s.hi); if (s.ai && teamKey(s.a) === k) fav.delete(s.ai); }
+  } else fav.add(favK(name));
+  schreib(KEY_FAV, [...fav]);
+  return !an;
+}
 
 /* ---- Spielkarte ---- */
 function statusHtml(s){
@@ -562,14 +623,15 @@ function karte(s){
   }
   return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
     <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
-      <div class="team ${hS}">${sternKnopf(s.hi)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(s.h)}</button></div>
+      <div class="team ${hS}">${sternKnopf(s.hi, s.h)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(s.h)}</button></div>
       <div class="resultat">${mitte}<div>${statusHtml(s)}</div>${!gespielt && !LIVE.has(s.s) && tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<button class="duell-knopf" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}">⚔️ Duell</button>` : ""}</div>
-      <div class="team gast ${aS}">${sternKnopf(s.ai)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(s.a)}</button></div>
+      <div class="team gast ${aS}">${sternKnopf(s.ai, s.a)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(s.a)}</button></div>
     </div>
     ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
   </div>`;
 }
-const sternKnopf = id => `<button class="stern${fav.has(id) ? " an" : ""}" data-fav="${id}" aria-label="Lieblingsteam">${fav.has(id) ? "★" : "☆"}</button>`;
+const sternKnopf = (id, name) => { const an = istFavTeam(id, name);
+  return `<button class="stern${an ? " an" : ""}" data-fav="${esc(name)}" data-fav-id="${id ?? ""}" aria-label="Lieblingsteam">${an ? "★" : "☆"}</button>`; };
 
 function ligaBlock(lid, spiele, {klappbar = false} = {}){
   const L = D.ligen[lid] || {};
@@ -656,7 +718,7 @@ function tabellen(){
   let html = `<div class="leiste scroll">${ids.map(id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`).join("")}</div>`;
   html += `<section class="liga top"><div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
     ${T.gruppen.map(g => `<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
-    ${g.map(r => `<tr><td><span class="rang">${r.rang}</span></td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
+    ${g.map(r => `<tr${istFavTeam(null, r.team) ? ' class="fav"' : ""}><td><span class="rang">${r.rang}</span></td><td class="t"><span class="t-zelle">${sternKnopf(null, r.team)}<button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></span></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
     </table>`).join("")}
     ${(T.torjaeger || []).length ? `<h2 style="font-style:italic;text-transform:uppercase;margin:22px 0 4px;font-size:18px">⚽ Torjäger</h2>
       <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
@@ -668,10 +730,18 @@ function tabellen(){
   return html;
 }
 function meine(){
-  if (!fav.size) return `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel auf den Stern neben dem Team.</p></div>`;
+  if (!fav.size) return `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel oder in der Tabelle auf den Stern neben dem Team.</p></div>`;
+  const teams = [];
+  for (const x of fav) if (typeof x === "string" && x.startsWith("k:")){
+    const k = x.slice(2), tz = tabellenZeile(k, 0), s = D.spiele.find(s => teamKey(s.h) === k || teamKey(s.a) === k);
+    const name = tz ? tz.r.team : s ? (teamKey(s.h) === k ? s.h : s.a) : null;
+    if (name) teams.push({name, lid: tz ? tz.id : s.l});
+  }
+  teams.sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const kopf = teams.length ? `<div class="meine-teams">${teams.map(t => `<span class="meine-team">${sternKnopf(null, t.name)}<button class="tab-team link" data-team="${esc(t.name)}" data-lid="${t.lid}">${wappen(t.name)}${esc(t.name)}</button></span>`).join("")}</div>` : "";
   const liste = D.spiele.filter(istFav).sort((a, b) => b.t - a.t);
-  if (!liste.length) return `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
-  return liste.map(karte).join("");
+  if (!liste.length) return kopf + `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
+  return kopf + liste.map(karte).join("");
 }
 function gesperrt(titel, text){
   return `<div class="gesperrt"><div class="gross">🔒</div><h2>${esc(titel)}</h2><p>${esc(text)}</p></div>`;
@@ -752,7 +822,7 @@ async function steckbrief(name, lid){
   if (!tz && !letzte.length && !naechste.length) h += `<p class="quelle" style="margin-top:14px">Zu diesem Team haben wir noch keine weiteren Daten.</p>`;
   const kalUrl = TIPP.replace("https://", "") + "/kalender/" + encodeURIComponent(key) + ".ics";
   h += `<div class="bknoepfe">
-    ${teamId ? `<button class="haupt" data-fav="${teamId}"><span>${fav.has(teamId) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span></button>` : ""}
+    <button class="haupt" data-fav="${esc(anzeige)}" data-fav-id="${teamId ?? ""}"><span>${istFavTeam(teamId, anzeige) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span></button>
     <button data-vergleich="${esc(anzeige)}" data-lid="${tz ? tz.id : lid}"><span>⚔️ Vergleichen</span></button>
     ${naechste.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
     ${tz && tz.r.wiki ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tz.r.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>Wikipedia</span></a>` : ""}
@@ -761,7 +831,7 @@ async function steckbrief(name, lid){
   hg.querySelector(".brief-inhalt").innerHTML = h;
   hg.querySelector(".brief-inhalt").addEventListener("click", e => {
     const f = e.target.closest("[data-fav]");
-    if (f){ setTimeout(() => { const b = hg.querySelector("[data-fav]"); if (b) b.innerHTML = `<span>${fav.has(teamId) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span>`; }, 0); }
+    if (f){ setTimeout(() => { const b = hg.querySelector("[data-fav]"); if (b) b.innerHTML = `<span>${istFavTeam(teamId, anzeige) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span>`; }, 0); }
   });
 }
 
@@ -1322,9 +1392,9 @@ document.addEventListener("click", e => {
   const tm = e.target.closest("[data-team]");
   if (tm){ e.stopPropagation(); steckbrief(tm.dataset.team, +tm.dataset.lid); return; }
   const f = e.target.closest("[data-fav]");
-  if (f){ e.stopPropagation(); const id = +f.dataset.fav;
-    if (fav.has(id)) fav.delete(id); else { fav.add(id); konfetti(f); }
-    schreib(KEY_FAV, [...fav]); pruefeAbzeichen(); if (!e.target.closest(".brief-hg")) zeichne(); return; }
+  if (f){ e.stopPropagation(); const id = f.dataset.favId ? +f.dataset.favId : null;
+    if (favUmschalten(id, f.dataset.fav)) konfetti(f);
+    pruefeAbzeichen(); zeichne(); return; }
   const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
@@ -1445,6 +1515,7 @@ function schritt(){
 /* ---- Start ---- */
 fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   D = d;
+  favUmstellen();
   const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
   document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b><span id="live-stand"></span>`;
   warnung(d);
