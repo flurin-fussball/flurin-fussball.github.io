@@ -7,8 +7,9 @@ Nur Python-Standardbibliothek. Der API-Schluessel kommt NIE in dieses Repository
   - ../../api-football-key.txt (neben dem Repository-Ordner)
 
 Aufruf:
-  python3 holen.py                 # Gratisplan: gestern, heute, morgen
-  python3 holen.py --pro           # Pro: 2 Tage zurueck, 7 Tage voraus, Tabellen
+  python3 holen.py                 # erkennt den Plan selbst (Gratis oder Pro)
+  Gratis: gestern, heute, morgen. Pro: 2 Tage zurueck, 7 Tage voraus, Tabellen.
+  Gratis hoechstens 45 Abfragen pro Lauf, damit zwei Laeufe pro Tag ins Tageslimit (100) passen.
 """
 import argparse
 import datetime as dt
@@ -128,13 +129,22 @@ def tore(ereignisse, heim_id):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pro", action="store_true", help="Pro-Paket: mehr Tage und Tabellen")
+    ap.add_argument("--pro", action="store_true", help="Pro-Paket erzwingen")
+    ap.add_argument("--gratis", action="store_true", help="Gratisplan erzwingen")
     ap.add_argument("--max-calls", type=int, default=None)
     a = ap.parse_args()
 
+    api = Api(schluessel(), pause=6.5)
+    if not a.pro and not a.gratis:
+        # Plan automatisch erkennen: nach einem Pro-Kauf muss niemand etwas aendern.
+        st = api.get("/status").get("response") or {}
+        plan = ((st.get("subscription") or {}).get("plan") or "Free") if isinstance(st, dict) else "Free"
+        a.pro = plan.lower() != "free"
+        print("Plan:", plan)
+    if a.pro:
+        api.pause = 0.25
     zurueck, voraus = (2, 7) if a.pro else (1, 1)
-    max_calls = a.max_calls or (6000 if a.pro else 95)
-    api = Api(schluessel(), pause=0.25 if a.pro else 6.5)
+    max_calls = a.max_calls or (6000 if a.pro else 45)
 
     alt = {}
     if os.path.exists(ZIEL):

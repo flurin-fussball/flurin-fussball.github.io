@@ -1,0 +1,25 @@
+#!/bin/sh
+# Naechtlicher Lauf auf dem M5: Daten holen und auf GitHub Pages veroeffentlichen.
+# Erwartet: dieses Repository als Git-Klon mit Schreibrecht (Deploy-Key) und
+# den API-Schluessel in $API_FOOTBALL_KEY_FILE (Standard: ~/.config/flurin-fussball/api-football-key.txt).
+set -eu
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+export API_FOOTBALL_KEY_FILE="${API_FOOTBALL_KEY_FILE:-$HOME/.config/flurin-fussball/api-football-key.txt}"
+LOCK="/tmp/flurin-fussball.lock"
+exec 9>"$LOCK"
+if command -v flock >/dev/null 2>&1; then flock -n 9 || { echo "Laeuft schon."; exit 0; }; fi
+
+cd "$REPO"
+echo "=== $(date '+%Y-%m-%d %H:%M:%S') Start"
+git pull --rebase --quiet origin main
+python3 skript/holen.py
+if git diff --quiet -- daten.json; then
+  echo "Keine neuen Daten."
+else
+  git add daten.json
+  git -c user.name="flurin-fussball-bot" -c user.email="flurin-fussball-bot@users.noreply.github.com" \
+      commit --quiet -m "Daten aktualisiert $(date '+%Y-%m-%d %H:%M')"
+  git push --quiet origin main
+  echo "Veroeffentlicht."
+fi
+echo "=== $(date '+%Y-%m-%d %H:%M:%S') Ende"
