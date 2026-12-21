@@ -130,6 +130,13 @@ a.tab{text-decoration:none;display:inline-block}
   border:2px solid rgba(255,255,255,.25);
 }
 .wappen.bild{background:#fff;overflow:hidden;padding:3px}
+.wappen.nat{background:none;border:0;border-radius:0;container-type:size}
+.wappen.nat i{font-style:normal;font-size:78cqw;line-height:1;text-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.wappen.platz{background:#1a2348;border:1px dashed #3a4780;color:var(--muted)}
+.gruppe-titel{font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:18px 0 2px}
+.nat-leiste{margin-top:-4px}
+.nat-titel{flex:none;align-self:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:4px}
+.platz-name{color:var(--muted);font-style:italic}
 .wappen.schild{border:0;border-radius:0;background:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .wappen.schild i{font-style:normal;width:88%;height:100%;display:grid;place-items:center;padding-bottom:8%;box-sizing:border-box;
   clip-path:polygon(50% 0,100% 10%,100% 48%,97% 64%,90% 77%,78% 89%,50% 100%,22% 89%,10% 77%,3% 64%,0 48%,0 10%);
@@ -523,7 +530,49 @@ function kuerzel(name){
   if (t.length === 1) return t[0].slice(0,3).toUpperCase();
   return (t[0][0] + t[1][0] + (t[2] ? t[2][0] : "")).toUpperCase();
 }
+/* ---- Nationalteams: Flagge statt Wappen, deutscher Name ---- */
+const NAT_EXTRA = {"england":"gb-eng","scotland":"gb-sct","wales":"gb-wls","northern ireland":"gb-nir","republic of ireland":"ie",
+  "czech republic":"cz","czechia":"cz","turkey":"tr","türkiye":"tr","bosnia and herzegovina":"ba","north macedonia":"mk","kosovo":"xk",
+  "united states":"us","usa":"us","ivory coast":"ci","south korea":"kr","korea republic":"kr","north korea":"kp","dr congo":"cd",
+  "chinese taipei":"tw","cape verde":"cv","curaçao":"cw","faroe islands":"fo","russia":"ru","iran":"ir","vietnam":"vn","moldova":"md"};
+let NAT = null, NAT_TEAMS = null;
+function natTeams(){
+  if (NAT_TEAMS) return NAT_TEAMS;
+  NAT_TEAMS = new Set();
+  for (const T of Object.values(D.tabellen || {})) if (T.national) for (const g of T.gruppen) for (const r of g) if (!r.platzhalter) NAT_TEAMS.add(r.team);
+  for (const s of D.spiele){ const L = D.ligen[s.l] || {}; if (L.c === "World" && !/club/i.test(L.n || "")){ NAT_TEAMS.add(s.h); NAT_TEAMS.add(s.a); } }
+  return NAT_TEAMS;
+}
+function natCode(name){
+  if (!D || !natTeams().has(name)) return null;
+  return landCode(name);
+}
+function landCode(name){
+  if (!NAT){
+    NAT = {};
+    try { const en = new Intl.DisplayNames(["en"], {type:"region"});
+      for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++){ const c = String.fromCharCode(a, b), n = en.of(c); if (n && n !== c) NAT[n.toLowerCase()] = c.toLowerCase(); }
+    } catch {}
+    Object.assign(NAT, NAT_EXTRA);
+  }
+  return NAT[String(name).replace(/ W$/, "").toLowerCase()] || null;
+}
+// "Austria oder El Salvador" -> "Österreich oder El Salvador"
+const platzName = t => t.split(" oder ").map(x => { const c = landCode(x); let de = c && SONDER[c];
+  if (c && !de && regionen && /^[a-z]{2}$/.test(c)){ try { de = regionen.of(c.toUpperCase()); } catch {} } return de || x; }).join(" oder ");
+// kurz: ohne "(Frauen)", z. B. in einer Frauen-Tabelle
+function anzeigeName(name, kurz){
+  const c = natCode(name);
+  if (!c) return name;
+  let de = SONDER[c];
+  if (!de && regionen && /^[a-z]{2}$/.test(c)){ try { de = regionen.of(c.toUpperCase()); } catch {} }
+  de = de || String(name).replace(/ W$/, "");
+  return / W$/.test(name) && !kurz ? de + " (Frauen)" : de;
+}
 function wappen(name){
+  const nc = natCode(name);
+  if (nc && flagge(nc) !== "🌍") return `<span class="wappen nat" title="Nationalteam"><i>${flagge(nc)}</i></span>`;
+  if (nc) return schild(name, null);
   const f = (D && D.wappen || {})[norm(name)];
   if (f && /^wappen\/[0-9a-f]{12}\.png$/.test(f)) return `<span class="wappen bild"><img src="${f}" alt="" loading="lazy"></span>`;
   return schild(name, (D && D.farben || {})[norm(name)] || (D && D.farben || {})[teamKey(name)]);
@@ -632,9 +681,9 @@ function karte(s){
   }
   return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
     <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
-      <div class="team ${hS}">${sternKnopf(s.hi, s.h)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(s.h)}</button></div>
+      <div class="team ${hS}">${sternKnopf(s.hi, s.h)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(anzeigeName(s.h))}</button></div>
       <div class="resultat">${mitte}<div>${statusHtml(s)}</div>${!gespielt && !LIVE.has(s.s) && tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<button class="duell-knopf" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}">⚔️ Duell</button>` : ""}</div>
-      <div class="team gast ${aS}">${sternKnopf(s.ai, s.a)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(s.a)}</button></div>
+      <div class="team gast ${aS}">${sternKnopf(s.ai, s.a)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(anzeigeName(s.a))}</button></div>
     </div>
     ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
   </div>`;
@@ -689,14 +738,16 @@ function vereine(){
     const L = {f: T.f || (D.ligen[id] || {}).f, c: (D.ligen[id] || {}).c};
     for (const g of T.gruppen) for (const r of g){
       const k = teamKey(r.team);
-      if (!m.has(k)) m.set(k, {name: r.team, lid: +id, liga: T.name || (D.ligen[id] || {}).n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", rang: reihe.indexOf(id)});
+      if (r.platzhalter) continue;
+      if (!m.has(k)) m.set(k, {name: r.team, de: anzeigeName(r.team), lid: +id, liga: T.name || (D.ligen[id] || {}).n || "", flagge: flagge(L.f),
+        land: T.national ? "Nationalteam" : landName(L), c: T.national ? "" : L.c || "", rang: reihe.indexOf(id)});
     }
   }
   for (const s of D.spiele){
     const L = D.ligen[s.l] || {};
     for (const nm of [s.h, s.a]){
       const k = teamKey(nm);
-      if (!m.has(k)) m.set(k, {name: nm, lid: s.l, liga: L.n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", rang: 999});
+      if (!m.has(k)) m.set(k, {name: nm, de: anzeigeName(nm), lid: s.l, liga: L.n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", rang: 999});
     }
   }
   return VEREINE = [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
@@ -705,7 +756,7 @@ function suchTreffer(){
   if (falte(suche).length < 2) return "";
   const beimNamen = [], beimLand = [];
   for (const v of vereine()){
-    const p = passt(v.name, suche);
+    const p = Math.max(passt(v.name, suche), passt(v.de, suche));
     if (p) beimNamen.push({...v, p});
     else if ([v.liga, v.land, v.c].some(x => passt(x, suche))) beimLand.push(v);
   }
@@ -722,7 +773,7 @@ function suchTreffer(){
   if (tabs.length) h += `<div class="st-kopf">📊 Tabellen</div><div class="leiste st-ligen">${tabs.map(id => `<button class="chip" data-zur-tabelle="${id}"><span>${flagge(D.tabellen[id].f || (D.ligen[id] || {}).f)} ${esc(D.tabellen[id].name || (D.ligen[id] || {}).n || "Liga")}</span></button>`).join("")}</div>`;
   if (alle.length){
     h += `<div class="st-kopf">🛡️ Vereine (${alle.length})</div>`;
-    h += alle.slice(0, MAX).map(v => `<div class="st-zeile">${sternKnopf(null, v.name)}<button class="tab-team link" data-team="${esc(v.name)}" data-lid="${v.lid}">${wappen(v.name)}<span>${esc(v.name)}</span></button><span class="st-liga">${v.flagge} ${esc(v.liga)}</span></div>`).join("");
+    h += alle.slice(0, MAX).map(v => `<div class="st-zeile">${sternKnopf(null, v.name)}<button class="tab-team link" data-team="${esc(v.name)}" data-lid="${v.lid}">${wappen(v.name)}<span>${esc(v.de)}</span></button><span class="st-liga">${v.flagge} ${esc(v.liga)}</span></div>`).join("");
     if (alle.length > MAX) h += `<p class="quelle" style="margin:8px 0 0">+${alle.length - MAX} weitere. Tippe genauer, zum Beispiel den Vereinsnamen.</p>`;
   }
   return h + `</section>`;
@@ -785,10 +836,13 @@ function tabellen(){
   const T = D.tabellen[tabWahl];
   const name = id => { const x = D.tabellen[id]; return (x.name || (D.ligen[id] || {}).n || "Liga"); };
   const fl = id => flagge(D.tabellen[id].f || (D.ligen[id] || {}).f);
-  let html = `<div class="leiste scroll">${ids.map(id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`).join("")}</div>`;
+  const chip = id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`;
+  const klubs = ids.filter(id => !D.tabellen[id].national), nat = ids.filter(id => D.tabellen[id].national);
+  let html = `<div class="leiste scroll">${klubs.map(chip).join("")}</div>`;
+  if (nat.length) html += `<div class="leiste scroll nat-leiste"><span class="nat-titel">🌍 Nationalteams</span>${nat.map(chip).join("")}</div>`;
   html += `<section class="liga top"><div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
-    ${T.gruppen.map(g => `<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
-    ${g.map(r => `<tr${istFavTeam(null, r.team) ? ' class="fav"' : ""}><td><span class="rang">${r.rang}</span></td><td class="t"><span class="t-zelle">${sternKnopf(null, r.team)}<button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></span></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
+    ${T.gruppen.map((g, gi) => `${T.gnamen && T.gnamen[gi] ? `<h3 class="gruppe-titel">${esc(T.gnamen[gi])}</h3>` : ""}<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
+    ${g.map(r => `<tr${istFavTeam(null, r.team) ? ' class="fav"' : ""}><td><span class="rang">${r.rang}</span></td><td class="t">${r.platzhalter ? `<span class="t-zelle"><span class="tab-team"><span class="wappen platz">?</span><span class="platz-name">${esc(platzName(r.team))}</span></span></span>` : `<span class="t-zelle">${sternKnopf(null, r.team)}<button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(anzeigeName(r.team, T.frauen))}</button></span>`}</td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
     </table>`).join("")}
     ${(T.torjaeger || []).length ? `<h2 style="font-style:italic;text-transform:uppercase;margin:22px 0 4px;font-size:18px">⚽ Torjäger</h2>
       <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
@@ -807,8 +861,8 @@ function meine(){
     const name = tz ? tz.r.team : s ? (teamKey(s.h) === k ? s.h : s.a) : null;
     if (name) teams.push({name, lid: tz ? tz.id : s.l});
   }
-  teams.sort((a, b) => a.name.localeCompare(b.name, "de"));
-  const kopf = teams.length ? `<div class="meine-teams">${teams.map(t => `<span class="meine-team">${sternKnopf(null, t.name)}<button class="tab-team link" data-team="${esc(t.name)}" data-lid="${t.lid}">${wappen(t.name)}${esc(t.name)}</button></span>`).join("")}</div>` : "";
+  teams.sort((a, b) => anzeigeName(a.name).localeCompare(anzeigeName(b.name), "de"));
+  const kopf = teams.length ? `<div class="meine-teams">${teams.map(t => `<span class="meine-team">${sternKnopf(null, t.name)}<button class="tab-team link" data-team="${esc(t.name)}" data-lid="${t.lid}">${wappen(t.name)}${esc(anzeigeName(t.name))}</button></span>`).join("")}</div>` : "";
   const liste = D.spiele.filter(istFav).sort((a, b) => b.t - a.t);
   if (!liste.length) return kopf + `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
   return kopf + liste.map(karte).join("");
@@ -822,7 +876,7 @@ function zeichne(){
   const fokus = document.activeElement && document.activeElement.id === "suche";
   el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
   if (tab === "arena") arenaFuellen();
-  if (tab === "tabellen") prognoseFuellen();
+  if (tab === "tabellen"){ prognoseFuellen(); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
@@ -853,7 +907,7 @@ async function steckbrief(name, lid){
   const teamId = (D.spiele.find(s => s.hi && teamKey(s.h) === key) || {}).hi || (D.spiele.find(s => s.ai && teamKey(s.a) === key) || {}).ai;
   const hg = document.createElement("div");
   hg.className = "brief-hg";
-  hg.innerHTML = `<div class="brief" role="dialog" aria-modal="true" aria-label="Steckbrief ${esc(anzeige)}"><button class="zu" aria-label="Schliessen">✕</button><div class="brief-inhalt">Lade …</div></div>`;
+  hg.innerHTML = `<div class="brief" role="dialog" aria-modal="true" aria-label="Steckbrief ${esc(anzeigeName(anzeige))}"><button class="zu" aria-label="Schliessen">✕</button><div class="brief-inhalt">Lade …</div></div>`;
   document.body.appendChild(hg);
   const zu = () => { hg.remove(); document.removeEventListener("keydown", esc_); };
   const esc_ = e => { if (e.key === "Escape") zu(); };
@@ -867,7 +921,7 @@ async function steckbrief(name, lid){
   for (const [id, T] of Object.entries(D.tabellen || {})) for (const r of (T.torjaeger || [])) if (teamKey(r.team) === key) torj.push({...r, liga: T.name});
   const L = tz ? tz.T : null;
   const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"}).format(new Date(t*1000));
-  let h = `<div class="brief-kopf">${wappen(anzeige)}<div><h2>${esc(anzeige)}</h2><div class="liga-n">${L ? `${flagge(L.f)} ${esc(L.name)}` : esc(ligaName(lid))}</div></div></div>`;
+  let h = `<div class="brief-kopf">${wappen(anzeige)}<div><h2>${esc(anzeigeName(anzeige))}</h2><div class="liga-n">${L ? `${flagge(L.f)} ${esc(L.name)}` : esc(ligaName(lid))}</div></div></div>`;
   if (tz){
     const r = tz.r;
     h += `<h3>Tabelle</h3><div class="kacheln">
@@ -1351,8 +1405,8 @@ async function duell(nameA, lidA, nameB, lidB){
   const avg = (t, feld) => t.erg.length >= 3 ? t.erg.reduce((s, e) => s + e[feld], 0) / t.erg.length : null;
   const ligaKurz = t => t.tz ? esc(t.tz.T.name) : "";
   let h = `<div class="duell-kopf">
-    <div>${wappen(A.name)}<b>${esc(A.name)}</b><small>${ligaKurz(A)}</small></div><div class="vs">VS</div>
-    <div>${wappen(B.name)}<b>${esc(B.name)}</b><small>${ligaKurz(B)}</small></div></div>`;
+    <div>${wappen(A.name)}<b>${esc(anzeigeName(A.name))}</b><small>${ligaKurz(A)}</small></div><div class="vs">VS</div>
+    <div>${wappen(B.name)}<b>${esc(anzeigeName(B.name))}</b><small>${ligaKurz(B)}</small></div></div>`;
   if (A.r && B.r){
     if (gleicheLiga) h += zeile("Tabellenplatz", A.r.rang + ".", B.r.rang + ".", A.r.rang, B.r.rang, false, false);
     else h += zeile("Tabellenplatz", `${A.r.rang}. von ${A.tz.n}`, `${B.r.rang}. von ${B.tz.n}`, null, null);
@@ -1378,7 +1432,7 @@ async function duell(nameA, lidA, nameB, lidB){
     const c = siegchancen(A.staerke, B.staerke, heimA);
     h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell am ${datum(naechstes[2])}` : " (neutraler Platz)"}</h3>
       <div class="tipp3"><i class="a" style="width:${c.a}%">${Math.round(c.a)}%</i><i class="x" style="width:${c.x}%">${Math.round(c.x)}%</i><i class="b" style="width:${c.b}%">${Math.round(c.b)}%</i></div>
-      <div class="bzeile" style="border:0"><span>Sieg ${esc(A.name)}</span><span class="d">Unentschieden</span><span>Sieg ${esc(B.name)}</span></div>
+      <div class="bzeile" style="border:0"><span>Sieg ${esc(anzeigeName(A.name))}</span><span class="d">Unentschieden</span><span>Sieg ${esc(anzeigeName(B.name))}</span></div>
       <p class="quelle">Rechenmodell aus Tordifferenz pro Spiel${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich"}. Keine sichere Vorhersage.</p>`;
   }
   h += `<div class="bknoepfe"><button data-team="${esc(A.name)}" data-lid="${lidA}"><span>Steckbrief ${esc(A.name)}</span></button><button data-team="${esc(B.name)}" data-lid="${lidB}"><span>Steckbrief ${esc(B.name)}</span></button></div>

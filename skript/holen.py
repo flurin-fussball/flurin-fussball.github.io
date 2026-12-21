@@ -47,6 +47,9 @@ TOP_LIGEN = [
     1,    # Weltmeisterschaft
     4,    # Europameisterschaft
     5,    # Nations League
+    1040, # Nations League Frauen
+    960,  # EM-Qualifikation
+    8,    # Frauen-WM
 ]
 FERTIG = {"FT", "AET", "PEN"}
 
@@ -273,6 +276,13 @@ def main():
         neu, tf = quellen.tabellen(heute)
         tabellen.update(neu)
         fehler += tf
+        print("Hole Tabellen der Nationalteams (Wikipedia)")
+        try:
+            neu, tf = quellen.laender_tabellen(heute)
+            tabellen.update(neu)
+            fehler += tf
+        except Exception as e:  # Nationalteams sind eine Zugabe
+            fehler.append("Tabellen der Nationalteams nicht geholt (%s)." % type(e).__name__)
     if a.pro:
         jahr = heute.year
         for lid in TOP_LIGEN:
@@ -297,6 +307,8 @@ def main():
     namen = {}  # Reihenfolge = Wichtigkeit: Tabellen (Schweiz zuerst), dann Spiele der Top-Ligen
     reihe = [str(x[0]) for x in quellen.TABELLEN]
     for lid in sorted(tabellen, key=lambda k: reihe.index(k) if k in reihe else 99):
+        if tabellen[lid].get("national"):   # Nationalteams zeigen eine Flagge statt eines Wappens
+            continue
         for g in tabellen[lid].get("gruppen", []):
             for r in g:
                 namen.setdefault(quellen.norm(r["team"]), (r["team"], r.get("wiki")))
@@ -418,7 +430,7 @@ def main():
         "spiele": sorted(spiele.values(), key=lambda s: s["t"]),
         "tore": {str(k): v for k, v in neue_tore.items()},
         "tabellen": tabellen,
-        "tabellen_reihe": [str(x[0]) for x in quellen.TABELLEN if str(x[0]) in tabellen],
+        "tabellen_reihe": [str(x[0]) for x in quellen.TABELLEN + quellen.LAENDER_TABELLEN if str(x[0]) in tabellen],
         "wappen": wappen,
         "farben": farben,
         "alias": {k: v for k, v in alias.items() if k != v},

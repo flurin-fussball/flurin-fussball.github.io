@@ -280,7 +280,7 @@ def _zahl(x):
     return int(m.group()) if m else None
 
 
-def _tabellen_aus_html(text):
+def _tabellen_aus_html(text, min_zeilen=4):
     p = _TabellenParser()
     p.feed(text)
     gefunden = []
@@ -318,7 +318,7 @@ def _tabellen_aus_html(text):
             if r["rang"] is None:
                 r["rang"] = len(zeilen) + 1
             zeilen.append(r)
-        if len(zeilen) >= 4:
+        if len(zeilen) >= min_zeilen:
             gefunden.append(zeilen)
     return gefunden
 
@@ -395,6 +395,86 @@ def tabellen(heute, nur=None):
             break
         if not geladen:
             fehler.append("Tabelle %s (%s) nicht gefunden." % (name, flagge.upper()))
+    return out, fehler
+
+
+# ------------------------------------------------------------------ Nationalteams
+# Eigene Nummern (ab 9000), damit sie sich nicht mit den Liga-Nummern von API-Football kreuzen.
+# Die Artikel-Titel gelten fuer die laufende Runde und muessen fuer die naechste angepasst werden.
+LAENDER_TABELLEN = [
+    (9051, "Nations League A", "eu", "%(eu)s UEFA Nations League A", "", False),
+    (9052, "Nations League B", "eu", "%(eu)s UEFA Nations League B", "", False),
+    (9053, "Nations League C", "eu", "%(eu)s UEFA Nations League C", "", False),
+    (9054, "Nations League D", "eu", "%(eu)s UEFA Nations League D", "", False),
+    (9070, "EM-Quali 2028", "eu", "UEFA Euro 2028 qualifying", "", False),
+    (9061, "Frauen-Nations League A", "eu", "2027 UEFA Women's Nations League", "A", True),
+    (9062, "Frauen-Nations League B", "eu", "2027 UEFA Women's Nations League", "B", True),
+    (9063, "Frauen-Nations League C", "eu", "2027 UEFA Women's Nations League", "C", True),
+    (9080, "Frauen-WM 2027", "", "2027 FIFA Women's World Cup", "", True),
+]
+_PLATZHALTER = [(r"\bWinners?\b", "Sieger"), (r"\bLosers?\b", "Verlierer"), (r"\bQuarter-finals?\b", "NL-Viertelfinal"),
+                (r"\bPlay-offs?\b", "Playoff"), (r"\bPath\b", "Weg"), (r"\bSecond place\b", "Zweiter"),
+                (r"\bGroup\b", "Gruppe"), (r"\bMatch\b", "Spiel")]
+
+
+def _gruppen_abschnitte(text):
+    """Teilt den Artikel an den Ueberschriften 'Group_...' auf: Liste von (Kennung, HTML)."""
+    marken = [(m.start(), m.group(1)) for m in re.finditer(r'<h[234][^>]*\bid="([^"]+)"', text)]
+    out = []
+    for i, (pos, kennung) in enumerate(marken):
+        if not re.fullmatch(r"Group_[A-Z]?\d*", kennung):
+            continue
+        ende = marken[i + 1][0] if i + 1 < len(marken) else len(text)
+        out.append((kennung[6:], text[pos:ende]))
+    return out
+
+
+def laender_tabellen(heute):
+    """Tabellen der Nationalteams (Nations League, EM-Quali, Frauen-WM) von Wikipedia."""
+    s_str, s_jahr = saison_str(heute)
+    eu = "%d–%02d" % (s_jahr, (s_jahr + 1) % 100)
+    out, fehler, cache = {}, [], {}
+    for lid, name, flagge, titel, buchstabe, frauen in LAENDER_TABELLEN:
+        titel = titel % {"eu": eu}
+        if titel not in cache:
+            d = _get("https://en.wikipedia.org/w/api.php?action=parse&format=json&prop=text&redirects=1&disabletoc=1&page="
+                     + urllib.parse.quote(titel), pause=1.2)
+            cache[titel] = d if d and "error" not in d else None
+        d = cache[titel]
+        if not d:
+            fehler.append("Tabelle %s nicht gefunden." % name)
+            continue
+        text = d["parse"]["text"]["*"]
+        gruppen, gnamen = [], []
+        for kennung, abschnitt in _gruppen_abschnitte(text):
+            if buchstabe and not kennung.startswith(buchstabe):
+                continue
+            tabs = _tabellen_aus_html(abschnitt, min_zeilen=3)
+            if not tabs:
+                continue
+            zeilen = []
+            for z in tabs[0]:
+                team = re.sub(r"\s*\((?:[A-Z]{1,2}(?:,\s*)?)+\)", "", z["team"]).strip()
+                platzhalter = bool(re.match(r"(Winner|Loser|Second|Best|Play-off|Path|Match|TBD)", team, re.I)) or " or " in team
+                team = team.replace(" or ", " oder ")
+                if platzhalter:
+                    for a, b in _PLATZHALTER:
+                        team = re.sub(a, b, team, flags=re.I)
+                elif frauen:
+                    team += " W"     # wie bei API-Football: Frauen-Nationalteam
+                zeilen.append(dict(z, team=team, gruppe=kennung, id=None, form="", platzhalter=platzhalter or None))
+            gruppen.append(zeilen)
+            gnamen.append("Gruppe " + kennung)
+        if not gruppen:
+            fehler.append("Tabelle %s: keine Gruppen gefunden." % name)
+            continue
+        out[str(lid)] = {
+            "name": name, "f": flagge, "national": True, "frauen": frauen or None,
+            "saison": titel.split(" ")[0] if titel[0].isdigit() else "%d–%02d" % (int(re.sub(r"\D", "", titel)[:4]) - 1, int(re.sub(r"\D", "", titel)[:4]) % 100),
+            "quelle": "Wikipedia", "artikel": d["parse"]["title"],
+            "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(d["parse"]["title"].replace(" ", "_")),
+            "gruppen": gruppen, "gnamen": gnamen,
+        }
     return out, fehler
 
 
