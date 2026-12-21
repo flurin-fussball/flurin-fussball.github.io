@@ -587,7 +587,8 @@ function landCode(name){
   if (!NAT){
     NAT = {};
     try { const en = new Intl.DisplayNames(["en"], {type:"region"});
-      for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++){ const c = String.fromCharCode(a, b), n = en.of(c); if (n && n !== c && !NAT[n.toLowerCase()]) NAT[n.toLowerCase()] = c.toLowerCase(); }   // erstes Kürzel gewinnt (FR statt FX)
+      const ALT = new Set("AN BU CS DD DY EU EZ FX HV NH NT QO RH SU TP UK UN VD YD YU ZR XA XB".split(" "));   // veraltete Kürzel (DD statt DE, FX statt FR)
+      for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++){ const c = String.fromCharCode(a, b); if (ALT.has(c)) continue; const n = en.of(c); if (n && n !== c && !NAT[n.toLowerCase()]) NAT[n.toLowerCase()] = c.toLowerCase(); }
     } catch {}
     Object.assign(NAT, NAT_EXTRA);
   }
