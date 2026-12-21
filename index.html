@@ -486,7 +486,7 @@ const LIVE = new Set(["1H","HT","2H","ET","BT","P","LIVE","INT","SUSP"]);
 const KEY_FAV = "ff_favoriten", KEY_SEEN = "ff_gesehen", KEY_BESUCH = "ff_besuche";
 
 let D = null;                         // daten.json
-let tab = "resultate", tagWahl = null, ansicht = "top", suche = "";
+let tab = "resultate", tagWahl = null, ansicht = "top", suche = "", sucheFeld = "";   // sucheFeld: genau wie getippt (mit Leerzeichen)
 const offen = new Set();              // offene Spielkarten
 const offeneLaender = new Set();
 
@@ -667,46 +667,55 @@ function sortiereLigen(ids){
   });
 }
 const falte = x => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Jedes getippte Wort muss vorkommen ("FC Basel" findet "Basel", "Bayern München" findet "Bayern Munich")
+function passt(text, q){
+  const t = falte(text), w = falte(q).split(/\s+/).filter(Boolean);
+  if (w.length && w.every(x => t.includes(x))) return 2;   // alle Woerter genau so drin
+  const nq = norm(q);
+  return nq.length > 2 && norm(text).includes(nq) ? 1 : 0;  // nur ohne FC/Real usw.
+}
 function passtSuche(s){
   if (!suche) return true;
-  const q = falte(suche), L = D.ligen[s.l] || {};
-  return [s.h, s.a, L.n, L.c, landName(L)].some(x => falte(x).includes(q));
+  const L = D.ligen[s.l] || {};
+  return [s.h, s.a, L.n, L.c, landName(L)].some(x => passt(x, suche));
 }
 // Alle Vereine (aus allen Tabellen und allen geladenen Spielen), fuer die Suche
 let VEREINE = null;
 function vereine(){
   if (VEREINE) return VEREINE;
-  const m = new Map();
-  for (const id of (D.tabellen_reihe || Object.keys(D.tabellen || {}))){
+  const m = new Map(), reihe = D.tabellen_reihe || Object.keys(D.tabellen || {});
+  for (const id of reihe){
     const T = D.tabellen[id]; if (!T) continue;
     const L = {f: T.f || (D.ligen[id] || {}).f, c: (D.ligen[id] || {}).c};
     for (const g of T.gruppen) for (const r of g){
       const k = teamKey(r.team);
-      if (!m.has(k)) m.set(k, {name: r.team, lid: +id, liga: T.name || (D.ligen[id] || {}).n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", tab: true});
+      if (!m.has(k)) m.set(k, {name: r.team, lid: +id, liga: T.name || (D.ligen[id] || {}).n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", rang: reihe.indexOf(id)});
     }
   }
   for (const s of D.spiele){
     const L = D.ligen[s.l] || {};
     for (const nm of [s.h, s.a]){
       const k = teamKey(nm);
-      if (!m.has(k)) m.set(k, {name: nm, lid: s.l, liga: L.n || "", flagge: flagge(L.f), land: landName(L), c: L.c || ""});
+      if (!m.has(k)) m.set(k, {name: nm, lid: s.l, liga: L.n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", rang: 999});
     }
   }
   return VEREINE = [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 function suchTreffer(){
   if (falte(suche).length < 2) return "";
-  const q = falte(suche), nq = norm(suche);
   const beimNamen = [], beimLand = [];
   for (const v of vereine()){
-    if (falte(v.name).includes(q) || (nq.length > 2 && norm(v.name).includes(nq))) beimNamen.push(v);
-    else if ([v.liga, v.land, v.c].some(x => falte(x).includes(q))) beimLand.push(v);
+    const p = passt(v.name, suche);
+    if (p) beimNamen.push({...v, p});
+    else if ([v.liga, v.land, v.c].some(x => passt(x, suche))) beimLand.push(v);
   }
-  const zuerstTabelle = (a, b) => (b.tab ? 1 : 0) - (a.tab ? 1 : 0);
-  const alle = [...beimNamen.sort(zuerstTabelle), ...beimLand.sort(zuerstTabelle)], MAX = 30;
+  // zuerst genaue Namenstreffer, dann Vereine aus wichtigen Tabellen, dann der Rest
+  beimNamen.sort((a, b) => (b.p - a.p) || ((a.rang < 999) - (b.rang < 999)) * -1);
+  beimLand.sort((a, b) => a.rang - b.rang);
+  const alle = [...beimNamen, ...beimLand], MAX = 30;
   const tabs = (D.tabellen_reihe || Object.keys(D.tabellen || {})).filter(id => {
     const T = D.tabellen[id], L = D.ligen[id] || {};
-    return T && [T.name, L.n, L.c, landName({f: T.f || L.f, c: L.c})].some(x => falte(x).includes(q));
+    return T && [T.name, L.n, L.c, landName({f: T.f || L.f, c: L.c})].some(x => passt(x, suche));
   });
   if (!alle.length && !tabs.length) return "";
   let h = `<section class="such-treffer">`;
@@ -736,7 +745,7 @@ function resultate(){
     <div class="leiste">
       <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
-      <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}">
+      <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(sucheFeld)}">
     </div>`;
   const treffer = suchTreffer();
   html += treffer;
@@ -754,7 +763,7 @@ function resultate(){
 }
 function spielplan(){
   const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s) || suche) && passtSuche(s));
-  let html = `<div class="leiste"><input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}"></div>`;
+  let html = `<div class="leiste"><input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(sucheFeld)}"></div>`;
   const treffer = suchTreffer();
   html += treffer;
   if (!kommend.length) html += `<div class="leer">${suche ? (treffer ? "Keines dieser Teams hat ein Spiel im geladenen Spielplan. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : "Gerade sind keine kommenden Spiele der Top-Ligen geladen."}</div>`;
@@ -1478,7 +1487,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : reihe.length - 1)) % reihe.length]; zeichne(); }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".zeile[role=button]")){ e.preventDefault(); e.target.click(); }
 });
-document.addEventListener("input", e => { if (e.target.id === "suche"){ suche = e.target.value.trim(); zeichne(); } });
+document.addEventListener("input", e => { if (e.target.id === "suche"){ sucheFeld = e.target.value; suche = sucheFeld.trim(); zeichne(); } });
 
 /* ---- Fehlermeldung: zeigt, wenn nachgearbeitet werden muss ---- */
 function warnung(d){
@@ -1545,7 +1554,7 @@ function toast({spiel, kopf, text, fav}){
     const z = e.target.closest("[data-zeige]");
     if (z){
       const s = D.spiele.find(x => x.id === +z.dataset.zeige);
-      tab = "resultate"; tagWahl = tagVon(s.t); ansicht = istTop(s.l) || istFav(s) ? "top" : "alle"; suche = "";
+      tab = "resultate"; tagWahl = tagVon(s.t); ansicht = istTop(s.l) || istFav(s) ? "top" : "alle"; suche = ""; sucheFeld = "";
       offen.add(s.id); zeichne();
       setTimeout(() => { const k = document.querySelector(`.spiel[data-id="${s.id}"]`); if (k) k.scrollIntoView({behavior:"smooth", block:"center"}); }, 50);
       weg();
