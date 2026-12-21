@@ -13,6 +13,8 @@ cd "$REPO"
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') Start"
 git pull --rebase --quiet origin main
 python3 skript/holen.py
+# Automatische Tipps fuer das Konto Chrigi (Fehler hier stoppen den Nachtlauf nicht)
+python3 tippspiel/autotipp.py || echo "Autotipp fehlgeschlagen."
 git add -A wappen 2>/dev/null || true
 if git diff --quiet -- daten.json && git diff --cached --quiet; then
   echo "Keine neuen Daten."
