@@ -20,13 +20,15 @@ import threading
 import time
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 DATEN = os.environ.get("FF_DATEN", os.path.join(REPO, "daten.json"))
 DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel/tipps.db"))
 PORT = int(os.environ.get("FF_PORT", "8090"))
+LIVE = os.environ.get("FF_LIVE", os.path.expanduser("~/.local/share/flurin-tippspiel/live.json"))
+SEITE = "https://flurin-fussball.github.io"
 FERTIG = {"FT", "AET", "PEN"}
 SITZUNG_TAGE = 30
 COOKIE = "ff_sitzung"
@@ -223,6 +225,11 @@ class Handler(BaseHTTPRequestHandler):
                     with open(p, "rb") as f:
                         return self.senden(200, f.read(), "image/png", [("Cache-Control", "max-age=86400")])
                 raise Fehler(404, "Nicht gefunden.")
+            if methode == "GET" and pfad == "/api/live":
+                return self.live()
+            m = re.fullmatch(r"/kalender/([a-z0-9 ]{2,60})\.ics", unquote(pfad)) if methode == "GET" else None
+            if m:
+                return self.kalender(m.group(1))
             if not pfad.startswith("/api/"):
                 raise Fehler(404, "Nicht gefunden.")
             if methode == "POST" and self.headers.get("X-Tippspiel") != "1":
@@ -255,6 +262,50 @@ class Handler(BaseHTTPRequestHandler):
                 c.execute("""INSERT INTO sperre VALUES(?,1,?) ON CONFLICT(schluessel) DO UPDATE SET
                              anzahl=CASE WHEN bis<? THEN 1 ELSE anzahl+1 END, bis=?""",
                           (schluessel, int(time.time()) + 600, int(time.time()), int(time.time()) + 600))
+
+    # ---- Oeffentlich: Live-Resultate fuer die Hauptseite (GitHub Pages)
+    def live(self):
+        try:
+            with open(LIVE, "rb") as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            d = {}
+        body = {"stand": d.get("stand"), "spiele": d.get("spiele") or {}}
+        self.senden(200, body, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
+
+    # ---- Oeffentlich: Kalender-Abo fuer ein Team (iCalendar)
+    def kalender(self, team):
+        try:
+            with open(os.path.join(REPO, "kalender.json")) as f:
+                kal = json.load(f).get("spiele") or []
+        except (OSError, ValueError):
+            kal = []
+        d = daten()
+        ligen = d.get("ligen", {})
+        tab = {str(k): v for k, v in (d.get("tabellen") or {}).items()}
+        spiele = [z for z in kal if len(z) >= 7 and team in (z[5], z[6])]
+        anzeige = next((z[3] if z[5] == team else z[4] for z in spiele), team)
+
+        def esc(x):
+            return str(x).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", " ")
+
+        def zeit(t):
+            return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        jetzt = zeit(int(time.time()))
+        z_ = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Flurin Fussball//Kalender//DE", "CALSCALE:GREGORIAN",
+              "METHOD:PUBLISH", "X-WR-CALNAME:" + esc("⚽ " + anzeige), "X-WR-TIMEZONE:Europe/Zurich",
+              "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"]
+        for z in spiele:
+            tk, lid, t, h, a = z[:5]
+            liga = (tab.get(str(lid)) or {}).get("name") or (ligen.get(str(lid)) or {}).get("n", "")
+            z_ += ["BEGIN:VEVENT", "UID:" + hashlib.sha1(tk.encode()).hexdigest() + "@flurin-fussball",
+                   "DTSTAMP:" + jetzt, "DTSTART:" + zeit(t), "DTEND:" + zeit(t + 2 * 3600),
+                   "SUMMARY:" + esc("⚽ %s gegen %s" % (h, a)),
+                   "DESCRIPTION:" + esc("%s. Anstosszeit ohne Gewähr. %s" % (liga, SEITE)),
+                   "END:VEVENT"]
+        z_.append("END:VCALENDAR")
+        self.senden(200, "\r\n".join(z_) + "\r\n", "text/calendar; charset=utf-8",
+                    [("Content-Disposition", 'inline; filename="kalender.ics"')])
 
     def api_POST_login(self):
         b = self.json_body()

@@ -211,6 +211,35 @@ footer p{margin:0 0 8px}
   .tab{padding:10px 14px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Team-Steckbrief ---------- */
+.team .name.link,.tab-team.link{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:inherit}
+.brief-hg{position:fixed;inset:0;z-index:60;background:rgba(4,7,18,.78);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.brief-hg{align-items:center}}
+.brief{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#17224a,var(--panel));border:1px solid var(--line);padding:18px 16px 22px;position:relative;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.brief .zu{position:absolute;right:14px;top:12px;border:0;background:#26336a;color:#fff;font-size:18px;width:34px;height:34px;cursor:pointer}
+.brief-kopf{display:flex;align-items:center;gap:14px;margin-right:40px}
+.brief-kopf .wappen{width:58px;height:58px;font-size:16px}
+.brief-kopf h2{margin:0;font-size:24px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.05}
+.brief-kopf .liga-n{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.brief h3{margin:18px 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.kacheln{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kachel{background:var(--bg);border:1px solid var(--line);padding:8px 4px;text-align:center}
+.kachel b{display:block;font-size:22px;font-style:italic;font-weight:900;color:var(--lime)}
+.kachel span{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.form{display:flex;gap:6px;flex-wrap:wrap}
+.form .f{min-width:30px;text-align:center;font-weight:900;padding:4px 6px}
+.form .S{background:#1f8f4e}.form .U{background:#6b6f86}.form .N{background:#b3264f}
+.bzeile{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1a2348;font-size:14px}
+.bzeile .d{color:var(--muted);white-space:nowrap}
+.bknoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.bknoepfe a,.bknoepfe button{border:0;padding:10px 14px;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;cursor:pointer;
+  background:#26336a;color:#fff;transform:skewX(var(--skew))}
+.bknoepfe .haupt{background:var(--lime);color:#0a0f1f}
+.bknoepfe a>span,.bknoepfe button>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
+.torj td.n{text-align:left}
+.live-punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-right:5px;animation:puls 1.2s infinite;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -244,7 +273,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate und Kalender kommen vom selben Rechner; er speichert dabei keine IP-Adressen.</p>
   </footer>
 </div>
 
@@ -335,7 +364,7 @@ function karte(s){
   const hS = gespielt && FERTIG.has(s.s) ? (s.gh > s.ga || (s.ph ?? 0) > (s.pa ?? 0) ? "sieger" : s.gh < s.ga || (s.ph ?? 0) < (s.pa ?? 0) ? "verlierer" : "") : "";
   const aS = hS === "sieger" ? "verlierer" : hS === "verlierer" ? "sieger" : "";
   const tore = D.tore[s.id];
-  const hatDetails = tore !== undefined && FERTIG.has(s.s);
+  const hatDetails = tore !== undefined && (FERTIG.has(s.s) || (LIVE.has(s.s) && tore.length));
   let det = "";
   if (hatDetails){
     det = tore.length ? tore.map(t => {
@@ -348,9 +377,9 @@ function karte(s){
   }
   return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
     <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
-      <div class="team ${hS}">${sternKnopf(s.hi)}${wappen(s.h)}<span class="name">${esc(s.h)}</span></div>
+      <div class="team ${hS}">${sternKnopf(s.hi)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(s.h)}</button></div>
       <div class="resultat">${mitte}<div>${statusHtml(s)}</div></div>
-      <div class="team gast ${aS}">${sternKnopf(s.ai)}${wappen(s.a)}<span class="name">${esc(s.a)}</span></div>
+      <div class="team gast ${aS}">${sternKnopf(s.ai)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(s.a)}</button></div>
     </div>
     ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
   </div>`;
@@ -442,8 +471,12 @@ function tabellen(){
   let html = `<div class="leiste scroll">${ids.map(id => `<button class="chip${id === tabWahl ? " aktiv" : ""}" data-tabelle="${id}"><span>${fl(id)} ${esc(name(id))}</span></button>`).join("")}</div>`;
   html += `<section class="liga top"><div class="liga-kopf"><span class="fl">${fl(tabWahl)}</span><span>${esc(name(tabWahl))}</span><span class="land">Saison ${esc(T.saison)}</span></div>
     ${T.gruppen.map(g => `<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
-    ${g.map(r => `<tr><td><span class="rang">${r.rang}</span></td><td class="t"><span class="tab-team">${wappen(r.team)}${esc(r.team)}</span></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
+    ${g.map(r => `<tr><td><span class="rang">${r.rang}</span></td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td>${r.sp ?? ""}</td><td>${r.s ?? ""}</td><td>${r.u ?? ""}</td><td>${r.n ?? ""}</td><td>${r.td > 0 ? "+" : ""}${r.td ?? ""}</td><td class="p">${r.pkt}</td></tr>`).join("")}
     </table>`).join("")}
+    ${(T.torjaeger || []).length ? `<h2 style="font-style:italic;text-transform:uppercase;margin:22px 0 4px;font-size:18px">⚽ Torjäger</h2>
+      <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
+      ${T.torjaeger.slice(0, 10).map(r => `<tr><td><span class="rang">${r.rang ?? ""}</span></td><td class="t">${esc(r.name)}</td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td class="p">${r.tore}</td></tr>`).join("")}
+      </table>` : ""}
     ${T.quelle === "Wikipedia" ? `<p class="quelle">Quelle: <a href="${esc(T.url)}" target="_blank" rel="noopener">Wikipedia, «${esc(T.artikel)}»</a>, Lizenz CC BY-SA 4.0. Von Freiwilligen gepflegt, ohne Gewähr.</p>` : ""}
   </section>`;
   return html;
@@ -466,8 +499,114 @@ function zeichne(){
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
 
+/* ---- Team-Steckbrief ---- */
+const TIPP = "https://flurin-tipp.tail7099f2.ts.net";
+const teamKey = name => (D.alias || {})[norm(name)] || norm(name);
+const extra = {};   // archiv.json und kalender.json werden erst beim ersten Steckbrief geladen
+async function lade(datei){
+  if (!extra[datei]) extra[datei] = fetch(datei + "?" + (D.stand || "")).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  return extra[datei];
+}
+function tabellenZeile(key, lid){
+  let gefunden = null;
+  for (const [id, T] of Object.entries(D.tabellen || {})){
+    for (const g of T.gruppen) for (const r of g){
+      if (norm(r.team) === key && (!gefunden || +id === lid || (gefunden.id === "2" && +id !== 2))) gefunden = {id, T, r, n: g.length};
+    }
+  }
+  return gefunden;
+}
+async function steckbrief(name, lid){
+  const key = teamKey(name);
+  const tz = tabellenZeile(key, lid);
+  const anzeige = tz ? tz.r.team : name;
+  const teamId = (D.spiele.find(s => s.hi && teamKey(s.h) === key) || {}).hi || (D.spiele.find(s => s.ai && teamKey(s.a) === key) || {}).ai;
+  const hg = document.createElement("div");
+  hg.className = "brief-hg";
+  hg.innerHTML = `<div class="brief" role="dialog" aria-modal="true" aria-label="Steckbrief ${esc(anzeige)}"><button class="zu" aria-label="Schliessen">✕</button><div class="brief-inhalt">Lade …</div></div>`;
+  document.body.appendChild(hg);
+  const zu = () => { hg.remove(); document.removeEventListener("keydown", esc_); };
+  const esc_ = e => { if (e.key === "Escape") zu(); };
+  document.addEventListener("keydown", esc_);
+  hg.addEventListener("click", e => { if (e.target === hg || e.target.closest(".zu")) zu(); });
+  const [archiv, kal] = await Promise.all([lade("archiv.json"), lade("kalender.json")]);
+  const jetzt = Date.now() / 1000;
+  const letzte = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const naechste = (kal.spiele || []).filter(z => (z[5] === key || z[6] === key) && z[2] > jetzt - 3*3600).sort((a, b) => a[2] - b[2]).slice(0, 5);
+  const torj = [];
+  for (const [id, T] of Object.entries(D.tabellen || {})) for (const r of (T.torjaeger || [])) if (teamKey(r.team) === key) torj.push({...r, liga: T.name});
+  const L = tz ? tz.T : null;
+  const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"}).format(new Date(t*1000));
+  let h = `<div class="brief-kopf">${wappen(anzeige)}<div><h2>${esc(anzeige)}</h2><div class="liga-n">${L ? `${flagge(L.f)} ${esc(L.name)}` : esc(ligaName(lid))}</div></div></div>`;
+  if (tz){
+    const r = tz.r;
+    h += `<h3>Tabelle</h3><div class="kacheln">
+      <div class="kachel"><b>${r.rang}.</b><span>von ${tz.n}</span></div>
+      <div class="kachel"><b>${r.pkt}</b><span>Punkte</span></div>
+      <div class="kachel"><b>${r.s ?? "–"}-${r.u ?? "–"}-${r.n ?? "–"}</b><span>S-U-N</span></div>
+      <div class="kachel"><b>${r.td > 0 ? "+" : ""}${r.td ?? "–"}</b><span>Tordiff.</span></div></div>`;
+  }
+  if (letzte.length){
+    const erg = z => { const heim = z[6] === key, f = heim ? z[4] : z[5], g = heim ? z[5] : z[4]; return {f, g, k: f > g ? "S" : f < g ? "N" : "U", gegner: heim ? z[3] : z[2], heim}; };
+    h += `<h3>Form (letzte Spiele)</h3><div class="form">${[...letzte].reverse().map(z => { const e = erg(z); return `<span class="f ${e.k}" title="${esc(e.gegner)} ${e.f}:${e.g}">${e.k}</span>`; }).join("")}</div>`;
+    h += letzte.map(z => { const e = erg(z); return `<div class="bzeile"><span>${e.heim ? "gegen" : "bei"} ${esc(e.gegner)}</span><span><b>${e.f}:${e.g}</b> <span class="d">${datum(z[1])}</span></span></div>`; }).join("");
+  }
+  if (naechste.length){
+    h += `<h3>Nächste Spiele</h3>` + naechste.map(z => { const heim = z[5] === key; return `<div class="bzeile"><span>${heim ? "gegen" : "bei"} ${esc(heim ? z[4] : z[3])}</span><span class="d">${datum(z[2])}, ${zeitVon(z[2])}</span></div>`; }).join("");
+  }
+  if (torj.length){
+    h += `<h3>Torjäger</h3>` + torj.map(r => `<div class="bzeile"><span>⚽ ${esc(r.name)}</span><span><b>${r.tore}</b> <span class="d">Tore, ${esc(r.liga)}</span></span></div>`).join("");
+  }
+  if (!tz && !letzte.length && !naechste.length) h += `<p class="quelle" style="margin-top:14px">Zu diesem Team haben wir noch keine weiteren Daten.</p>`;
+  const kalUrl = TIPP.replace("https://", "") + "/kalender/" + encodeURIComponent(key) + ".ics";
+  h += `<div class="bknoepfe">
+    ${teamId ? `<button class="haupt" data-fav="${teamId}"><span>${fav.has(teamId) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span></button>` : ""}
+    ${naechste.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
+    ${tz && tz.r.wiki ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tz.r.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>Wikipedia</span></a>` : ""}
+  </div>
+  <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate: API-Football, OpenLigaDB. Spielplan: openfootball, OpenLigaDB. Angaben ohne Gewähr.${letzte.length < 5 ? " Die Formkurve wächst mit jedem Spieltag." : ""}</p>`;
+  hg.querySelector(".brief-inhalt").innerHTML = h;
+  hg.querySelector(".brief-inhalt").addEventListener("click", e => {
+    const f = e.target.closest("[data-fav]");
+    if (f){ setTimeout(() => { const b = hg.querySelector("[data-fav]"); if (b) b.innerHTML = `<span>${fav.has(teamId) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span>`; }, 0); }
+  });
+}
+
+/* ---- Live-Resultate vom M5 ---- */
+let liveStand = null;
+function liveMoeglich(){
+  const t = Date.now() / 1000;
+  return D.spiele.some(s => istTop(s.l) && !FERTIG.has(s.s) && s.t - 600 < t && t < s.t + 3 * 3600);
+}
+async function holeLive(){
+  if (document.visibilityState !== "visible") return;
+  let d;
+  try { d = await fetch(TIPP + "/api/live", {cache: "no-store"}).then(r => r.json()); } catch { return; }
+  if (!d || !d.spiele) return;
+  const basis = Date.parse(D.stand) / 1000;
+  let geaendert = false;
+  for (const [id, l] of Object.entries(d.spiele)){
+    const s = D.spiele.find(x => x.id === +id);
+    if (!s || (l.zeit || 0) < basis) continue;
+    const vorher = [s.s, s.m, s.gh, s.ga, (D.tore[id] || []).length].join();
+    Object.assign(s, {s: l.s, m: l.m, gh: l.gh, ga: l.ga});
+    if (l.ph != null){ s.ph = l.ph; s.pa = l.pa; }
+    if (l.tore) D.tore[id] = l.tore;
+    if (vorher !== [s.s, s.m, s.gh, s.ga, (D.tore[id] || []).length].join()) geaendert = true;
+  }
+  if (d.stand && Object.keys(d.spiele).length){
+    liveStand = d.stand;
+    const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
+    const el = document.getElementById("live-stand");
+    if (el) el.innerHTML = ` · <span class="live-punkt"></span>Live ${esc(st)}`;
+  }
+  if (geaendert && !document.querySelector(".brief-hg")) zeichne();
+}
+
 /* ---- Bedienung ---- */
 document.addEventListener("click", e => {
+  const tm = e.target.closest("[data-team]");
+  if (tm){ e.stopPropagation(); steckbrief(tm.dataset.team, +tm.dataset.lid); return; }
   const f = e.target.closest("[data-fav]");
   if (f){ e.stopPropagation(); const id = +f.dataset.fav;
     if (fav.has(id)) fav.delete(id); else { fav.add(id); konfetti(f); }
@@ -585,9 +724,12 @@ function schritt(){
 fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   D = d;
   const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
-  document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b>`;
+  document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b><span id="live-stand"></span>`;
   warnung(d);
   serie(); zeichne(); news();
+  holeLive();
+  setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && liveMoeglich()) holeLive(); });
 }).catch(() => {
   document.getElementById("stand").textContent = "Daten konnten nicht geladen werden.";
   document.getElementById("inhalt").innerHTML = `<div class="leer">Hoppla, die Daten fehlen gerade. Versuch es später nochmals.</div>`;

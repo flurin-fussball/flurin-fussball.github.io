@@ -93,8 +93,11 @@ def saison_str(heute):
     return "%d-%02d" % (j, (j + 1) % 100), j
 
 
-def vorschau(heute, tage=7):
-    """Kommende Spiele aus freien Quellen. Rueckgabe: Liste von Spiel-Dicts (Format wie spiel_kurz)."""
+def vorschau(heute, tage=7, resultate=None):
+    """Kommende Spiele aus freien Quellen. Rueckgabe: Liste von Spiel-Dicts (Format wie spiel_kurz).
+
+    resultate: optionale Liste; bekommt fertige Spiele von OpenLigaDB (zuverlaessige Resultate mit Datum).
+    """
     bis = heute + dt.timedelta(days=tage)
     s_str, s_jahr = saison_str(heute)
     out, fehler = [], []
@@ -121,6 +124,16 @@ def vorschau(heute, tage=7):
             continue
         for m in d:
             if m.get("matchIsFinished"):
+                if resultate is not None:
+                    end = [r for r in (m.get("matchResults") or []) if r.get("resultTypeID") == 2]
+                    try:
+                        t = dt.datetime.fromisoformat(m["matchDateTimeUTC"].replace("Z", "+00:00"))
+                    except Exception:
+                        end = []
+                    if end:
+                        v = _vorschau_spiel("ol", lid, t, m["team1"]["teamName"], m["team2"]["teamName"], "", s_jahr)
+                        v.update(s="FT", gh=end[0]["pointsTeam1"], ga=end[0]["pointsTeam2"])
+                        resultate.append(v)
                 continue
             try:
                 t = dt.datetime.fromisoformat(m["matchDateTimeUTC"].replace("Z", "+00:00"))
@@ -193,12 +206,16 @@ class _TabellenParser(HTMLParser):
         if tag == "table":
             self._tiefe += 1
             if self._tab is None and "wikitable" in (a.get("class") or ""):
-                self._tab, self._tiefe_start, self._tablinks = [], self._tiefe, []
+                self._tab, self._tiefe_start, self._tablinks, self._spans = [], self._tiefe, [], {}
         elif self._tab is not None:
             if tag == "tr":
-                self._zeile, self._zlinks = [], []
+                self._zeile, self._zlinks, self._zrs = [], [], []
             elif tag in ("td", "th") and self._zeile is not None:
                 self._zelle, self._link = [], None
+                try:
+                    self._rs = max(1, min(50, int(a.get("rowspan") or 1)))
+                except ValueError:
+                    self._rs = 1
             elif tag == "a" and self._zelle is not None and self._link is None:
                 h = a.get("href") or ""
                 if h.startswith("/wiki/") and ":" not in h[6:]:
@@ -216,11 +233,34 @@ class _TabellenParser(HTMLParser):
         elif tag in ("td", "th") and self._zelle is not None and self._zeile is not None:
             self._zeile.append(re.sub(r"\s+", " ", "".join(self._zelle)).strip())
             self._zlinks.append(self._link)
+            self._zrs.append(self._rs)
             self._zelle = None
         elif tag == "tr" and self._zeile is not None:
-            if self._zeile:
-                self._tab.append(self._zeile)
-                self._tablinks.append(self._zlinks)
+            if self._zeile or self._spans:
+                # Zellen mit rowspan aus frueheren Zeilen an ihrer Spalte einsetzen
+                zeile, links, eigene, sp = [], [], list(zip(self._zeile, self._zlinks, self._zrs)), 0
+                while eigene or any(c >= len(zeile) and r > 0 for c, (r, _, _) in self._spans.items()):
+                    c = len(zeile)
+                    if c in self._spans and self._spans[c][0] > 0:
+                        r, txt, lk = self._spans[c]
+                        self._spans[c] = (r - 1, txt, lk)
+                        zeile.append(txt)
+                        links.append(lk)
+                    elif eigene:
+                        txt, lk, rs = eigene.pop(0)
+                        if rs > 1:
+                            self._spans[c] = (rs - 1, txt, lk)
+                        zeile.append(txt)
+                        links.append(lk)
+                    else:
+                        zeile.append("")
+                        links.append(None)
+                    sp += 1
+                    if sp > 200:
+                        break
+                if zeile:
+                    self._tab.append(zeile)
+                    self._tablinks.append(links)
             self._zeile = None
         elif tag == "table":
             if self._tiefe == self._tiefe_start:
@@ -283,6 +323,38 @@ def _tabellen_aus_html(text):
     return gefunden
 
 
+def _torjaeger_aus_html(text, max_zeilen=15):
+    """Torjaegerliste (Rank/Player/Club/Goals) aus einem Wikipedia-Saisonartikel."""
+    p = _TabellenParser()
+    p.feed(text)
+    for tab in p.tabellen:
+        if len(tab) < 4:
+            continue
+        kopf = [c.lower() for c in tab[0]]
+        i_sp = next((i for i, c in enumerate(kopf) if c.startswith("player")), None)
+        i_tore = next((i for i, c in enumerate(kopf) if c.startswith("goal")), None)
+        i_club = next((i for i, c in enumerate(kopf) if c.startswith(("club", "team"))), None)
+        if None in (i_sp, i_tore, i_club) or kopf[0] not in ("rank", "pos", "#"):
+            continue
+        zeilen, rang = [], None
+        for z in tab[1:]:
+            if len(z) == len(kopf) - 1:      # Rang-Zelle gilt fuer mehrere Zeilen (rowspan)
+                z = [str(rang or "")] + z
+            if len(z) < len(kopf):
+                continue
+            r, tore = _zahl(z[0]), _zahl(z[i_tore])
+            name = re.sub(r"\[\w+\]", "", z[i_sp]).strip()
+            if tore is None or not name:
+                continue
+            rang = r or rang
+            zeilen.append({"rang": rang, "name": name, "team": re.sub(r"\[\w+\]", "", z[i_club]).strip(), "tore": tore})
+            if len(zeilen) >= max_zeilen:
+                break
+        if len(zeilen) >= 3:
+            return zeilen
+    return []
+
+
 def tabellen(heute, nur=None):
     """Holt Tabellen von Wikipedia. Rueckgabe: (dict lid -> Tabelle, fehlerliste)."""
     s_str, s_jahr = saison_str(heute)
@@ -305,12 +377,20 @@ def tabellen(heute, nur=None):
             if not tabs:
                 continue
             gruppen = tabs[:2] if lid in (253,) else tabs[:1]
+            torj = _torjaeger_aus_html(d["parse"]["text"]["*"])
+            if not torj and k.endswith(" league phase"):  # Torjaeger stehen im Hauptartikel
+                h = _get("https://en.wikipedia.org/w/api.php?action=parse&format=json&prop=text&redirects=1&page="
+                         + urllib.parse.quote(k[:-len(" league phase")]), pause=1.2)
+                if h and "error" not in h:
+                    torj = _torjaeger_aus_html(h["parse"]["text"]["*"])
             out[str(lid)] = {
                 "name": name, "f": flagge, "saison": k.split(" ")[0], "quelle": "Wikipedia",
                 "artikel": d["parse"]["title"],
                 "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(d["parse"]["title"].replace(" ", "_")),
                 "gruppen": [[dict(r, gruppe="", id=None, form="") for r in g] for g in gruppen],
             }
+            if torj:
+                out[str(lid)]["torjaeger"] = torj
             geladen = True
             break
         if not geladen:

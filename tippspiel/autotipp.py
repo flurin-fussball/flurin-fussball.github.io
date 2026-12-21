@@ -28,7 +28,7 @@ API = "https://v3.football.api-sports.io"
 NAME = os.environ.get("FF_AUTOTIPP_NAME", "Chrigi")
 MAX_ABFRAGEN = int(os.environ.get("AUTOTIPP_MAX", "40"))
 RESERVE = 10            # so viele Tagesabfragen bleiben immer fuer den naechsten Lauf uebrig
-BIS_NAECHSTER_LAUF = 20 * 3600
+BIS_NAECHSTER_LAUF = 20 * 3600  # Laeufe um 01:30 und 06:15
 HEIM, GAST = 1.45, 1.15  # durchschnittliche Tore in europaeischen Ligen
 
 
@@ -129,16 +129,16 @@ def main():
     api = Api(schluessel())
     neu = []
     for s in offen:
+        if s["t"] >= jetzt + BIS_NAECHSTER_LAUF:
+            continue  # erst im naechsten Lauf tippen: spart Abfragen fuer die Live-Resultate
         p = api.prognose(s["id"]) if isinstance(s.get("id"), int) else None
         lam = erwartete_tore(p) if p else None
         if lam:
             (th, ta), e = bester_tipp(*lam)
             grund = "Prognose %.1f:%.1f Tore" % lam
-        elif s["t"] < jetzt + BIS_NAECHSTER_LAUF:
+        else:
             (th, ta), e = bester_tipp(HEIM, GAST)
             grund = "Standardtipp (keine Prognose)"
-        else:
-            continue  # spaeter, wenn API-Football das Spiel kennt
         neu.append((s["tk"], th, ta))
         print("  %s: %s - %s  ->  %d:%d  (%s, erwartet %.2f Pkt)" % (NAME, s["h"], s["a"], th, ta, grund, e))
     if neu and not probe:

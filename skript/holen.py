@@ -12,6 +12,7 @@ Aufruf:
   Gratis hoechstens 45 Abfragen pro Lauf, damit zwei Laeufe pro Tag ins Tageslimit (100) passen.
 """
 import argparse
+import difflib
 import datetime as dt
 import json
 import os
@@ -27,6 +28,9 @@ API = "https://v3.football.api-sports.io"
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 ZIEL = os.path.join(REPO, "daten.json")
+ARCHIV = os.path.join(REPO, "archiv.json")       # Resultate der Saison (Formkurve im Team-Steckbrief)
+KALENDER = os.path.join(REPO, "kalender.json")   # kommende Spiele der Saison (Kalender-Abo)
+LIVE = os.environ.get("FF_LIVE", os.path.expanduser("~/.local/share/flurin-tippspiel/live.json"))
 
 # Start-Ligen (Schritt 1). Reihenfolge = Reihenfolge auf der Seite.
 TOP_LIGEN = [
@@ -196,7 +200,10 @@ def main():
 
     # Spielplan eine Woche voraus aus freien Quellen (wenn kein Pro).
     print("Hole Vorschau (OpenLigaDB, openfootball)")
-    vorschau, vf = quellen.vorschau(heute, tage=7)
+    ol_resultate = []
+    saisonplan, vf = quellen.vorschau(heute, tage=150, resultate=ol_resultate)
+    woche = int(time.time()) + 8 * 86400
+    vorschau = [v for v in saisonplan if v["t"] < woche]
     fehler += vf
     if vf:  # Quelle ausgefallen: alte Vorschau behalten
         bekannt = {v["id"] for v in vorschau}
@@ -223,6 +230,12 @@ def main():
 
     # Torschuetzen und Vorlagen fuer beendete Spiele der Top-Ligen.
     neue_tore = {}
+    live = {}
+    try:  # Torschuetzen, die der Live-Lauf tagsueber schon gesammelt hat, sparen Abfragen
+        with open(LIVE) as f:
+            live = {int(k): v for k, v in (json.load(f).get("spiele") or {}).items()}
+    except (OSError, ValueError):
+        pass
     kandidaten = sorted(
         (s for s in spiele.values() if s["l"] in TOP_LIGEN and s["s"] in FERTIG and isinstance(s["id"], int)),
         key=lambda s: (TOP_LIGEN.index(s["l"]), -s["t"]))
@@ -233,6 +246,10 @@ def main():
             continue
         if (s["gh"] or 0) + (s["ga"] or 0) == 0:
             neue_tore[s["id"]] = []
+            continue
+        lt = (live.get(s["id"]) or {}).get("tore")
+        if lt is not None and len(lt) == (s["gh"] or 0) + (s["ga"] or 0):
+            neue_tore[s["id"]] = lt
             continue
         if api.calls >= max_calls:
             ohne_tore += 1
@@ -304,6 +321,82 @@ def main():
                     wappen[k] = wappen[tk_]
                     break
 
+    # Team-Schluessel: verschiedene Schreibweisen (API-Football, openfootball) -> Name in der Tabelle
+    tab_nach_liga = {}
+    for lid, t in tabellen.items():
+        for g in t.get("gruppen", []):
+            for r in g:
+                tab_nach_liga.setdefault(int(lid), []).append(quellen.norm(r["team"]))
+    alle_tab = {k for v in tab_nach_liga.values() for k in v}
+    # Namen, die sich automatisch nicht zuordnen lassen (openfootball schreibt sie ganz anders)
+    alias = {"clube portugal": "sporting cp", "olympique lyonnais": "lyon", "stade rennais": "rennes",
+             "stade brestois": "brest"}
+    alias = {k: v for k, v in alias.items() if v in alle_tab}
+
+    def schluessel_von(name, lid):
+        k = quellen.norm(name)
+        if k in alle_tab or k in alias:
+            return alias.get(k, k)
+        for kandidaten_ in (tab_nach_liga.get(lid, []), alle_tab):
+            treffer = [tkey for tkey in kandidaten_ if quellen.gleich(k, tkey)]
+            if treffer:
+                # "Espanyol Barcelona" gehoert zu "Espanyol", nicht zu "Barcelona": erstes Wort zaehlt
+                w = set(k.split())
+                tkey = max(treffer, key=lambda x: (x.split()[0] == k.split()[0],
+                                                   len(w & set(x.split())) / len(w | set(x.split())),
+                                                   difflib.SequenceMatcher(None, k, x).ratio()))
+                alias[k] = tkey
+                return tkey
+        alias[k] = k
+        return k
+
+    wichtig = set(TOP_LIGEN) | {207, 208}
+    for s in list(spiele.values()) + saisonplan + ol_resultate:
+        if s["l"] in wichtig:
+            schluessel_von(s["h"], s["l"])
+            schluessel_von(s["a"], s["l"])
+
+    # Archiv der Saison: fertige Spiele der Top-Ligen (API-Football + OpenLigaDB)
+    try:
+        with open(ARCHIV) as f:
+            archiv = json.load(f)
+    except (OSError, ValueError):
+        archiv = {}
+    if archiv.get("saison") != saison_jahr:
+        archiv = {"saison": saison_jahr, "spiele": []}
+    zeilen = {}
+    def merke(s):
+        if s["l"] not in wichtig or s.get("gh") is None or s.get("s") not in FERTIG:
+            return
+        h, a_ = schluessel_von(s["h"], s["l"]), schluessel_von(s["a"], s["l"])
+        tag = dt.datetime.fromtimestamp(s["t"], dt.timezone.utc).date().isoformat()
+        zeilen[(s["l"], tag, h, a_)] = [s["l"], s["t"], s["h"], s["a"], s["gh"], s["ga"], h, a_]
+    for z in archiv["spiele"]:
+        merke({"l": z[0], "t": z[1], "h": z[2], "a": z[3], "gh": z[4], "ga": z[5], "s": "FT"})
+    for s in ol_resultate + [x for x in spiele.values() if isinstance(x["id"], int)]:
+        merke(s)
+    archiv["spiele"] = sorted(zeilen.values(), key=lambda z: z[1])
+    archiv["stand"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+    # Kalender: kommende Spiele der Saison; bekannte Anstosszeiten von API-Football haben Vorrang
+    jetzt_ = int(time.time())
+    kal = {}
+    for v in saisonplan:
+        if v["t"] > jetzt_ - 3 * 3600:
+            kal[v["tk"]] = [v["tk"], v["l"], v["t"], v["h"], v["a"]]
+    for s in spiele.values():
+        if s.get("tk") and s["l"] in wichtig and s["t"] > jetzt_ - 3 * 3600 and s["s"] not in FERTIG \
+                and s["s"] not in ("PST", "CANC", "ABD"):
+            kal[s["tk"]] = [s["tk"], s["l"], s["t"], s["h"], s["a"]]
+    kalender = {"spiele": sorted(kal.values(), key=lambda z: z[2])}
+    for z in kalender["spiele"]:
+        z += [schluessel_von(z[3], z[1]), schluessel_von(z[4], z[1])]
+
+    for pfad, inhalt in ((ARCHIV, archiv), (KALENDER, kalender)):
+        with open(pfad + ".tmp", "w") as f:
+            json.dump(inhalt, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(pfad + ".tmp", pfad)
+
     daten = {
         "stand": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "plan": "pro" if a.pro else "gratis",
@@ -315,6 +408,7 @@ def main():
         "tabellen": tabellen,
         "tabellen_reihe": [str(x[0]) for x in quellen.TABELLEN if str(x[0]) in tabellen],
         "wappen": wappen,
+        "alias": {k: v for k, v in alias.items() if k != v},
         "tkmap": {str(k): v for k, v in tkmap.items() if k in spiele},
         "fehler": fehler + api.fehler,
     }
