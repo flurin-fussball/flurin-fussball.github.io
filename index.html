@@ -401,6 +401,15 @@ footer p{margin:0 0 8px}
   font:inherit;padding:8px 2px;cursor:pointer}
 .team-liste button:hover{background:var(--panel2)}
 .team-liste .wappen{width:26px;height:26px;font-size:8px}
+.such-treffer{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0 0 14px}
+.st-kopf{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:4px 0 6px}
+.st-ligen{margin-bottom:8px}
+.st-zeile{display:flex;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid #1a2348}
+.st-zeile:last-of-type{border-bottom:0}
+.st-zeile .tab-team{flex:1;min-width:0}
+.st-zeile .tab-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-zeile .stern{font-size:15px}
+.st-liga{flex:none;max-width:42%;font-size:12px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- Wochen-Zeitung ---------- */
 .zeitung-karte{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
@@ -657,10 +666,57 @@ function sortiereLigen(ids){
     return landName(la).localeCompare(landName(lb), "de") || (la.n || "").localeCompare(lb.n || "", "de");
   });
 }
+const falte = x => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function passtSuche(s){
   if (!suche) return true;
-  const q = suche.toLowerCase(), L = D.ligen[s.l] || {};
-  return [s.h, s.a, L.n, L.c, landName(L)].some(x => (x || "").toLowerCase().includes(q));
+  const q = falte(suche), L = D.ligen[s.l] || {};
+  return [s.h, s.a, L.n, L.c, landName(L)].some(x => falte(x).includes(q));
+}
+// Alle Vereine (aus allen Tabellen und allen geladenen Spielen), fuer die Suche
+let VEREINE = null;
+function vereine(){
+  if (VEREINE) return VEREINE;
+  const m = new Map();
+  for (const id of (D.tabellen_reihe || Object.keys(D.tabellen || {}))){
+    const T = D.tabellen[id]; if (!T) continue;
+    const L = {f: T.f || (D.ligen[id] || {}).f, c: (D.ligen[id] || {}).c};
+    for (const g of T.gruppen) for (const r of g){
+      const k = teamKey(r.team);
+      if (!m.has(k)) m.set(k, {name: r.team, lid: +id, liga: T.name || (D.ligen[id] || {}).n || "", flagge: flagge(L.f), land: landName(L), c: L.c || "", tab: true});
+    }
+  }
+  for (const s of D.spiele){
+    const L = D.ligen[s.l] || {};
+    for (const nm of [s.h, s.a]){
+      const k = teamKey(nm);
+      if (!m.has(k)) m.set(k, {name: nm, lid: s.l, liga: L.n || "", flagge: flagge(L.f), land: landName(L), c: L.c || ""});
+    }
+  }
+  return VEREINE = [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+function suchTreffer(){
+  if (falte(suche).length < 2) return "";
+  const q = falte(suche), nq = norm(suche);
+  const beimNamen = [], beimLand = [];
+  for (const v of vereine()){
+    if (falte(v.name).includes(q) || (nq.length > 2 && norm(v.name).includes(nq))) beimNamen.push(v);
+    else if ([v.liga, v.land, v.c].some(x => falte(x).includes(q))) beimLand.push(v);
+  }
+  const zuerstTabelle = (a, b) => (b.tab ? 1 : 0) - (a.tab ? 1 : 0);
+  const alle = [...beimNamen.sort(zuerstTabelle), ...beimLand.sort(zuerstTabelle)], MAX = 30;
+  const tabs = (D.tabellen_reihe || Object.keys(D.tabellen || {})).filter(id => {
+    const T = D.tabellen[id], L = D.ligen[id] || {};
+    return T && [T.name, L.n, L.c, landName({f: T.f || L.f, c: L.c})].some(x => falte(x).includes(q));
+  });
+  if (!alle.length && !tabs.length) return "";
+  let h = `<section class="such-treffer">`;
+  if (tabs.length) h += `<div class="st-kopf">📊 Tabellen</div><div class="leiste st-ligen">${tabs.map(id => `<button class="chip" data-zur-tabelle="${id}"><span>${flagge(D.tabellen[id].f || (D.ligen[id] || {}).f)} ${esc(D.tabellen[id].name || (D.ligen[id] || {}).n || "Liga")}</span></button>`).join("")}</div>`;
+  if (alle.length){
+    h += `<div class="st-kopf">🛡️ Vereine (${alle.length})</div>`;
+    h += alle.slice(0, MAX).map(v => `<div class="st-zeile">${sternKnopf(null, v.name)}<button class="tab-team link" data-team="${esc(v.name)}" data-lid="${v.lid}">${wappen(v.name)}<span>${esc(v.name)}</span></button><span class="st-liga">${v.flagge} ${esc(v.liga)}</span></div>`).join("");
+    if (alle.length > MAX) h += `<p class="quelle" style="margin:8px 0 0">+${alle.length - MAX} weitere. Tippe genauer, zum Beispiel den Vereinsnamen.</p>`;
+  }
+  return h + `</section>`;
 }
 
 /* ---- Ansichten ---- */
@@ -682,7 +738,10 @@ function resultate(){
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
       <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}">
     </div>`;
-  if (!liste.length) return html + `<div class="leer">${suche ? "Nichts gefunden." : "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!"}</div>`;
+  const treffer = suchTreffer();
+  html += treffer;
+  if (!liste.length) return html + `<div class="leer">${suche ? (treffer ? "An diesem Tag spielt keines dieser Teams. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!"}</div>`;
+  if (suche) html += `<div class="st-kopf" style="margin-top:14px">⚽ Spiele am ${esc(tagName(tagWahl))}</div>`;
   const ids = sortiereLigen(g.keys());
   if (ansicht === "alle" && !suche){
     const topIds = ids.filter(i => istTop(i)), rest = ids.filter(i => !istTop(i));
@@ -694,9 +753,11 @@ function resultate(){
   return html;
 }
 function spielplan(){
-  const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s)) && passtSuche(s));
+  const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s) || suche) && passtSuche(s));
   let html = `<div class="leiste"><input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}"></div>`;
-  if (!kommend.length) html += `<div class="leer">Gerade sind keine kommenden Spiele der Top-Ligen geladen.</div>`;
+  const treffer = suchTreffer();
+  html += treffer;
+  if (!kommend.length) html += `<div class="leer">${suche ? (treffer ? "Keines dieser Teams hat ein Spiel im geladenen Spielplan. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : "Gerade sind keine kommenden Spiele der Top-Ligen geladen."}</div>`;
   const proTag = new Map();
   for (const s of kommend){ const t = tagVon(s.t); if (!proTag.has(t)) proTag.set(t, []); proTag.get(t).push(s); }
   for (const [t, liste] of [...proTag].sort()){
@@ -1397,6 +1458,7 @@ document.addEventListener("click", e => {
     pruefeAbzeichen(); zeichne(); return; }
   const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
+  const zt = e.target.closest("[data-zur-tabelle]"); if (zt){ tab = "tabellen"; tabWahl = zt.dataset.zurTabelle; zeichne(); window.scrollTo({top:0}); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
   if (e.target.closest("[data-arena-trennen]")){ arenaTrennen(); return; }
