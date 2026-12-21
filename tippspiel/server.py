@@ -466,6 +466,50 @@ class Handler(BaseHTTPRequestHandler):
                              key=lambda x: (-x["pkt"], x["name"].lower()))
         self.senden(200, {"gesamt": liste, "woche": {"kw": diese, "liste": woche_liste}, "sieger": sieger[:10]})
 
+    def api_GET_abzeichen(self):
+        """Abzeichen des angemeldeten Kontos, nur aus Tipps und fertigen Resultaten berechnet."""
+        ich = self.benutzer()
+        daten()
+        with db() as c:
+            alle = c.execute("SELECT COUNT(*) FROM tipp WHERE benutzer_id=?", (ich["id"],)).fetchone()[0]
+            rows = c.execute("""SELECT t.h, t.a, s.gh, s.ga, s.t FROM tipp t JOIN spiel s ON s.tk=t.tk
+                                WHERE s.fertig=1 AND t.benutzer_id=? ORDER BY s.t""", (ich["id"],)).fetchall()
+            andere = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t
+                                  JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
+        pkt = exakt = serie = beste_serie = 0
+        for r in rows:
+            p = punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0
+            pkt += p
+            exakt += p == 4
+            serie = serie + 1 if p >= 2 else 0
+            beste_serie = max(beste_serie, serie)
+        summe, wochen = {}, {}
+        for r in andere:
+            p = punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0
+            summe[r["benutzer_id"]] = summe.get(r["benutzer_id"], 0) + p
+            w = wochen.setdefault(woche(r["t"]), {})
+            w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
+        diese = woche(time.time())
+        siege = sum(1 for kw, w in wochen.items() if kw != diese and w.get(ich["id"], 0) > 0
+                    and w.get(ich["id"]) == max(w.values()))
+        fuehrt = len(summe) >= 2 and pkt > 0 and pkt == max(summe.values())
+        liste = [
+            ("tipp1", "✍️", "Erster Tipp", "Den ersten Tipp abgegeben", alle >= 1),
+            ("tipp10", "📝", "Tipp-Fan", "10 Tipps abgegeben", alle >= 10),
+            ("tipp50", "📒", "Tipp-Profi", "50 Tipps abgegeben", alle >= 50),
+            ("exakt1", "🎯", "Volltreffer", "Ein Resultat ganz genau getippt", exakt >= 1),
+            ("exakt5", "🔮", "Hellseher", "5 Resultate ganz genau getippt", exakt >= 5),
+            ("serie3", "🔥", "Heisse Serie", "3 Tipps in Folge mit Punkten", beste_serie >= 3),
+            ("serie6", "⚡", "Unaufhaltsam", "6 Tipps in Folge mit Punkten", beste_serie >= 6),
+            ("pkt25", "🪙", "Punktesammler", "25 Punkte gesammelt", pkt >= 25),
+            ("pkt100", "💰", "Punkte-Millionär", "100 Punkte gesammelt", pkt >= 100),
+            ("woche", "🏆", "Wochensieger", "Eine Woche gewonnen", siege >= 1),
+            ("woche3", "👑", "Seriensieger", "3 Wochen gewonnen", siege >= 3),
+            ("leader", "🥇", "Tabellenführer", "Auf Platz 1 der Gesamtwertung", fuehrt),
+        ]
+        self.senden(200, {"abzeichen": [{"id": i, "emo": e, "titel": t, "text": x, "hat": bool(h)} for i, e, t, x, h in liste],
+                          "stand": {"tipps": alle, "exakt": exakt, "punkte": pkt, "serie": beste_serie, "siege": siege}})
+
     # ---- Admin
     def admin(self):
         u = self.benutzer()

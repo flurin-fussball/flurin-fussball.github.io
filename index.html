@@ -240,6 +240,54 @@ footer p{margin:0 0 8px}
 .bknoepfe a>span,.bknoepfe button>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
 .torj td.n{text-align:left}
 .live-punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-right:5px;animation:puls 1.2s infinite;vertical-align:middle}
+
+/* ---------- Arena: Quiz, Elfmeter, Abzeichen ---------- */
+.quiz-karte,.elfer-box,.abz-kopf{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px;margin:12px 0;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.quiz-fort{display:flex;gap:6px;margin-bottom:12px}
+.quiz-fort i{flex:1;height:6px;background:#26336a}
+.quiz-fort i.ok{background:var(--lime)}.quiz-fort i.falsch{background:var(--pink)}.quiz-fort i.jetzt{background:var(--cyan)}
+.quiz-frage{font-size:19px;font-weight:800;line-height:1.35;margin:4px 0 14px}
+.quiz-antw{display:grid;gap:8px}
+.quiz-antw button{border:2px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:13px 14px;text-align:left;cursor:pointer}
+.quiz-antw button:hover:not(:disabled){border-color:var(--cyan)}
+.quiz-antw button.richtig{background:#1f8f4e;border-color:#7dffa8}
+.quiz-antw button.falsch{background:#7a1838;border-color:var(--pink)}
+.quiz-info{margin-top:12px;font-size:14px;color:var(--muted)}
+.quiz-info b{color:#fff}
+.gross-knopf{border:0;padding:13px 20px;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.08em;background:var(--lime);color:#0a0f1f;cursor:pointer;
+  transform:skewX(var(--skew));margin-top:14px}
+.gross-knopf>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
+.quiz-ende{text-align:center}
+.quiz-ende .punkte{font-size:64px;font-weight:900;font-style:italic;color:var(--lime);line-height:1}
+/* Elfmeter */
+.elfer-feld{position:relative;height:330px;overflow:hidden;background:
+  linear-gradient(180deg,#0b1a3a 0 38%,#0f5132 38% 100%);border:1px solid var(--line);touch-action:manipulation;user-select:none}
+.elfer-feld::after{content:"";position:absolute;left:50%;bottom:62px;width:8px;height:8px;margin-left:-4px;background:#fff;border-radius:50%;opacity:.7}
+.tor-rahmen{position:absolute;left:8%;right:8%;top:22px;height:150px;border:6px solid #fff;border-bottom:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 14px),repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 14px)}
+.zonen{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.zonen button{border:1px dashed rgba(255,255,255,.18);background:transparent;cursor:pointer}
+.zonen button:hover,.zonen button.ziel{background:rgba(198,255,0,.22)}
+.goalie{position:absolute;width:56px;height:70px;left:50%;top:78px;margin-left:-28px;transition:transform .42s cubic-bezier(.2,.8,.3,1);font-size:46px;text-align:center;line-height:70px;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.ball{position:absolute;width:30px;height:30px;left:50%;bottom:48px;margin-left:-15px;font-size:28px;line-height:30px;text-align:center;transition:transform .45s ease-in, font-size .45s}
+.elfer-text{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:44px;font-weight:900;font-style:italic;text-transform:uppercase;
+  text-shadow:0 4px 18px rgba(0,0,0,.7);pointer-events:none;opacity:0;transform:scale(.6);transition:.25s}
+.elfer-text.zeigen{opacity:1;transform:scale(1)}
+.kraft{position:relative;height:22px;background:#1a2348;margin:12px 0 4px;border:1px solid var(--line)}
+.kraft .gruen{position:absolute;top:0;bottom:0;background:rgba(125,255,168,.45)}
+.kraft .zeiger{position:absolute;top:-4px;bottom:-4px;width:4px;background:#fff;box-shadow:0 0 10px #fff}
+.elfer-stand{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-top:8px}
+.elfer-stand b{color:var(--lime);font-size:20px}
+/* Abzeichen */
+.abz-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.abz{background:var(--panel2);border:1px solid var(--line);padding:14px 10px;text-align:center}
+.abz .emo{font-size:40px;line-height:1.1}
+.abz b{display:block;margin-top:6px;font-size:14px;text-transform:uppercase;font-style:italic}
+.abz small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
+.abz.zu{opacity:.45}.abz.zu .emo{filter:grayscale(1) brightness(.6)}
+.abz.neu{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,63,.35)}
 </style>
 </head>
 <body>
@@ -264,6 +312,7 @@ footer p{margin:0 0 8px}
     <button class="tab" data-tab="spielplan"><span>Spielplan</span></button>
     <button class="tab" data-tab="tabellen"><span>Tabellen</span></button>
     <button class="tab" data-tab="meine"><span>★ Meine Teams</span></button>
+    <button class="tab" data-tab="arena"><span>🎮 Arena</span></button>
     <span class="knopf-hint">RB</span>
   </nav>
 
@@ -494,7 +543,8 @@ function gesperrt(titel, text){
 function zeichne(){
   const el = document.getElementById("inhalt");
   const fokus = document.activeElement && document.activeElement.id === "suche";
-  el.innerHTML = {resultate, spielplan, tabellen, meine}[tab]();
+  el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
+  if (tab === "arena") arenaFuellen();
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
@@ -517,6 +567,7 @@ function tabellenZeile(key, lid){
   return gefunden;
 }
 async function steckbrief(name, lid){
+  statistik(st => st.steckbriefe = (st.steckbriefe || 0) + 1);
   const key = teamKey(name);
   const tz = tabellenZeile(key, lid);
   const anzeige = tz ? tz.r.team : name;
@@ -600,7 +651,200 @@ async function holeLive(){
     const el = document.getElementById("live-stand");
     if (el) el.innerHTML = ` · <span class="live-punkt"></span>Live ${esc(st)}`;
   }
-  if (geaendert && !document.querySelector(".brief-hg")) zeichne();
+  if (D.spiele.some(s => LIVE.has(s.s) && istTop(s.l))) statistik(st => st.live = 1);
+  if (geaendert && !document.querySelector(".brief-hg") && tab !== "arena") zeichne();
+}
+
+/* ---- Arena: Statistik und Abzeichen ---- */
+const KEY_STAT = "ff_stats", KEY_ABZ = "ff_abzeichen", KEY_QUIZ = "ff_quiz", KEY_ELFER = "ff_elfer";
+function statistik(fn){ const st = lies(KEY_STAT, {}); fn(st); schreib(KEY_STAT, st); pruefeAbzeichen(); }
+const ABZEICHEN = [
+  {id:"tage3",  emo:"🔥", titel:"Stammgast",        text:"3 Tage in Folge vorbeigeschaut", ok: x => x.serie >= 3},
+  {id:"tage7",  emo:"🔥", titel:"Treuer Fan",       text:"7 Tage in Folge vorbeigeschaut", ok: x => x.serie >= 7},
+  {id:"tage30", emo:"👑", titel:"Vereinslegende",   text:"30 Tage in Folge vorbeigeschaut", ok: x => x.serie >= 30},
+  {id:"fav1",   emo:"⭐", titel:"Fan",              text:"Ein Lieblingsteam gewählt", ok: x => x.fav >= 1},
+  {id:"fav3",   emo:"🌟", titel:"Superfan",         text:"3 Lieblingsteams gewählt", ok: x => x.fav >= 3},
+  {id:"scout",  emo:"🔍", titel:"Scout",            text:"10 Team-Steckbriefe angeschaut", ok: x => (x.st.steckbriefe || 0) >= 10},
+  {id:"tab10",  emo:"📊", titel:"Tabellen-Profi",   text:"10 verschiedene Tabellen angeschaut", ok: x => (x.st.tabellen || []).length >= 10},
+  {id:"live",   emo:"🔴", titel:"Live dabei",       text:"Ein Spiel live mitverfolgt", ok: x => x.st.live === 1},
+  {id:"quiz1",  emo:"🧠", titel:"Quiz-Starter",     text:"Das erste Quiz gelöst", ok: x => x.q.tage >= 1},
+  {id:"quiz5",  emo:"💯", titel:"Alles gewusst",    text:"5 von 5 Fragen richtig", ok: x => x.q.perfekt >= 1},
+  {id:"quizS",  emo:"📚", titel:"Quiz-Serie",       text:"5 Tage in Folge das Quiz gemacht", ok: x => x.q.serie >= 5},
+  {id:"elf1",   emo:"⚽", titel:"Erster Treffer",   text:"Den ersten Elfmeter verwandelt", ok: x => x.e.tore >= 1},
+  {id:"elf5",   emo:"🎯", titel:"Scharfschütze",    text:"5 Elfmeter in Folge getroffen", ok: x => x.e.best >= 5},
+  {id:"elf15",  emo:"🚀", titel:"Elfer-König",      text:"15 Elfmeter in Folge getroffen", ok: x => x.e.best >= 15},
+  {id:"elf100", emo:"💪", titel:"Trainingsfleiss",  text:"100 Elfmeter geschossen", ok: x => x.e.schuesse >= 100},
+];
+function abzeichenDaten(){
+  return {serie: lies(KEY_BESUCH, {serie:0}).serie || 0, fav: fav.size, st: lies(KEY_STAT, {}),
+          q: Object.assign({tage:0, perfekt:0, serie:0}, lies(KEY_QUIZ, {}).stat || {}),
+          e: Object.assign({best:0, tore:0, schuesse:0}, lies(KEY_ELFER, {}))};
+}
+function pruefeAbzeichen(){
+  const hat = lies(KEY_ABZ, {}), x = abzeichenDaten();
+  const neu = ABZEICHEN.filter(a => !hat[a.id] && a.ok(x));
+  if (!neu.length) return;
+  for (const a of neu) hat[a.id] = heute();
+  schreib(KEY_ABZ, hat);
+  neu.slice(0, 2).forEach((a, i) => setTimeout(() => { toast({kopf:`🏅 Neues Abzeichen: ${a.emo} ${a.titel}`, text:a.text + "! Schau es dir in der Arena an.", fav:true}); konfetti(); }, 300 + i * 1200));
+}
+
+/* ---- Arena ---- */
+let arenaWahl = "quiz";
+function arena(){
+  const hat = lies(KEY_ABZ, {});
+  return `<div class="leiste">
+    <button class="chip${arenaWahl === "quiz" ? " aktiv" : ""}" data-arena="quiz"><span>🧠 Quiz des Tages</span></button>
+    <button class="chip${arenaWahl === "elfer" ? " aktiv" : ""}" data-arena="elfer"><span>⚽ Elfmeter</span></button>
+    <button class="chip${arenaWahl === "abz" ? " aktiv" : ""}" data-arena="abz"><span>🏅 Abzeichen ${Object.keys(hat).length}/${ABZEICHEN.length}</span></button>
+  </div><div id="arena"></div>`;
+}
+function arenaFuellen(){
+  const el = document.getElementById("arena");
+  if (!el) return;
+  if (arenaWahl === "quiz") quizZeigen(el);
+  else if (arenaWahl === "elfer") elferZeigen(el);
+  else abzeichenZeigen(el);
+}
+
+/* ---- Quiz des Tages ---- */
+async function quizZeigen(el){
+  el.innerHTML = `<div class="quiz-karte">Lade das Quiz …</div>`;
+  const q = await lade("quiz.json");
+  if (!q.fragen || !q.fragen.length){ el.innerHTML = `<div class="quiz-karte">Heute gibt es noch kein Quiz. Schau später wieder vorbei!</div>`; return; }
+  const zustand = lies(KEY_QUIZ, {});
+  if (zustand.datum !== q.datum){ zustand.datum = q.datum; zustand.antworten = []; }
+  const a = zustand.antworten, n = q.fragen.length;
+  const fort = `<div class="quiz-fort">${q.fragen.map((f, i) => `<i class="${i < a.length ? (a[i] === f.r ? "ok" : "falsch") : i === a.length ? "jetzt" : ""}"></i>`).join("")}</div>`;
+  if (a.length >= n){
+    const richtig = q.fragen.filter((f, i) => a[i] === f.r).length;
+    const stat = Object.assign({tage:0, perfekt:0, serie:0}, zustand.stat || {});
+    el.innerHTML = `<div class="quiz-karte quiz-ende">${fort}<div class="punkte">${richtig}/${n}</div>
+      <p style="font-size:18px;font-weight:800">${richtig === n ? "Perfekt! Du bist ein echter Fussball-Profi! 🏆" : richtig >= 3 ? "Stark gemacht! 💪" : "Gut gekämpft! Morgen klappt es noch besser."}</p>
+      <p class="quiz-info">Quiz-Serie: <b>${stat.serie} ${stat.serie === 1 ? "Tag" : "Tage"}</b> in Folge · Morgen gibt es 5 neue Fragen.</p>
+      <div style="text-align:left;margin-top:14px">${q.fragen.map((f, i) => `<div class="bzeile"><span>${a[i] === f.r ? "✅" : "❌"} ${esc(f.frage)}</span><span><b>${esc(f.antworten[f.r])}</b></span></div>`).join("")}</div></div>
+      <p class="quelle">Die Fragen werden jede Nacht automatisch aus den echten Resultaten und Tabellen gebaut (Quellen wie bei den Resultaten und Tabellen).</p>`;
+    return;
+  }
+  const f = q.fragen[a.length];
+  el.innerHTML = `<div class="quiz-karte">${fort}<div class="liga-n" style="color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase">Frage ${a.length + 1} von ${n}</div>
+    <div class="quiz-frage">${esc(f.frage)}</div>
+    <div class="quiz-antw">${f.antworten.map((x, i) => `<button data-antwort="${i}">${esc(x)}</button>`).join("")}</div><div id="quiz-weiter"></div></div>`;
+  el.querySelectorAll("[data-antwort]").forEach(b => b.onclick = () => {
+    const wahl = +b.dataset.antwort, ok = wahl === f.r;
+    el.querySelectorAll("[data-antwort]").forEach(x => { x.disabled = true; if (+x.dataset.antwort === f.r) x.classList.add("richtig"); });
+    if (!ok) b.classList.add("falsch"); else konfetti(b);
+    a.push(wahl);
+    if (a.length >= n){
+      const stat = Object.assign({tage:0, perfekt:0, serie:0, letzter:null}, zustand.stat || {});
+      const gestern = tagVon(Date.parse(q.datum + "T12:00:00Z")/1000 - 86400);
+      stat.serie = stat.letzter === gestern ? stat.serie + 1 : stat.letzter === q.datum ? stat.serie : 1;
+      if (stat.letzter !== q.datum) stat.tage++;
+      if (q.fragen.every((x, i) => a[i] === x.r)) stat.perfekt++;
+      stat.letzter = q.datum; zustand.stat = stat;
+    }
+    schreib(KEY_QUIZ, zustand);
+    document.getElementById("quiz-weiter").innerHTML = `<div class="quiz-info">${ok ? "✅ <b>Richtig!</b>" : "❌ <b>Leider falsch.</b>"} ${esc(f.info)}</div>
+      <button class="gross-knopf" id="weiter"><span>${a.length >= n ? "Zum Ergebnis" : "Nächste Frage"} ▶</span></button>`;
+    document.getElementById("weiter").onclick = () => { pruefeAbzeichen(); quizZeigen(el); };
+  });
+}
+
+/* ---- Elfmeter-Minispiel (eigene Idee: Ecke wählen, im richtigen Moment schiessen) ---- */
+let elfer = null;
+function elferZeigen(el){
+  const rek = Object.assign({best:0, tore:0, schuesse:0}, lies(KEY_ELFER, {}));
+  elfer = {serie:0, ziel:null, laeuft:false, zeiger:0, richtung:1, raf:0, letzte:[]};
+  el.innerHTML = `<div class="elfer-box">
+    <div class="elfer-feld" id="feld">
+      <div class="tor-rahmen"><div class="zonen">${[0,1,2,3,4,5].map(z => `<button data-zone="${z}" aria-label="Ecke ${z + 1}"></button>`).join("")}</div></div>
+      <div class="goalie" id="goalie">🧤</div>
+      <div class="ball" id="ball">⚽</div>
+      <div class="elfer-text" id="etext"></div>
+    </div>
+    <div id="elfer-hilfe" class="quiz-info">1. Tippe auf eine Ecke im Tor. 2. Drücke «Schiessen», wenn der Zeiger im grünen Feld ist.</div>
+    <div class="kraft" id="kraft"><div class="gruen" id="gruen"></div><div class="zeiger" id="zeiger"></div></div>
+    <button class="gross-knopf" id="schuss" disabled><span>⚽ Schiessen</span></button>
+    <div class="elfer-stand"><span>Serie: <b id="serie">0</b></span><span>Rekord: <b id="rekord">${rek.best}</b></span></div>
+  </div>
+  <p class="quelle">Jeder Treffer macht es schwerer: Der Torhüter lernt dazu und das grüne Feld wird kleiner.</p>`;
+  const gruen = () => { const breite = Math.max(10, 34 - elfer.serie * 1.6); return {von: 50 - breite/2, bis: 50 + breite/2}; };
+  const zeigeGruen = () => { const g = gruen(); Object.assign(document.getElementById("gruen").style, {left: g.von + "%", width: (g.bis - g.von) + "%"}); };
+  zeigeGruen();
+  const tempo = () => 0.9 + elfer.serie * 0.12;
+  const lauf = () => {
+    if (!document.getElementById("zeiger")) return;
+    elfer.zeiger += elfer.richtung * tempo();
+    if (elfer.zeiger >= 100 || elfer.zeiger <= 0){ elfer.richtung *= -1; elfer.zeiger = Math.max(0, Math.min(100, elfer.zeiger)); }
+    document.getElementById("zeiger").style.left = `calc(${elfer.zeiger}% - 2px)`;
+    elfer.raf = requestAnimationFrame(lauf);
+  };
+  cancelAnimationFrame(elfer.raf); elfer.raf = requestAnimationFrame(lauf);
+  const pos = z => { const feld = document.getElementById("feld").getBoundingClientRect(), r = document.querySelector(`[data-zone="${z}"]`).getBoundingClientRect();
+    return {x: r.left + r.width/2 - (feld.left + feld.width/2), y: r.top + r.height/2 - feld.top}; };
+  el.querySelectorAll("[data-zone]").forEach(b => b.onclick = () => {
+    if (elfer.laeuft) return;
+    el.querySelectorAll("[data-zone]").forEach(x => x.classList.toggle("ziel", x === b));
+    elfer.ziel = +b.dataset.zone;
+    document.getElementById("schuss").disabled = false;
+  });
+  const text = (t, farbe) => { const e = document.getElementById("etext"); e.textContent = t; e.style.color = farbe; e.classList.add("zeigen"); };
+  document.getElementById("schuss").onclick = () => {
+    if (elfer.ziel === null || elfer.laeuft) return;
+    elfer.laeuft = true;
+    document.getElementById("schuss").disabled = true;
+    const g = gruen(), z = elfer.zeiger, mitte = (g.von + g.bis) / 2, halb = (g.bis - g.von) / 2;
+    const genau = z >= g.von && z <= g.bis;
+    // Ausserhalb des gruenen Felds: je weiter weg, desto eher daneben
+    const daneben = !genau && Math.random() < Math.min(1, (Math.abs(z - mitte) - halb) / 22 + 0.35);
+    // Torhueter: rät, lernt aber die Lieblingsecken (je hoeher die Serie, desto schlauer)
+    const schlau = Math.min(0.55, 0.12 + elfer.serie * 0.03);
+    const haeufig = elfer.letzte.length ? [...elfer.letzte].sort((a, b) => elfer.letzte.filter(x => x === b).length - elfer.letzte.filter(x => x === a).length)[0] : null;
+    const keeper = haeufig !== null && Math.random() < schlau ? haeufig : Math.floor(Math.random() * 6);
+    elfer.letzte = [...elfer.letzte, elfer.ziel].slice(-6);
+    const pk = pos(keeper), pb = pos(elfer.ziel);
+    const ballY = pb.y - document.getElementById("feld").getBoundingClientRect().height + 48 + 15;
+    const mitteSchuss = Math.abs(pb.x) < 30;   // Schuss in die Mitte geht ueber die Latte, sonst neben den Pfosten
+    const ballX = daneben && !mitteSchuss ? pb.x + (pb.x >= 0 ? 75 : -75) : pb.x;
+    document.getElementById("goalie").style.transform = `translate(${pk.x}px, ${pk.y - 113}px) rotate(${pk.x > 10 ? 25 : pk.x < -10 ? -25 : 0}deg)`;
+    const ball = document.getElementById("ball");
+    const ueberLatte = 22 - 15 - (document.getElementById("feld").getBoundingClientRect().height - 48 - 15) - 30;
+    ball.style.transform = `translate(${ballX}px, ${daneben ? (mitteSchuss ? ueberLatte : ballY - 40) : ballY}px)`; ball.style.fontSize = "20px";
+    const rek = Object.assign({best:0, tore:0, schuesse:0}, lies(KEY_ELFER, {}));
+    rek.schuesse++;
+    setTimeout(() => {
+      const gehalten = !daneben && keeper === elfer.ziel;
+      if (daneben) text("Daneben!", "#ff8fb3");
+      else if (gehalten) text("Gehalten!", "#ffd23f");
+      else { text("Toooor!", "#c6ff00"); konfetti(document.getElementById("feld")); elfer.serie++; rek.tore++; }
+      rek.best = Math.max(rek.best, elfer.serie);
+      schreib(KEY_ELFER, rek);
+      document.getElementById("serie").textContent = elfer.serie;
+      document.getElementById("rekord").textContent = rek.best;
+      const vorbei = daneben || gehalten;
+      if (vorbei) document.getElementById("elfer-hilfe").innerHTML = `Serie vorbei: <b>${elfer.serie}</b> ${elfer.serie === 1 ? "Treffer" : "Treffer"} in Folge. Wähle eine Ecke für eine neue Serie!`;
+      setTimeout(() => {
+        if (vorbei) elfer.serie = 0;
+        document.getElementById("serie").textContent = elfer.serie;
+        ball.style.transition = "none"; ball.style.transform = ""; ball.style.fontSize = "";
+        document.getElementById("goalie").style.transform = "";
+        document.getElementById("etext").classList.remove("zeigen");
+        el.querySelectorAll("[data-zone]").forEach(x => x.classList.remove("ziel"));
+        elfer.ziel = null; elfer.laeuft = false; zeigeGruen();
+        requestAnimationFrame(() => { ball.style.transition = ""; });
+        pruefeAbzeichen();
+      }, 1300);
+    }, 480);
+  };
+}
+
+/* ---- Abzeichen-Album ---- */
+function abzeichenZeigen(el){
+  const hat = lies(KEY_ABZ, {});
+  const datum = d => new Intl.DateTimeFormat("de-CH",{day:"numeric",month:"numeric",year:"numeric"}).format(new Date(d + "T12:00:00"));
+  el.innerHTML = `<div class="abz-kopf"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🏅 ${Object.keys(hat).length} von ${ABZEICHEN.length} Abzeichen</b>
+    <div class="quiz-info">Abzeichen bekommst du fürs Vorbeischauen, fürs Quiz, im Elfmeter-Spiel und fürs Entdecken von Teams und Tabellen. Sie werden nur in deinem Browser gespeichert. Weitere Abzeichen gibt es im Tippspiel.</div></div>
+    <div class="abz-gitter">${ABZEICHEN.map(a => `<div class="abz${hat[a.id] ? (hat[a.id] === heute() ? " neu" : "") : " zu"}"><div class="emo">${hat[a.id] ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}${hat[a.id] ? `<br>✓ ${datum(hat[a.id])}` : ""}</small></div>`).join("")}</div>`;
 }
 
 /* ---- Bedienung ---- */
@@ -610,18 +854,20 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-fav]");
   if (f){ e.stopPropagation(); const id = +f.dataset.fav;
     if (fav.has(id)) fav.delete(id); else { fav.add(id); konfetti(f); }
-    schreib(KEY_FAV, [...fav]); zeichne(); return; }
+    schreib(KEY_FAV, [...fav]); pruefeAbzeichen(); if (!e.target.closest(".brief-hg")) zeichne(); return; }
   const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
-  const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; zeichne(); return; }
+  const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
+  const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
   const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }
 });
 document.addEventListener("keydown", e => {
   if (e.target.id === "suche") return;
-  const reihe = ["resultate","spielplan","tabellen","meine"];
-  if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : 3)) % 4]; zeichne(); }
+  if (e.target.closest && e.target.closest(".elfer-box")) return;
+  const reihe = ["resultate","spielplan","tabellen","meine","arena"];
+  if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : reihe.length - 1)) % reihe.length]; zeichne(); }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".zeile[role=button]")){ e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("input", e => { if (e.target.id === "suche"){ suche = e.target.value.trim(); zeichne(); } });
@@ -727,6 +973,7 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b><span id="live-stand"></span>`;
   warnung(d);
   serie(); zeichne(); news();
+  setTimeout(pruefeAbzeichen, 4000);
   holeLive();
   setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && liveMoeglich()) holeLive(); });

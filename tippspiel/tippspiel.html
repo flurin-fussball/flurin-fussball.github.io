@@ -89,6 +89,12 @@ tr.ich td{background:rgba(255,46,136,.12)}
 .benutzer .nm{flex:1;font-weight:800}
 .pw{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:2px dashed var(--gold);padding:10px;font-size:18px;margin-top:8px;word-break:break-all}
 footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+.abz-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.abz{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);padding:14px 10px;text-align:center}
+.abz .emo{font-size:38px;line-height:1.1}
+.abz b{display:block;margin-top:6px;font-size:14px;text-transform:uppercase;font-style:italic}
+.abz small{display:block;opacity:.7;font-size:12px;margin-top:4px;line-height:1.35}
+.abz.zu{opacity:.45}.abz.zu .emo{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -193,7 +199,7 @@ function passwortSeite(pflicht){
 
 /* ---- Navigation ---- */
 function nav(){
-  const tabs = [["tippen","Tippen"],["resultate","Meine Punkte"],["rangliste","🏆 Rangliste"],["konto","Konto"]];
+  const tabs = [["tippen","Tippen"],["resultate","Meine Punkte"],["rangliste","🏆 Rangliste"],["abzeichen","🏅 Abzeichen"],["konto","Konto"]];
   if (ICH.admin) tabs.push(["admin","Admin"]);
   $("#nav").hidden = false;
   $("#nav").innerHTML = tabs.map(([k,t]) => `<button class="tab${k === tab ? " aktiv" : ""}" data-tab="${k}"><span>${t}</span></button>`).join("");
@@ -209,6 +215,7 @@ async function zeige(){
     if (tab === "tippen") await tippen(el);
     else if (tab === "resultate") await resultate(el);
     else if (tab === "rangliste") await rangliste(el);
+    else if (tab === "abzeichen") await abzeichen(el);
     else if (tab === "konto") passwortSeite(false);
     else if (tab === "admin") await admin(el);
   } catch (x) {
@@ -289,6 +296,14 @@ async function rangliste(el){
       ${r.woche.liste.length ? `<table>${r.woche.liste.map((x, i) => `<tr class="${x.name === ICH.name ? "ich" : ""}"><td>${i+1}.</td><td class="n">${esc(x.name)}</td><td class="p">${x.pkt}</td></tr>`).join("")}</table>` : `<p class="hinweis">Diese Woche gibt es noch keine Punkte.</p>`}
     </div>
     ${r.sieger.length ? `<div class="karte"><h2>🏆 Wochensieger</h2>${r.sieger.map(s => `<div class="benutzer"><span class="nm">KW ${+s.kw.split("-W")[1]}: ${s.namen.map(esc).join(", ")}</span><span>${s.pkt} Pkt</span></div>`).join("")}</div>` : ""}`;
+}
+
+/* ---- Abzeichen ---- */
+async function abzeichen(el){
+  const r = await api("abzeichen"), n = r.abzeichen.filter(a => a.hat).length;
+  el.innerHTML = `<div class="karte"><h2>🏅 ${n} von ${r.abzeichen.length} Abzeichen</h2>
+    <p class="hinweis">Bis jetzt: ${r.stand.tipps} Tipps, ${r.stand.exakt} genau getroffen, ${r.stand.punkte} Punkte, längste Serie ${r.stand.serie}, ${r.stand.siege} ${r.stand.siege === 1 ? "Wochensieg" : "Wochensiege"}. Weitere Abzeichen gibt es auf der Resultate-Seite in der Arena.</p>
+    <div class="abz-gitter">${r.abzeichen.map(a => `<div class="abz${a.hat ? "" : " zu"}"><div class="emo">${a.hat ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}</small></div>`).join("")}</div></div>`;
 }
 
 /* ---- Admin ---- */
