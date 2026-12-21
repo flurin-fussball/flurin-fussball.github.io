@@ -44,6 +44,7 @@ input[type=text],input[type=password]{width:100%;background:var(--bg);border:2px
 input:focus{border-color:var(--cyan)}
 .knopf{border:0;padding:12px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;background:var(--lime);color:#0a0f1f;
   transform:skewX(var(--skew));margin-top:14px}
+.knopf.zweit{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.35)}
 .knopf>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
 .knopf.klein{padding:7px 12px;font-size:12px;margin-top:0;background:#26336a;color:#fff}
 .knopf.rot{background:#5a1630;color:#ffb3c9}
@@ -110,7 +111,7 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:v
   <nav id="nav" hidden></nav>
   <main id="inhalt"><div class="karte">Lade …</div></main>
   <footer>
-    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden nur Spitzname, Passwort (nur als unlesbarer Code) und Tipps, auf einem privaten Rechner in der Schweiz. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
+    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden nur Spitzname, Passwort (nur als unlesbarer Code), Tipps und, wer die Arena verbindet, der Arena-Stand, auf einem privaten Rechner in der Schweiz. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
     <br>Punkte: genau richtig 4 · richtige Tordifferenz 3 · richtiger Sieger 2. Tippen geht bis zum Anpfiff.
   </footer>
 </div>
@@ -216,7 +217,7 @@ async function zeige(){
     else if (tab === "resultate") await resultate(el);
     else if (tab === "rangliste") await rangliste(el);
     else if (tab === "abzeichen") await abzeichen(el);
-    else if (tab === "konto") passwortSeite(false);
+    else if (tab === "konto"){ passwortSeite(false); await arenaKonto(); }
     else if (tab === "admin") await admin(el);
   } catch (x) {
     if (x.code === 401) return loginSeite();
@@ -298,6 +299,38 @@ async function rangliste(el){
     ${r.sieger.length ? `<div class="karte"><h2>🏆 Wochensieger</h2>${r.sieger.map(s => `<div class="benutzer"><span class="nm">KW ${+s.kw.split("-W")[1]}: ${s.namen.map(esc).join(", ")}</span><span>${s.pkt} Pkt</span></div>`).join("")}</div>` : ""}`;
 }
 
+/* ---- Arena der Resultate-Seite mit dem Konto verbinden ---- */
+function arenaVerbinden(){
+  nav();
+  $("#inhalt").innerHTML = `<div class="karte"><h2>🎮 Arena verbinden</h2>
+    <p>Sollen Quiz, Elfmeter-Rekord und Abzeichen der Arena auf diesem Gerät im Konto <b>${esc(ICH.name)}</b> gespeichert werden?</p>
+    <p class="hinweis">Dann bleibt dein Stand erhalten, auch auf einem anderen Handy oder wenn der Browser-Speicher gelöscht wird. Was auf diesem Gerät schon gesammelt ist, kommt dazu. Bist du nicht ${esc(ICH.name)}? Dann melde dich zuerst ab und mit deinem eigenen Namen an.</p>
+    <button class="knopf" id="ja"><span>Ja, verbinden</span></button>
+    <button class="knopf zweit" id="nein" style="margin-left:10px"><span>Abbrechen</span></button>
+    <div class="meldung f" id="m"></div></div>`;
+  $("#nein").onclick = () => { history.replaceState(null, "", location.pathname); zeige(); };
+  $("#ja").onclick = async () => {
+    try {
+      const r = await api("arena/verbinden", {});
+      location.href = r.ziel + "#arena=" + encodeURIComponent(r.schluessel) + "&name=" + encodeURIComponent(r.name);
+    } catch (x) { $("#m").textContent = x.message; }
+  };
+}
+async function arenaKonto(){
+  const r = await api("arena/geraete");
+  const el = document.createElement("div");
+  el.className = "karte";
+  el.innerHTML = `<h2>🎮 Arena</h2>
+    <p class="hinweis">${r.geraete ? `Die Arena der Resultate-Seite ist auf ${r.geraete} ${r.geraete === 1 ? "Gerät" : "Geräten"} mit deinem Konto verbunden. Dein Stand ist im Konto gespeichert.` : "Die Arena ist noch mit keinem Gerät verbunden. Verbinden kannst du sie in der Arena auf der Resultate-Seite."}</p>
+    ${r.geraete ? `<button class="knopf zweit" id="trennen"><span>Alle Geräte trennen</span></button><div class="meldung" id="tm"></div>` : ""}`;
+  $("#inhalt").appendChild(el);
+  const t = el.querySelector("#trennen");
+  if (t) t.onclick = async () => {
+    if (!confirm("Alle Geräte von der Arena trennen? Dein gespeicherter Stand bleibt im Konto.")) return;
+    await api("arena/trennen", {}); el.querySelector("#tm").className = "meldung ok"; el.querySelector("#tm").textContent = "Getrennt."; t.remove();
+  };
+}
+
 /* ---- Abzeichen ---- */
 async function abzeichen(el){
   const r = await api("abzeichen"), n = r.abzeichen.filter(a => a.hat).length;
@@ -348,6 +381,7 @@ async function start(){
   try { ICH = await api("ich"); }
   catch (x) { return loginSeite(x.code === 401 ? "" : x.message); }
   if (ICH.muss_wechseln){ nav(); $("#nav").hidden = true; return passwortSeite(true); }
+  if (location.hash === "#arena-verbinden") return arenaVerbinden();
   zeige();
 }
 start();

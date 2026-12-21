@@ -302,6 +302,14 @@ footer p{margin:0 0 8px}
 .radio details p{margin:6px 0 0;line-height:1.5;color:#dfe6ff}
 .ansage{border:0;background:transparent;cursor:pointer;font-size:16px;padding:0 4px;vertical-align:middle}
 .ansage.laeuft{filter:drop-shadow(0 0 6px var(--lime))}
+
+/* ---------- Arena mit Konto ---------- */
+.konto-leiste{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:14px;padding:10px 12px;margin:4px 0 10px;
+  border:1px solid var(--line);background:var(--panel)}
+.konto-leiste.lokal{border-color:var(--gold);background:rgba(255,210,63,.08)}
+.konto-leiste a,.konto-leiste button{font:inherit;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;cursor:pointer;text-decoration:none}
+.konto-leiste a{background:var(--lime);color:#0a0f1f}
+.konto-leiste button{background:transparent;color:var(--muted);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -336,7 +344,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind; sonst ein farbiger Kreis.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie) wird dort beim Konto gespeichert, sonst bleibt er nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
 </div>
@@ -355,7 +363,8 @@ const offen = new Set();              // offene Spielkarten
 const offeneLaender = new Set();
 
 const lies = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
-const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const ARENA_KEYS = new Set(["ff_abzeichen", "ff_quiz", "ff_elfer", "ff_stats", "ff_besuche"]);
+const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (ARENA_KEYS.has(k)) abgleichPlanen(); };
 let fav = new Set(lies(KEY_FAV, []));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -708,11 +717,72 @@ function pruefeAbzeichen(){
   neu.slice(0, 2).forEach((a, i) => setTimeout(() => { toast({kopf:`🏅 Neues Abzeichen: ${a.emo} ${a.titel}`, text:a.text + "! Schau es dir in der Arena an.", fav:true}); konfetti(); }, 300 + i * 1200));
 }
 
+/* ---- Arena beim Tippspiel-Konto speichern ---- */
+const KEY_KONTO = "ff_arena_konto";
+var abgleichTimer = null, abgleichLaeuft = false, abgleichNochmals = false;
+function abgleichPlanen(){
+  if (!lies("ff_arena_konto", null)) return;   // Literal: kann vor der Konstanten aufgerufen werden
+  clearTimeout(abgleichTimer); abgleichTimer = setTimeout(abgleichen, 1500);
+}
+function arenaVerbindungAusLink(){
+  const m = location.hash.match(/^#arena=([A-Za-z0-9_\-]{30,80})(?:&name=([^&]*))?$/);
+  if (!m) return;
+  let name = ""; try { name = decodeURIComponent(m[2] || ""); } catch {}
+  localStorage.setItem(KEY_KONTO, JSON.stringify({schluessel: m[1], name, neu: true}));
+  history.replaceState(null, "", location.pathname + location.search);
+  tab = "arena"; arenaWahl = "abz";
+}
+async function abgleichen(){
+  const konto = lies(KEY_KONTO, null);
+  if (!konto || !konto.schluessel) return;
+  if (abgleichLaeuft){ abgleichNochmals = true; return; }
+  abgleichLaeuft = true;
+  try {
+    const stand = {abz: lies(KEY_ABZ, {}), quiz: lies(KEY_QUIZ, {}), elfer: lies(KEY_ELFER, {}), stats: lies(KEY_STAT, {}), besuch: lies(KEY_BESUCH, {})};
+    const r = await fetch(TIPP + "/api/arena", {method: "POST", cache: "no-store",
+      headers: {"Authorization": "Bearer " + konto.schluessel, "Content-Type": "application/json"}, body: JSON.stringify(stand)});
+    if (r.status === 401){
+      localStorage.removeItem(KEY_KONTO);
+      toast({kopf: "☁️ Arena getrennt", text: "Die Verbindung zum Tippspiel-Konto gilt nicht mehr. Du kannst sie in der Arena neu herstellen."});
+      if (tab === "arena") zeichne();
+      return;
+    }
+    if (!r.ok) return;
+    const j = await r.json(), st = j.stand || {};
+    const roh = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };   // ohne neuen Abgleich
+    roh(KEY_ABZ, st.abz || {}); roh(KEY_QUIZ, st.quiz || {}); roh(KEY_ELFER, st.elfer || {}); roh(KEY_STAT, st.stats || {}); roh(KEY_BESUCH, st.besuch || {});
+    const warNeu = konto.neu;
+    roh(KEY_KONTO, {schluessel: konto.schluessel, name: j.name});
+    const b = st.besuch || {}, el = document.getElementById("streak");
+    if (el && b.serie) el.innerHTML = `<span class="zahl">🔥 ${b.serie}</span>${b.serie === 1 ? "Tag" : "Tage"} in Folge`;
+    if (warNeu){
+      toast({kopf: "☁️ Verbunden!", text: `Dein Arena-Stand wird jetzt im Konto ${j.name} gespeichert. So geht nichts mehr verloren.`, fav: true});
+      konfetti();
+    }
+    pruefeAbzeichen();
+    if (tab === "arena" && (warNeu || arenaWahl === "abz")) zeichne();
+  } catch {} finally {
+    abgleichLaeuft = false;
+    if (abgleichNochmals){ abgleichNochmals = false; abgleichPlanen(); }
+  }
+}
+function arenaTrennen(){
+  const konto = lies(KEY_KONTO, null);
+  if (!konto) return;
+  if (!confirm(`Arena auf diesem Gerät vom Konto ${konto.name} trennen?\n\nDein Stand bleibt im Konto gespeichert. Auf diesem Gerät beginnt die Arena danach bei null, bis sich jemand verbindet.`)) return;
+  clearTimeout(abgleichTimer);
+  for (const k of [KEY_KONTO, ...ARENA_KEYS]) localStorage.removeItem(k);
+  serie(); zeichne();
+}
+
 /* ---- Arena ---- */
 let arenaWahl = "quiz";
 function arena(){
-  const hat = lies(KEY_ABZ, {});
-  return `<div class="leiste">
+  const hat = lies(KEY_ABZ, {}), konto = lies(KEY_KONTO, null);
+  const leiste = konto && konto.schluessel
+    ? `<div class="konto-leiste"><span>☁️ Gespeichert im Konto <b>${esc(konto.name || "")}</b></span><button data-arena-trennen>Trennen</button></div>`
+    : `<div class="konto-leiste lokal"><span>⚠️ Dein Stand ist nur auf diesem Gerät gespeichert.</span><a href="${TIPP}/#arena-verbinden">Mit Tippspiel-Konto verbinden</a></div>`;
+  return leiste + `<div class="leiste">
     <button class="chip${arenaWahl === "quiz" ? " aktiv" : ""}" data-arena="quiz"><span>🧠 Quiz des Tages</span></button>
     <button class="chip${arenaWahl === "elfer" ? " aktiv" : ""}" data-arena="elfer"><span>⚽ Elfmeter</span></button>
     <button class="chip${arenaWahl === "abz" ? " aktiv" : ""}" data-arena="abz"><span>🏅 Abzeichen ${Object.keys(hat).length}/${ABZEICHEN.length}</span></button>
@@ -862,7 +932,7 @@ function abzeichenZeigen(el){
   const hat = lies(KEY_ABZ, {});
   const datum = d => new Intl.DateTimeFormat("de-CH",{day:"numeric",month:"numeric",year:"numeric"}).format(new Date(d + "T12:00:00"));
   el.innerHTML = `<div class="abz-kopf"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🏅 ${Object.keys(hat).length} von ${ABZEICHEN.length} Abzeichen</b>
-    <div class="quiz-info">Abzeichen bekommst du fürs Vorbeischauen, fürs Quiz, im Elfmeter-Spiel und fürs Entdecken von Teams und Tabellen. Sie werden nur in deinem Browser gespeichert. Weitere Abzeichen gibt es im Tippspiel.</div></div>
+    <div class="quiz-info">Abzeichen bekommst du fürs Vorbeischauen, fürs Quiz, im Elfmeter-Spiel und fürs Entdecken von Teams und Tabellen. ${lies(KEY_KONTO, null) ? "Sie sind in deinem Tippspiel-Konto gespeichert und auf jedem verbundenen Gerät gleich." : "Ohne Verbindung zum Tippspiel-Konto liegen sie nur in diesem Browser."} Weitere Abzeichen gibt es im Tippspiel.</div></div>
     <div class="abz-gitter">${ABZEICHEN.map(a => `<div class="abz${hat[a.id] ? (hat[a.id] === heute() ? " neu" : "") : " zu"}"><div class="emo">${hat[a.id] ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}${hat[a.id] ? `<br>✓ ${datum(hat[a.id])}` : ""}</small></div>`).join("")}</div>`;
 }
 
@@ -911,6 +981,7 @@ document.addEventListener("click", e => {
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
+  if (e.target.closest("[data-arena-trennen]")){ arenaTrennen(); return; }
   const au = e.target.closest("[data-ansage],[data-radio]");
   if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
@@ -1026,7 +1097,10 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
   document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b><span id="live-stand"></span>`;
   warnung(d);
+  arenaVerbindungAusLink();
   serie(); zeichne(); news();
+  abgleichen();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
   setTimeout(pruefeAbzeichen, 4000);
   holeLive(); holeAudio();
   setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);

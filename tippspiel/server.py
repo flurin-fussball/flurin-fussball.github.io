@@ -74,6 +74,11 @@ def schema():
             tk TEXT NOT NULL, h INTEGER NOT NULL, a INTEGER NOT NULL, zeit INTEGER,
             PRIMARY KEY(benutzer_id, tk));
         CREATE TABLE IF NOT EXISTS sperre(schluessel TEXT PRIMARY KEY, anzahl INTEGER, bis INTEGER);
+        CREATE TABLE IF NOT EXISTS arena_schluessel(
+            hash TEXT PRIMARY KEY, benutzer_id INTEGER NOT NULL REFERENCES benutzer(id) ON DELETE CASCADE,
+            erstellt INTEGER, benutzt INTEGER);
+        CREATE TABLE IF NOT EXISTS arena(
+            benutzer_id INTEGER PRIMARY KEY REFERENCES benutzer(id) ON DELETE CASCADE, daten TEXT, zeit INTEGER);
         """)
     os.chmod(DB, 0o600)
 
@@ -132,6 +137,88 @@ def punkte(th, ta, gh, ga):
     if (th > ta) - (th < ta) == (gh > ga) - (gh < ga):
         return 2
     return 0
+
+
+# ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
+_DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _zahl(x, hoch=10 ** 6):
+    try:
+        return max(0, min(hoch, int(x)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _datum(x):
+    return x if isinstance(x, str) and _DATUM.fullmatch(x) else None
+
+
+def arena_sauber(d):
+    """Nur bekannte Felder mit gueltigen Werten (der Stand kommt aus dem Browser)."""
+    d = d if isinstance(d, dict) else {}
+    abz = d.get("abz") if isinstance(d.get("abz"), dict) else {}
+    abz = {k: _datum(v) for k, v in list(abz.items())[:60] if re.fullmatch(r"[a-z0-9]{1,12}", str(k)) and _datum(v)}
+    e = d.get("elfer") if isinstance(d.get("elfer"), dict) else {}
+    elfer = {k: _zahl(e.get(k)) for k in ("best", "tore", "schuesse")}
+    st = d.get("stats") if isinstance(d.get("stats"), dict) else {}
+    tabs = st.get("tabellen") if isinstance(st.get("tabellen"), list) else []
+    stats = {k: _zahl(st.get(k)) for k in ("steckbriefe", "live", "radio", "ansagen")}
+    stats["tabellen"] = sorted({str(t)[:8] for t in tabs[:80] if re.fullmatch(r"\d{1,6}", str(t))})
+    b = d.get("besuch") if isinstance(d.get("besuch"), dict) else {}
+    besuch = {"letzter": _datum(b.get("letzter")), "serie": _zahl(b.get("serie"), 100000)}
+    q = d.get("quiz") if isinstance(d.get("quiz"), dict) else {}
+    qs = q.get("stat") if isinstance(q.get("stat"), dict) else {}
+    antw = q.get("antworten") if isinstance(q.get("antworten"), list) else []
+    quiz = {"datum": _datum(q.get("datum")), "antworten": [_zahl(a, 9) for a in antw[:10]],
+            "stat": {"tage": _zahl(qs.get("tage")), "perfekt": _zahl(qs.get("perfekt")), "serie": _zahl(qs.get("serie")),
+                     "letzter": _datum(qs.get("letzter"))}}
+    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz}
+
+
+def _folgetag(frueher, spaeter):
+    try:
+        return dt.date.fromisoformat(spaeter) - dt.date.fromisoformat(frueher) == dt.timedelta(days=1)
+    except (TypeError, ValueError):
+        return False
+
+
+def _serie_mischen(x, y, feld="serie"):
+    """Serie aus zwei Geraeten: am selben Tag das Maximum, am Folgetag weitergezaehlt."""
+    if (x["letzter"] or "") == (y["letzter"] or ""):
+        return x["letzter"], max(x[feld], y[feld])
+    neu, alt = (x, y) if (x["letzter"] or "") > (y["letzter"] or "") else (y, x)
+    if _folgetag(alt["letzter"], neu["letzter"]):
+        return neu["letzter"], max(neu[feld], alt[feld] + 1)
+    return neu["letzter"], neu[feld]
+
+
+def arena_mischen(a, b):
+    """Zwei Staende zusammenfuehren, ohne dass etwas verloren geht."""
+    a, b = arena_sauber(a), arena_sauber(b)
+    abz = dict(b["abz"])
+    for k, v in a["abz"].items():
+        abz[k] = min(v, abz[k]) if k in abz else v
+    elfer = {k: max(a["elfer"][k], b["elfer"][k]) for k in a["elfer"]}
+    stats = {k: max(a["stats"][k], b["stats"][k]) for k in ("steckbriefe", "live", "radio", "ansagen")}
+    stats["tabellen"] = sorted(set(a["stats"]["tabellen"]) | set(b["stats"]["tabellen"]))
+    letzter, serie = _serie_mischen(a["besuch"], b["besuch"])
+    besuch = {"letzter": letzter, "serie": serie}
+    qa, qb = a["quiz"], b["quiz"]
+    if (qa["datum"] or "") == (qb["datum"] or ""):
+        tag = qa if len(qa["antworten"]) >= len(qb["antworten"]) else qb
+    else:
+        tag = qa if (qa["datum"] or "") > (qb["datum"] or "") else qb
+    sa, sb = qa["stat"], qb["stat"]
+    letzter, serie = _serie_mischen(sa, sb)
+    if (sa["letzter"] or "") == (sb["letzter"] or ""):
+        tage = max(sa["tage"], sb["tage"])
+    else:
+        neuer, alter = (sa, sb) if (sa["letzter"] or "") > (sb["letzter"] or "") else (sb, sa)
+        tage = max(neuer["tage"], alter["tage"] + 1 if alter["letzter"] else 0)
+    stat = {"tage": tage, "perfekt": max(sa["perfekt"], sb["perfekt"]), "serie": serie, "letzter": letzter}
+    quiz = {"datum": tag["datum"], "antworten": tag["antworten"], "stat": stat}
+    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz}
 
 
 def woche(t):
@@ -214,6 +301,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.verteilen("POST")
 
+    def do_OPTIONS(self):  # Vorabfrage des Browsers fuer /api/arena (Hauptseite auf GitHub Pages)
+        if urlparse(self.path).path != "/api/arena":
+            return self.senden(404, {"fehler": "Nicht gefunden."})
+        self.send_response(204)
+        for k, v in self.arena_cors() + [("Access-Control-Allow-Methods", "POST"),
+                                         ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
+                                         ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")]:
+            self.send_header(k, v)
+        self.end_headers()
+
     def verteilen(self, methode):
         pfad = urlparse(self.path).path
         try:
@@ -236,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/kalender/([a-z0-9 ]{2,60})\.ics", unquote(pfad)) if methode == "GET" else None
             if m:
                 return self.kalender(m.group(1))
+            if methode == "POST" and pfad == "/api/arena":
+                return self.arena_abgleich()
             if not pfad.startswith("/api/"):
                 raise Fehler(404, "Nicht gefunden.")
             if methode == "POST" and self.headers.get("X-Tippspiel") != "1":
@@ -324,6 +423,64 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(teil)
+
+    # ---- Arena: Stand der Hauptseite beim Konto speichern (Schluessel pro Geraet statt Cookie)
+    def arena_cors(self):
+        return [("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")]
+
+    def arena_abgleich(self):
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:].strip() if auth.startswith("Bearer ") else ""
+        if not re.fullmatch(r"[A-Za-z0-9_\-]{30,80}", token):
+            return self.senden(401, {"fehler": "Nicht verbunden."}, extra=self.arena_cors())
+        th = hashlib.sha256(token.encode()).hexdigest()
+        with _lock, db() as c:
+            r = c.execute("""SELECT b.id, b.name FROM arena_schluessel a JOIN benutzer b ON b.id=a.benutzer_id
+                             WHERE a.hash=?""", (th,)).fetchone()
+            if not r:
+                return self.senden(401, {"fehler": "Nicht verbunden."}, extra=self.arena_cors())
+            try:
+                neu = self.json_body()
+            except Fehler as e:
+                return self.senden(e.code, {"fehler": e.text}, extra=self.arena_cors())
+            alt = c.execute("SELECT daten FROM arena WHERE benutzer_id=?", (r["id"],)).fetchone()
+            try:
+                alt = json.loads(alt["daten"]) if alt else {}
+            except ValueError:
+                alt = {}
+            stand = arena_mischen(alt, neu)
+            c.execute("""INSERT INTO arena(benutzer_id, daten, zeit) VALUES(?,?,?)
+                         ON CONFLICT(benutzer_id) DO UPDATE SET daten=excluded.daten, zeit=excluded.zeit""",
+                      (r["id"], json.dumps(stand, separators=(",", ":")), int(time.time())))
+            c.execute("UPDATE arena_schluessel SET benutzt=? WHERE hash=?", (int(time.time()), th))
+        self.senden(200, {"name": r["name"], "stand": stand}, extra=self.arena_cors())
+
+    def api_POST_arena_verbinden(self):
+        """Angemeldetes Konto erzeugt einen Schluessel fuer die Arena auf diesem Geraet."""
+        ich = self.benutzer()
+        if ich["muss_wechseln"]:
+            raise Fehler(403, "Bitte zuerst ein eigenes Passwort wählen.")
+        token = secrets.token_urlsafe(32)
+        with _lock, db() as c:
+            c.execute("INSERT INTO arena_schluessel VALUES(?,?,?,?)",
+                      (hashlib.sha256(token.encode()).hexdigest(), ich["id"], int(time.time()), int(time.time())))
+            # hoechstens 10 Geraete pro Konto, die aeltesten fallen weg
+            c.execute("""DELETE FROM arena_schluessel WHERE benutzer_id=? AND hash NOT IN
+                         (SELECT hash FROM arena_schluessel WHERE benutzer_id=? ORDER BY benutzt DESC LIMIT 10)""",
+                      (ich["id"], ich["id"]))
+        self.senden(200, {"schluessel": token, "name": ich["name"], "ziel": SEITE + "/"})
+
+    def api_POST_arena_trennen(self):
+        ich = self.benutzer()
+        with db() as c:
+            n = c.execute("DELETE FROM arena_schluessel WHERE benutzer_id=?", (ich["id"],)).rowcount
+        self.senden(200, {"getrennt": n})
+
+    def api_GET_arena_geraete(self):
+        ich = self.benutzer()
+        with db() as c:
+            n = c.execute("SELECT COUNT(*) FROM arena_schluessel WHERE benutzer_id=?", (ich["id"],)).fetchone()[0]
+        self.senden(200, {"geraete": n})
 
     # ---- Oeffentlich: Kalender-Abo fuer ein Team (iCalendar)
     def kalender(self, team):
@@ -600,6 +757,7 @@ class Handler(BaseHTTPRequestHandler):
         with db() as c:
             n = c.execute("UPDATE benutzer SET hash=?, salz=?, muss_wechseln=1 WHERE id=?", (h, s, bid)).rowcount
             c.execute("DELETE FROM sitzung WHERE benutzer_id=?", (bid,))
+            c.execute("DELETE FROM arena_schluessel WHERE benutzer_id=?", (bid,))
         if not n:
             raise Fehler(404, "Benutzer nicht gefunden.")
         self.senden(200, {"startpasswort": pw})
