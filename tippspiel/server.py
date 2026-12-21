@@ -242,8 +242,10 @@ class Handler(BaseHTTPRequestHandler):
     def sperre_pruefen(self, schluessel):
         with db() as c:
             r = c.execute("SELECT * FROM sperre WHERE schluessel=?", (schluessel,)).fetchone()
-        if r and r["anzahl"] >= 5 and r["bis"] > time.time():
-            raise Fehler(429, "Zu viele Versuche. Warte ein paar Minuten.")
+        # Pro Name 5 Versuche; pro Internetanschluss 20 (eine Familie teilt sich oft einen Anschluss)
+        grenze = 20 if schluessel.startswith("ip:") else 5
+        if r and r["anzahl"] >= grenze and r["bis"] > time.time():
+            raise Fehler(429, "Zu viele falsche Versuche. Bitte 10 Minuten warten.")
 
     def sperre_zaehlen(self, schluessel, ok):
         with db() as c:
