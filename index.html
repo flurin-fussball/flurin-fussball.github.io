@@ -2,19 +2,552 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<meta name="robots" content="noindex">
 <title>Flurin Fussball</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <style>
-  body { margin:0; font-family: -apple-system, system-ui, sans-serif; background:#0b6b3a; color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; }
-  main { padding:24px; max-width:480px; }
-  h1 { font-size:2rem; margin:0 0 12px; }
-  p { font-size:1.1rem; line-height:1.5; margin:0; }
+:root{
+  --bg:#070b1a; --panel:#0f1630; --panel2:#151f42; --line:#25315f;
+  --text:#eef2ff; --muted:#8e9bc7;
+  --lime:#c6ff00; --cyan:#00e5ff; --pink:#ff2e88; --gold:#ffd23f;
+  --skew:-12deg;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(0,229,255,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(198,255,0,.10), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 22px),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
+  min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+
+/* ---------- Kopf ---------- */
+header{padding:18px 0 8px;display:flex;align-items:center;gap:14px}
+.logo{
+  width:54px;height:54px;flex:none;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(135deg,var(--lime),var(--cyan));
+  clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);
+  box-shadow:0 0 24px rgba(198,255,0,.45);
+}
+.titel h1{
+  margin:0;font-size:clamp(24px,6vw,38px);font-weight:900;font-style:italic;
+  text-transform:uppercase;letter-spacing:.02em;line-height:1;
+  background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.titel .stand{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.titel .stand b{color:var(--lime)}
+.streak{margin-left:auto;text-align:right;font-weight:900;font-style:italic;text-transform:uppercase;font-size:12px;color:var(--muted)}
+.streak .zahl{display:block;font-size:22px;color:var(--gold);text-shadow:0 0 12px rgba(255,210,63,.6)}
+
+/* ---------- Menue-Tabs ---------- */
+nav.tabs{
+  position:sticky;top:0;z-index:20;margin:8px -14px 0;padding:10px 14px;
+  background:linear-gradient(var(--bg) 70%,transparent);
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;
+}
+nav.tabs::-webkit-scrollbar{display:none}
+.knopf-hint{flex:none;font-size:11px;font-weight:900;padding:3px 7px;border-radius:6px;background:#1e2850;color:var(--muted)}
+.tab{
+  flex:none;border:0;padding:11px 18px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:14px;
+  background:var(--panel2);transform:skewX(var(--skew));transition:.15s;color:var(--muted);
+  border-bottom:3px solid transparent;
+}
+.tab > span{display:inline-block;transform:skewX(calc(var(--skew) * -1))}
+.tab:hover{color:#fff;background:#1d2a5a}
+.tab.aktiv{background:var(--lime);color:#0a0f1f;box-shadow:0 0 22px rgba(198,255,0,.55)}
+
+/* ---------- Leisten ---------- */
+.leiste{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px;align-items:center}
+.chip{
+  border:2px solid var(--line);background:transparent;padding:8px 14px;font-weight:800;font-size:13px;
+  text-transform:uppercase;letter-spacing:.08em;transform:skewX(var(--skew));color:var(--muted);
+}
+.chip > span{display:inline-block;transform:skewX(calc(var(--skew) * -1))}
+.chip.aktiv{border-color:var(--cyan);color:#fff;box-shadow:inset 0 0 0 1px var(--cyan),0 0 14px rgba(0,229,255,.35)}
+.suche{
+  flex:1 1 180px;min-width:0;background:var(--panel);border:2px solid var(--line);color:#fff;
+  padding:9px 12px;font-size:15px;border-radius:0;outline:none;
+}
+.suche:focus{border-color:var(--cyan)}
+
+/* ---------- Liga-Block ---------- */
+.liga{margin:18px 0 8px}
+.liga-kopf{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;width:100%;border:0;text-align:left;
+  background:linear-gradient(90deg,#1b2652,transparent);border-left:4px solid var(--cyan);
+  font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.05em;
+}
+.liga-kopf .fl{font-size:20px;font-style:normal}
+.liga-kopf .land{color:var(--muted);font-size:12px;font-weight:700;margin-left:auto;letter-spacing:.1em}
+.liga.top .liga-kopf{border-left-color:var(--lime)}
+.land-liste .liga-kopf{background:var(--panel);margin-top:6px}
+.land-liste .liga{margin:0}
+.pfeil{transition:.2s;color:var(--muted)}
+.offen > .liga-kopf .pfeil{transform:rotate(90deg)}
+
+/* ---------- Spielkarte ---------- */
+.spiel{
+  position:relative;margin:6px 0;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:transform .12s, border-color .12s;
+}
+.spiel:hover{border-color:#3a4a8a;transform:translateY(-1px)}
+.spiel.fav{border-color:var(--gold)}
+.spiel .zeile{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 10px 10px;width:100%;background:none;border:0;text-align:left}
+.team{display:flex;align-items:center;gap:8px;min-width:0}
+.team.gast{flex-direction:row-reverse;text-align:right}
+.team .name{font-weight:800;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.team.sieger .name{color:#fff}
+.team.verlierer .name{color:var(--muted)}
+.wappen{
+  flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  border:2px solid rgba(255,255,255,.25);
+}
+.stern{border:0;background:none;font-size:17px;padding:2px;color:#4a578d;line-height:1;flex:none}
+.stern.an{color:var(--gold);text-shadow:0 0 10px rgba(255,210,63,.8)}
+.resultat{text-align:center;min-width:86px}
+.resultat .zahl{font-size:28px;font-weight:900;font-style:italic;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.resultat .zeit{font-size:22px;font-weight:900;color:var(--cyan)}
+.status{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;margin-top:2px;background:#202b58;color:var(--muted)}
+.status.live{background:var(--pink);color:#fff;animation:puls 1.2s infinite}
+.status.schluss{background:#1c3b2a;color:#7dffa8}
+@keyframes puls{50%{opacity:.55}}
+.elfer{font-size:11px;color:var(--muted)}
+.tore{display:none;padding:0 14px 12px;border-top:1px dashed var(--line);margin:0 10px}
+.spiel.offen .tore{display:block}
+.tor{display:grid;grid-template-columns:1fr 46px 1fr;gap:6px;padding:7px 0 0;font-size:14px;align-items:start}
+.tor .min{text-align:center;font-weight:900;color:var(--lime);font-style:italic}
+.tor .wer{font-weight:700}
+.tor .vl{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.tor .art{font-size:11px;color:var(--pink);font-weight:800;text-transform:uppercase}
+.tor .re{text-align:right}
+.keine{color:var(--muted);font-size:13px;padding-top:8px;text-align:center}
+.mehr{position:absolute;right:16px;bottom:2px;font-size:10px;color:var(--muted);letter-spacing:.1em}
+
+/* ---------- Leer / Gesperrt ---------- */
+.leer,.gesperrt{text-align:center;padding:44px 16px;color:var(--muted)}
+.gesperrt{
+  margin:22px 0;border:2px dashed #3a4a8a;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 10px,transparent 10px 20px);
+}
+.gesperrt .gross{font-size:46px}
+.gesperrt h2{color:#fff;font-style:italic;text-transform:uppercase;font-weight:900;margin:8px 0}
+
+/* ---------- Tabelle ---------- */
+table.tab-l{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}
+.tab-l th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:right;padding:6px 4px}
+.tab-l td{padding:7px 4px;text-align:right;border-bottom:1px solid #1a2348;font-variant-numeric:tabular-nums}
+.tab-l td.t,.tab-l th.t{text-align:left}
+.tab-l td.p{font-weight:900;color:var(--lime)}
+.tab-l tr.fav td{background:rgba(255,210,63,.08)}
+.tab-l .rang{display:inline-block;width:24px;text-align:center;font-weight:900}
+
+/* ---------- News-Popups ---------- */
+#news{position:fixed;z-index:50;left:0;right:0;top:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 10px}
+.toast{
+  pointer-events:auto;width:min(420px,100%);background:linear-gradient(135deg,#1b2652,#0f1630);
+  border:2px solid var(--cyan);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 24px rgba(0,229,255,.35);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  padding:12px 14px;animation:rein .45s cubic-bezier(.2,1.4,.4,1) both;
+}
+.toast.fav{border-color:var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 28px rgba(255,210,63,.55)}
+.toast.weg{animation:raus .3s ease-in forwards}
+.toast .kopf{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--lime);text-transform:uppercase}
+.toast.fav .kopf{color:var(--gold)}
+.toast .inhalt{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:800}
+.toast .inhalt .sc{font-size:22px;font-style:italic;font-weight:900;margin:0 4px;white-space:nowrap}
+.toast .inhalt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast .inhalt .nm.r{text-align:right}
+.toast .knoepfe{display:flex;gap:8px;margin-top:10px}
+.toast .knoepfe button{flex:1;border:0;padding:8px;font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:#26336a}
+.toast .knoepfe button.haupt{background:var(--lime);color:#0a0f1f}
+@keyframes rein{from{transform:translateY(-30px) scale(.9);opacity:0}}
+@keyframes raus{to{transform:translateX(120%);opacity:0}}
+#konfetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+/* ---------- Fuss ---------- */
+footer{margin:40px 0 24px;padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+footer h3{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#c3cbef;margin:0 0 6px}
+footer p{margin:0 0 8px}
+
+@media (max-width:520px){
+  .spiel .zeile{align-items:start;padding:12px 6px 18px}
+  .team,.team.gast{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:". w s" "n n n";justify-items:center;text-align:center;gap:4px 2px}
+  .team .wappen{grid-area:w}
+  .team .stern{grid-area:s;justify-self:start;font-size:15px}
+  .team .name{grid-area:n;font-size:13px;-webkit-line-clamp:3;word-break:break-word;hyphens:auto}
+  .wappen{width:34px;height:34px;font-size:10px}
+  .resultat{min-width:70px;padding-top:4px}
+  .resultat .zahl{font-size:24px}
+  .knopf-hint{display:none}
+  .tab{padding:10px 14px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>⚽ Flurin Fussball</h1>
-  <p>Hier erscheinen bald die Resultate. Die Seite ist im Aufbau.</p>
-</main>
+<canvas id="konfetti"></canvas>
+<div id="news" aria-live="polite"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">⚽</div>
+    <div class="titel">
+      <h1>Flurin Fussball</h1>
+      <div class="stand" id="stand">Lade Daten …</div>
+    </div>
+    <div class="streak" id="streak" title="So viele Tage in Folge warst du da"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <span class="knopf-hint">LB</span>
+    <button class="tab aktiv" data-tab="resultate"><span>Resultate</span></button>
+    <button class="tab" data-tab="spielplan"><span>Spielplan</span></button>
+    <button class="tab" data-tab="tabellen"><span>Tabellen</span></button>
+    <button class="tab" data-tab="meine"><span>★ Meine Teams</span></button>
+    <span class="knopf-hint">RB</span>
+  </nav>
+
+  <main id="inhalt"></main>
+
+  <footer>
+    <h3>Hinweis</h3>
+    <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
+    <p>Daten: API-Football (api-sports.io). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen von Vereinen, Wettbewerben und Marken gehören ihren Inhabern. Die farbigen Kreise sind keine offiziellen Wappen.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const TZ = "Europe/Zurich";
+const FERTIG = new Set(["FT","AET","PEN"]);
+const LIVE = new Set(["1H","HT","2H","ET","BT","P","LIVE","INT","SUSP"]);
+const KEY_FAV = "ff_favoriten", KEY_SEEN = "ff_gesehen", KEY_BESUCH = "ff_besuche";
+
+let D = null;                         // daten.json
+let tab = "resultate", tagWahl = null, ansicht = "top", suche = "";
+const offen = new Set();              // offene Spielkarten
+const offeneLaender = new Set();
+
+const lies = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let fav = new Set(lies(KEY_FAV, []));
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tagVon = t => new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t*1000));
+const zeitVon = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(t*1000));
+const heute = () => tagVon(Date.now()/1000);
+function tagName(iso){
+  const h = heute();
+  const diff = Math.round((Date.parse(iso) - Date.parse(h)) / 864e5);
+  if (diff === 0) return "Heute";
+  if (diff === -1) return "Gestern";
+  if (diff === 1) return "Morgen";
+  return new Intl.DateTimeFormat("de-CH",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}).format(new Date(iso));
+}
+
+/* ---- Farbkreise statt Wappen ---- */
+function hash(s){ let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function kuerzel(name){
+  const w = name.replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x => x && !/^(FC|SC|AC|AS|SV|VfB|VfL|CF|CD|SS|US|RC|FK|SK|BSC|TSG|1\.?|CA|SE|AFC|Club|de|del|la|le)$/i.test(x));
+  const t = w.length ? w : name.split(/\s+/);
+  if (t.length === 1) return t[0].slice(0,3).toUpperCase();
+  return (t[0][0] + t[1][0] + (t[2] ? t[2][0] : "")).toUpperCase();
+}
+function wappen(name){
+  const h = hash(name), a = h % 360, b = (a + 40 + (h >> 8) % 140) % 360;
+  return `<span class="wappen" style="background:linear-gradient(135deg,hsl(${a} 75% 45%) 50%,hsl(${b} 70% 35%) 50%)">${esc(kuerzel(name))}</span>`;
+}
+function flagge(code){
+  if (!code) return "🌍";
+  if (code === "gb-eng") return "🏴󠁧󠁢󠁥󠁮󠁧󠁿";
+  if (code === "gb-sct") return "🏴󠁧󠁢󠁳󠁣󠁴󠁿";
+  if (code === "gb-wls") return "🏴󠁧󠁢󠁷󠁬󠁳󠁿";
+  if (/^[a-z]{2}$/.test(code)) return String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1A5 + c.charCodeAt(0)));
+  return "🌍";
+}
+const ligaName = id => (D.ligen[id] || {}).n || "Liga";
+const regionen = (() => { try { return new Intl.DisplayNames(["de-CH"], {type:"region"}); } catch { return null; } })();
+const SONDER = {"gb-eng":"England","gb-sct":"Schottland","gb-wls":"Wales","gb-nir":"Nordirland"};
+function landName(L){
+  const c = (L.f || "").toLowerCase();
+  if (SONDER[c]) return SONDER[c];
+  if (L.c === "World") return "Welt";
+  if (regionen && /^[a-z]{2}$/.test(c)) { try { return regionen.of(c.toUpperCase()); } catch {} }
+  return L.c || "";
+}
+const istTop = id => D.top.includes(id);
+const istFav = s => fav.has(s.hi) || fav.has(s.ai);
+
+/* ---- Spielkarte ---- */
+function statusHtml(s){
+  if (FERTIG.has(s.s)) return `<span class="status schluss">${s.s === "PEN" ? "n. Penaltys" : s.s === "AET" ? "n. Verl." : "Schluss"}</span>`;
+  if (LIVE.has(s.s)) return `<span class="status live">${s.s === "HT" ? "Pause" : "Live " + (s.m ?? "") + "'"}</span>`;
+  const map = {PST:"Verschoben",CANC:"Abgesagt",ABD:"Abgebrochen",AWD:"Am grünen Tisch",WO:"Forfait",TBD:"Zeit offen"};
+  return `<span class="status">${map[s.s] || (tagVon(s.t) === heute() ? "Anpfiff" : tagName(tagVon(s.t)))}</span>`;
+}
+function karte(s){
+  const gespielt = s.gh !== null && s.gh !== undefined;
+  const mitte = gespielt
+    ? `<div class="zahl">${s.gh}:${s.ga}</div>${s.ph != null ? `<div class="elfer">Penaltys ${s.ph}:${s.pa}</div>` : ""}`
+    : `<div class="zeit">${zeitVon(s.t)}</div>`;
+  const hS = gespielt && FERTIG.has(s.s) ? (s.gh > s.ga || (s.ph ?? 0) > (s.pa ?? 0) ? "sieger" : s.gh < s.ga || (s.ph ?? 0) < (s.pa ?? 0) ? "verlierer" : "") : "";
+  const aS = hS === "sieger" ? "verlierer" : hS === "verlierer" ? "sieger" : "";
+  const tore = D.tore[s.id];
+  const hatDetails = tore !== undefined && FERTIG.has(s.s);
+  let det = "";
+  if (hatDetails){
+    det = tore.length ? tore.map(t => {
+      const min = t.min + (t.plus ? "+" + t.plus : "") + "'";
+      const txt = `<span class="wer">⚽ ${esc(t.wer)}</span>${t.art ? ` <span class="art">${esc(t.art)}</span>` : ""}${t.vorlage ? `<span class="vl">Vorlage: ${esc(t.vorlage)}</span>` : ""}`;
+      return t.seite === "h"
+        ? `<div class="tor"><div>${txt}</div><div class="min">${min}</div><div></div></div>`
+        : `<div class="tor"><div></div><div class="min">${min}</div><div class="re">${txt}</div></div>`;
+    }).join("") : `<div class="keine">Keine Tore. 0:0!</div>`;
+  }
+  return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
+    <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
+      <div class="team ${hS}">${sternKnopf(s.hi)}${wappen(s.h)}<span class="name">${esc(s.h)}</span></div>
+      <div class="resultat">${mitte}<div>${statusHtml(s)}</div></div>
+      <div class="team gast ${aS}">${sternKnopf(s.ai)}${wappen(s.a)}<span class="name">${esc(s.a)}</span></div>
+    </div>
+    ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
+  </div>`;
+}
+const sternKnopf = id => `<button class="stern${fav.has(id) ? " an" : ""}" data-fav="${id}" aria-label="Lieblingsteam">${fav.has(id) ? "★" : "☆"}</button>`;
+
+function ligaBlock(lid, spiele, {klappbar = false} = {}){
+  const L = D.ligen[lid] || {};
+  const auf = !klappbar || offeneLaender.has(String(lid));
+  return `<section class="liga${istTop(+lid) ? " top" : ""}${klappbar && auf ? " offen" : ""}">
+    <button class="liga-kopf" ${klappbar ? `data-land="${lid}"` : "disabled"}>
+      <span class="fl">${flagge(L.f)}</span><span>${esc(L.n)}</span>
+      <span class="land">${esc(landName(L))}${klappbar ? ` · ${spiele.length} <span class="pfeil">▶</span>` : ""}</span>
+    </button>
+    ${auf ? spiele.map(karte).join("") : ""}
+  </section>`;
+}
+function gruppiere(spiele){
+  const m = new Map();
+  for (const s of spiele){ if (!m.has(s.l)) m.set(s.l, []); m.get(s.l).push(s); }
+  return m;
+}
+function sortiereLigen(ids){
+  return [...ids].sort((a, b) => {
+    const ta = D.top.indexOf(a), tb = D.top.indexOf(b);
+    if (ta >= 0 || tb >= 0) return (ta < 0 ? 99 : ta) - (tb < 0 ? 99 : tb);
+    const la = D.ligen[a] || {}, lb = D.ligen[b] || {};
+    return landName(la).localeCompare(landName(lb), "de") || (la.n || "").localeCompare(lb.n || "", "de");
+  });
+}
+function passtSuche(s){
+  if (!suche) return true;
+  const q = suche.toLowerCase(), L = D.ligen[s.l] || {};
+  return [s.h, s.a, L.n, L.c, landName(L)].some(x => (x || "").toLowerCase().includes(q));
+}
+
+/* ---- Ansichten ---- */
+function tageMitSpielen(nurKommend){
+  const set = new Set(D.spiele.filter(s => !nurKommend || (!FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3)).map(s => tagVon(s.t)));
+  return [...set].sort();
+}
+function resultate(){
+  const tage = tageMitSpielen(false).filter(t => t <= heute());
+  if (!tage.length) return `<div class="leer">Noch keine Spiele geladen.</div>`;
+  if (!tagWahl || !tage.includes(tagWahl)) tagWahl = tage.includes(heute()) ? heute() : tage[tage.length - 1];
+  const spiele = D.spiele.filter(s => tagVon(s.t) === tagWahl && passtSuche(s));
+  const top = spiele.filter(s => istTop(s.l) || istFav(s));
+  const liste = suche ? spiele : ansicht === "top" ? top : spiele;
+  const g = gruppiere(liste);
+  let html = `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
+    <div class="leiste">
+      <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
+      <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
+      <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}">
+    </div>`;
+  if (!liste.length) return html + `<div class="leer">${suche ? "Nichts gefunden." : "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!"}</div>`;
+  const ids = sortiereLigen(g.keys());
+  if (ansicht === "alle" && !suche){
+    const topIds = ids.filter(i => istTop(i)), rest = ids.filter(i => !istTop(i));
+    html += topIds.map(i => ligaBlock(i, g.get(i))).join("");
+    html += `<div class="land-liste">${rest.map(i => ligaBlock(i, g.get(i), {klappbar:true})).join("")}</div>`;
+  } else {
+    html += ids.map(i => ligaBlock(i, g.get(i))).join("");
+  }
+  return html;
+}
+function spielplan(){
+  const kommend = D.spiele.filter(s => !FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3 && (istTop(s.l) || istFav(s)) && passtSuche(s));
+  let html = `<div class="leiste"><input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(suche)}"></div>`;
+  if (!kommend.length) html += `<div class="leer">Gerade sind keine kommenden Spiele der Top-Ligen geladen.</div>`;
+  const proTag = new Map();
+  for (const s of kommend){ const t = tagVon(s.t); if (!proTag.has(t)) proTag.set(t, []); proTag.get(t).push(s); }
+  for (const [t, liste] of [...proTag].sort()){
+    html += `<h2 style="font-style:italic;text-transform:uppercase;margin:22px 0 4px;color:var(--cyan)">${tagName(t)}</h2>`;
+    const g = gruppiere(liste);
+    html += sortiereLigen(g.keys()).map(i => ligaBlock(i, g.get(i))).join("");
+  }
+  if (D.plan !== "pro") html += gesperrt("Die ganze nächste Woche", "Im Moment siehst du Spiele bis morgen. Bald kommen alle Spiele der nächsten 7 Tage dazu.");
+  return html;
+}
+function tabellen(){
+  const ids = Object.keys(D.tabellen || {});
+  if (!ids.length) return gesperrt("Tabellen", "Dieses Level ist noch gesperrt. Bald siehst du hier die Tabellen aller Ligen.");
+  return sortiereLigen(ids.map(Number)).map(lid => {
+    const T = D.tabellen[lid], L = D.ligen[lid] || {};
+    return `<section class="liga top"><div class="liga-kopf"><span class="fl">${flagge(L.f)}</span><span>${esc(L.n || "Liga " + lid)}</span><span class="land">Saison ${T.saison}</span></div>
+      ${T.gruppen.map(g => `${g[0] && g[0].gruppe && T.gruppen.length > 1 ? `<div style="margin:10px 0 0;color:var(--muted);font-weight:800">${esc(g[0].gruppe)}</div>` : ""}
+      <table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr>
+      ${g.map(r => `<tr class="${fav.has(r.id) ? "fav" : ""}"><td><span class="rang">${r.rang}</span></td><td class="t">${esc(r.team)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.td > 0 ? "+" : ""}${r.td}</td><td class="p">${r.pkt}</td></tr>`).join("")}
+      </table>`).join("")}</section>`;
+  }).join("");
+}
+function meine(){
+  if (!fav.size) return `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel auf den Stern neben dem Team.</p></div>`;
+  const liste = D.spiele.filter(istFav).sort((a, b) => b.t - a.t);
+  if (!liste.length) return `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
+  return liste.map(karte).join("");
+}
+function gesperrt(titel, text){
+  return `<div class="gesperrt"><div class="gross">🔒</div><h2>${esc(titel)}</h2><p>${esc(text)}</p></div>`;
+}
+
+function zeichne(){
+  const el = document.getElementById("inhalt");
+  const fokus = document.activeElement && document.activeElement.id === "suche";
+  el.innerHTML = {resultate, spielplan, tabellen, meine}[tab]();
+  if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
+}
+
+/* ---- Bedienung ---- */
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fav]");
+  if (f){ e.stopPropagation(); const id = +f.dataset.fav;
+    if (fav.has(id)) fav.delete(id); else { fav.add(id); konfetti(f); }
+    schreib(KEY_FAV, [...fav]); zeichne(); return; }
+  const t = e.target.closest(".tab"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
+  const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
+  const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
+  const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
+  const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "suche") return;
+  const reihe = ["resultate","spielplan","tabellen","meine"];
+  if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : 3)) % 4]; zeichne(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".zeile[role=button]")){ e.preventDefault(); e.target.click(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "suche"){ suche = e.target.value.trim(); zeichne(); } });
+
+/* ---- Besuchs-Serie ---- */
+function serie(){
+  const b = lies(KEY_BESUCH, {letzter:null, serie:0});
+  const h = heute();
+  if (b.letzter !== h){
+    const gestern = tagVon(Date.now()/1000 - 86400);
+    b.serie = b.letzter === gestern ? b.serie + 1 : 1;
+    b.letzter = h; schreib(KEY_BESUCH, b);
+  }
+  document.getElementById("streak").innerHTML = `<span class="zahl">🔥 ${b.serie}</span>${b.serie === 1 ? "Tag" : "Tage"} in Folge`;
+}
+
+/* ---- News: neu seit dem letzten Besuch ---- */
+function news(){
+  const gesehen = lies(KEY_SEEN, null);
+  const relevant = D.spiele.filter(s => FERTIG.has(s.s) && (istTop(s.l) || istFav(s)));
+  const sig = s => `${s.gh}:${s.ga}`;
+  const neu = gesehen ? relevant.filter(s => gesehen[s.id] !== sig(s)) : [];
+  const jetzt = {}; for (const s of relevant) jetzt[s.id] = sig(s);
+  if (gesehen) for (const [k, v] of Object.entries(gesehen)) if (!(k in jetzt) && Object.keys(jetzt).length < 4000) jetzt[k] = v;
+  schreib(KEY_SEEN, jetzt);
+
+  if (!gesehen){
+    toast({kopf:"Willkommen im Stadion!", text:"Tippe auf ☆ bei einem Team. Dann siehst du seine Resultate zuerst, sobald du wieder vorbeikommst.", fav:false});
+    return;
+  }
+  if (!neu.length) return;
+  neu.sort((a, b) => (istFav(b) - istFav(a)) || (D.top.indexOf(a.l) - D.top.indexOf(b.l)) || (b.t - a.t));
+  const MAX = neu.length > 3 ? 2 : 3;
+  const zeigen = neu.slice(0, MAX);
+  zeigen.forEach((s, i) => setTimeout(() => {
+    toast({spiel:s, fav:istFav(s)});
+    if (istFav(s)) konfetti();
+  }, 500 + i * 900));
+  if (neu.length > MAX) setTimeout(() => toast({kopf:`+${neu.length - MAX} weitere neue Resultate`, text:"Schau sie dir unter «Resultate» an.", fav:false}), 500 + MAX * 900);
+}
+function toast({spiel, kopf, text, fav}){
+  const box = document.getElementById("news");
+  const el = document.createElement("div");
+  el.className = "toast" + (fav ? " fav" : "");
+  if (spiel){
+    const tor = (D.tore[spiel.id] || [])[(D.tore[spiel.id] || []).length - 1];
+    el.innerHTML = `<div class="kopf">${fav ? "★ Dein Team · " : "⚽ Neu · "}${esc(ligaName(spiel.l))}</div>
+      <div class="inhalt"><span class="nm">${esc(spiel.h)}</span><span class="sc">${spiel.gh}:${spiel.ga}</span><span class="nm r">${esc(spiel.a)}</span></div>
+      ${tor ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">Letztes Tor: ${esc(tor.wer)} ${tor.min}'${tor.vorlage ? ", Vorlage " + esc(tor.vorlage) : ""}</div>` : ""}
+      <div class="knoepfe"><button class="haupt" data-zeige="${spiel.id}">Ansehen</button><button data-zu>OK</button></div>`;
+  } else {
+    el.innerHTML = `<div class="kopf">${esc(kopf)}</div><div style="margin-top:6px;font-size:14px">${esc(text)}</div><div class="knoepfe"><button class="haupt" data-zu>Los geht's</button></div>`;
+  }
+  box.appendChild(el);
+  const weg = () => { el.classList.add("weg"); setTimeout(() => el.remove(), 320); };
+  el.addEventListener("click", e => {
+    const z = e.target.closest("[data-zeige]");
+    if (z){
+      const s = D.spiele.find(x => x.id === +z.dataset.zeige);
+      tab = "resultate"; tagWahl = tagVon(s.t); ansicht = istTop(s.l) || istFav(s) ? "top" : "alle"; suche = "";
+      offen.add(s.id); zeichne();
+      setTimeout(() => { const k = document.querySelector(`.spiel[data-id="${s.id}"]`); if (k) k.scrollIntoView({behavior:"smooth", block:"center"}); }, 50);
+      weg();
+    } else if (e.target.closest("[data-zu]")) weg();
+  });
+  setTimeout(weg, spiel ? 9000 : 14000);
+}
+
+/* ---- Konfetti ---- */
+const cv = document.getElementById("konfetti"), cx = cv.getContext("2d");
+let teile = [], laeuft = false;
+function konfetti(von){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const r = von ? von.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/4, width:0, height:0};
+  const x0 = r.left + r.width/2, y0 = r.top + r.height/2;
+  const farben = ["#c6ff00","#00e5ff","#ff2e88","#ffd23f","#ffffff"];
+  for (let i = 0; i < 90; i++) teile.push({x:x0, y:y0, vx:(Math.random()-.5)*14, vy:Math.random()*-12-2, g:.35, s:4+Math.random()*5, f:farben[i%5], r:Math.random()*6, vr:(Math.random()-.5)*.4, life:90});
+  if (!laeuft){ laeuft = true; requestAnimationFrame(schritt); }
+}
+function schritt(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  teile = teile.filter(p => p.life-- > 0 && p.y < cv.height + 20);
+  for (const p of teile){ p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= .98; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.f; cx.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); cx.restore(); }
+  if (teile.length) requestAnimationFrame(schritt); else { laeuft = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ---- Start ---- */
+fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
+  D = d;
+  const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
+  document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b>`;
+  serie(); zeichne(); news();
+}).catch(() => {
+  document.getElementById("stand").textContent = "Daten konnten nicht geladen werden.";
+  document.getElementById("inhalt").innerHTML = `<div class="leer">Hoppla, die Daten fehlen gerade. Versuch es später nochmals.</div>`;
+});
+})();
+</script>
 </body>
 </html>
