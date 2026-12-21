@@ -515,7 +515,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie) wird dort beim Konto gespeichert, sonst bleibt er nur im Browser.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
 </div>
@@ -535,7 +535,15 @@ const offeneLaender = new Set();
 
 const lies = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
 const ARENA_KEYS = new Set(["ff_abzeichen", "ff_quiz", "ff_elfer", "ff_stats", "ff_besuche"]);
-const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (ARENA_KEYS.has(k)) abgleichPlanen(); };
+const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (ARENA_KEYS.has(k) || k === "ff_favoriten" || k === "ff_ligen") abgleichPlanen(); };
+// Wann ein Lieblingsteam (f) oder eine Liga (p) an- oder abgewählt wurde: Zeit > 0 an, < 0 entfernt (für den Konto-Abgleich)
+const KEY_ZEITEN = "ff_sync_zeiten";
+function zeitMerken(art, schluessel, an){
+  const z = lies(KEY_ZEITEN, {}), t = Date.now();
+  z[art] = z[art] || {};
+  for (const k of schluessel) z[art][k] = an ? t : -t;
+  try { localStorage.setItem(KEY_ZEITEN, JSON.stringify(z)); } catch {}
+}
 let fav = new Set(lies(KEY_FAV, []));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -684,6 +692,7 @@ function favUmschalten(id, name){
     fav.delete(favK(name));
     for (const s of D.spiele){ if (s.hi && teamKey(s.h) === k) fav.delete(s.hi); if (s.ai && teamKey(s.a) === k) fav.delete(s.ai); }
   } else fav.add(favK(name));
+  zeitMerken("f", [favK(name)], !an);
   schreib(KEY_FAV, [...fav]);
   return !an;
 }
@@ -728,7 +737,7 @@ function karte(s){
 const sternKnopf = (id, name) => { const an = istFavTeam(id, name);
   return `<button class="stern${an ? " an" : ""}" data-fav="${esc(name)}" data-fav-id="${id ?? ""}" aria-label="Lieblingsteam">${an ? "★" : "☆"}</button>`; };
 
-/* ---- Angepinnte Ligen (nur im eigenen Browser gespeichert) ---- */
+/* ---- Angepinnte Ligen (im Browser, mit verbundenem Tippspiel-Konto auch dort) ---- */
 const KEY_LIGEN = "ff_ligen";
 let ligaPins = lies(KEY_LIGEN, []).map(String);
 // Tabellen der Nationalteams gehoeren zu diesen Wettbewerben bei den Resultaten
@@ -740,8 +749,11 @@ const tabelleGepinnt = tid => ligaPins.includes(String(tid)) || ligaPins.include
 function pinUmschalten(id, art){
   id = String(id);
   const an = art === "tabelle" ? tabelleGepinnt(id) : ligaGepinnt(id);
-  if (an) ligaPins = ligaPins.filter(p => p !== id && p !== spielLiga(id) && spielLiga(p) !== id);
-  else ligaPins.push(id);
+  if (an){
+    const weg = ligaPins.filter(p => p === id || p === spielLiga(id) || spielLiga(p) === id);
+    ligaPins = ligaPins.filter(p => !weg.includes(p));
+    zeitMerken("p", weg, false);
+  } else { ligaPins.push(id); zeitMerken("p", [id], true); }
   schreib(KEY_LIGEN, ligaPins);
   return !an;
 }
@@ -958,7 +970,8 @@ function tabellen(){
   return html;
 }
 function meine(){
-  if (!fav.size) return `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel oder in der Tabelle auf den Stern neben dem Team.</p></div>`;
+  const leiste = kontoLeiste("Deine Teams und Ligen sind");
+  if (!fav.size) return leiste + `<div class="leer"><div style="font-size:46px">☆</div><p>Du hast noch keine Lieblingsteams.<br>Tippe bei einem Spiel oder in der Tabelle auf den Stern neben dem Team.</p></div>`;
   const teams = [];
   for (const x of fav) if (typeof x === "string" && x.startsWith("k:")){
     const k = x.slice(2), tz = tabellenZeile(k, 0), s = D.spiele.find(s => teamKey(s.h) === k || teamKey(s.a) === k);
@@ -968,8 +981,8 @@ function meine(){
   teams.sort((a, b) => anzeigeName(a.name).localeCompare(anzeigeName(b.name), "de"));
   const kopf = teams.length ? `<div class="meine-teams">${teams.map(t => `<span class="meine-team">${sternKnopf(null, t.name)}<button class="tab-team link" data-team="${esc(t.name)}" data-lid="${t.lid}">${wappen(t.name)}${esc(anzeigeName(t.name))}</button></span>`).join("")}</div>` : "";
   const liste = D.spiele.filter(istFav).sort((a, b) => b.t - a.t);
-  if (!liste.length) return kopf + `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
-  return kopf + liste.map(karte).join("");
+  if (!liste.length) return leiste + kopf + `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
+  return leiste + kopf + liste.map(karte).join("");
 }
 function gesperrt(titel, text){
   return `<div class="gesperrt"><div class="gross">🔒</div><h2>${esc(titel)}</h2><p>${esc(text)}</p></div>`;
@@ -1162,7 +1175,9 @@ async function abgleichen(){
   if (abgleichLaeuft){ abgleichNochmals = true; return; }
   abgleichLaeuft = true;
   try {
-    const stand = {abz: lies(KEY_ABZ, {}), quiz: lies(KEY_QUIZ, {}), elfer: lies(KEY_ELFER, {}), stats: lies(KEY_STAT, {}), besuch: lies(KEY_BESUCH, {})};
+    const zt = teamZeiten();
+    const stand = {abz: lies(KEY_ABZ, {}), quiz: lies(KEY_QUIZ, {}), elfer: lies(KEY_ELFER, {}), stats: lies(KEY_STAT, {}), besuch: lies(KEY_BESUCH, {}),
+                   fav: zt.f, pins: zt.p};
     const r = await fetch(TIPP + "/api/arena", {method: "POST", cache: "no-store",
       headers: {"Authorization": "Bearer " + konto.schluessel, "Content-Type": "application/json"}, body: JSON.stringify(stand)});
     if (r.status === 401){
@@ -1176,25 +1191,58 @@ async function abgleichen(){
     if (j.tippwoche) TIPPWOCHE = j.tippwoche;
     const roh = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };   // ohne neuen Abgleich
     roh(KEY_ABZ, st.abz || {}); roh(KEY_QUIZ, st.quiz || {}); roh(KEY_ELFER, st.elfer || {}); roh(KEY_STAT, st.stats || {}); roh(KEY_BESUCH, st.besuch || {});
+    const teamsNeu = teamsUebernehmen(st.fav, st.pins);
     const warNeu = konto.neu;
     roh(KEY_KONTO, {schluessel: konto.schluessel, name: j.name});
     const b = st.besuch || {}, el = document.getElementById("streak");
     if (el && b.serie) el.innerHTML = `<span class="zahl">🔥 ${b.serie}</span>${b.serie === 1 ? "Tag" : "Tage"} in Folge`;
     if (warNeu){
-      toast({kopf: "☁️ Verbunden!", text: `Dein Arena-Stand wird jetzt im Konto ${j.name} gespeichert. So geht nichts mehr verloren.`, fav: true});
+      toast({kopf: "☁️ Verbunden!", text: `Arena, Lieblingsteams und angepinnte Ligen werden jetzt im Konto ${j.name} gespeichert. So geht nichts mehr verloren.`, fav: true});
       konfetti();
     }
     pruefeAbzeichen();
-    if (tab === "arena" && (warNeu || arenaWahl === "abz")) zeichne();
+    if ((tab === "arena" && (warNeu || arenaWahl === "abz")) || teamsNeu || (warNeu && tab === "meine")) zeichne();
   } catch {} finally {
     abgleichLaeuft = false;
     if (abgleichNochmals){ abgleichNochmals = false; abgleichPlanen(); }
   }
 }
+// Lieblingsteams und Pins mit Zeitstempel; was noch keinen hat (von vor dem Verbinden), zählt als alt
+function teamZeiten(){
+  const z = lies(KEY_ZEITEN, {}), f = z.f || {}, p = z.p || {};
+  for (const x of fav) if (typeof x === "string" && x.startsWith("k:") && !(f[x] > 0)) f[x] = x in f ? Date.now() : 1;
+  ligaPins.forEach((x, i) => { if (!(p[x] > 0)) p[x] = x in p ? Date.now() : i + 1; });
+  for (const [k, t] of Object.entries(f)) if (t > 0 && !fav.has(k)) f[k] = -Date.now();
+  for (const [k, t] of Object.entries(p)) if (t > 0 && !ligaPins.includes(k)) p[k] = -Date.now();
+  try { localStorage.setItem(KEY_ZEITEN, JSON.stringify({f, p})); } catch {}
+  return {f, p};
+}
+// Stand aus dem Konto mit dem eigenen zusammenführen (pro Eintrag gilt die jüngere Änderung)
+function teamsUebernehmen(sf, sp){
+  if (!sf && !sp) return false;
+  const z = lies(KEY_ZEITEN, {}), misch = (a = {}, b = {}) => { const o = {...a};
+    for (const [k, v] of Object.entries(b)) if (!(k in o) || Math.abs(v) > Math.abs(o[k]) || (Math.abs(v) === Math.abs(o[k]) && v > o[k])) o[k] = v; return o; };
+  const f = misch(z.f, sf), p = misch(z.p, sp);
+  try { localStorage.setItem(KEY_ZEITEN, JSON.stringify({f, p})); } catch {}
+  const favNeu = new Set([...fav].filter(x => typeof x === "number"));
+  for (const [k, t] of Object.entries(f)) if (t > 0) favNeu.add(k);
+  const pinsNeu = Object.entries(p).filter(([, t]) => t > 0).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+  const gleich = JSON.stringify([...fav].map(String).sort()) === JSON.stringify([...favNeu].map(String).sort()) && JSON.stringify(ligaPins) === JSON.stringify(pinsNeu);
+  if (gleich) return false;
+  fav = favNeu; ligaPins = pinsNeu;
+  try { localStorage.setItem(KEY_FAV, JSON.stringify([...fav])); localStorage.setItem("ff_ligen", JSON.stringify(ligaPins)); } catch {}
+  return true;
+}
+function kontoLeiste(was){
+  const konto = lies(KEY_KONTO, null);
+  return konto && konto.schluessel
+    ? `<div class="konto-leiste"><span>☁️ ${was} im Konto <b>${esc(konto.name || "")}</b> gespeichert</span></div>`
+    : `<div class="konto-leiste lokal"><span>⚠️ ${was} nur auf diesem Gerät gespeichert.</span><a href="${TIPP}/#arena-verbinden">Mit Tippspiel-Konto verbinden</a></div>`;
+}
 function arenaTrennen(){
   const konto = lies(KEY_KONTO, null);
   if (!konto) return;
-  if (!confirm(`Arena auf diesem Gerät vom Konto ${konto.name} trennen?\n\nDein Stand bleibt im Konto gespeichert. Auf diesem Gerät beginnt die Arena danach bei null, bis sich jemand verbindet.`)) return;
+  if (!confirm(`Arena auf diesem Gerät vom Konto ${konto.name} trennen?\n\nDein Stand bleibt im Konto gespeichert. Auf diesem Gerät beginnt die Arena danach bei null, bis sich jemand verbindet. Lieblingsteams und angepinnte Ligen bleiben auf diesem Gerät.`)) return;
   clearTimeout(abgleichTimer);
   for (const k of [KEY_KONTO, ...ARENA_KEYS]) localStorage.removeItem(k);
   serie(); zeichne();
@@ -1455,11 +1503,13 @@ const HILFE = [
   ["☆", "Lieblingsteams", [
     "Tippe auf den Stern ☆ neben einem Team: bei einem Spiel, in der Tabelle, in der Suche oder im Steckbrief. Dann wird er gold ★.",
     "Spiele deiner Lieblingsteams kommen zuerst und haben einen goldenen Rand. Unter <b>Meine Teams</b> siehst du alle deine Teams und ihre Spiele.",
-    "Nochmals tippen nimmt das Team wieder heraus."]],
+    "Nochmals tippen nimmt das Team wieder heraus.",
+    "Mit deinem Tippspiel-Konto verbunden? Dann sind deine Lieblingsteams im Konto gespeichert und auf jedem verbundenen Gerät gleich."]],
   ["📌", "Ligen anpinnen", [
     "Rechts neben jedem Liganamen steht ein grauer Pin 📌. Tippe darauf, dann wird er farbig und die Liga ist angepinnt.",
     "Angepinnte Ligen kommen überall zuerst: bei den Resultaten (auch bei «Top-Ligen»), im Spielplan und vorne in der Reihe der Tabellen.",
-    "So musst du kleine Ligen nicht jedes Mal bei «Alle Länder» suchen. Nochmals tippen löst den Pin."]],
+    "So musst du kleine Ligen nicht jedes Mal bei «Alle Länder» suchen. Nochmals tippen löst den Pin.",
+    "Mit verbundenem Tippspiel-Konto sind auch die angepinnten Ligen im Konto gespeichert."]],
   ["📋", "Steckbrief eines Teams", [
     "Tippe auf einen Teamnamen. Du siehst Tabellenplatz, Punkte, Form (S = Sieg, U = Unentschieden, N = Niederlage), letzte und nächste Spiele, Torjäger und die Meister-Chance.",
     "<b>📅 Kalender abonnieren</b>: Die Spiele des Teams erscheinen im Kalender auf dem Handy oder Computer."]],
@@ -1477,7 +1527,7 @@ const HILFE = [
     "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen.",
     "<b>⚽ Elfmeter</b>: Tippe auf eine Ecke im Tor. Drücke dann «Schiessen», wenn der Zeiger im grünen Feld ist.",
     "<b>🏅 Abzeichen</b>: Für viele Dinge auf der Seite gibt es Abzeichen. Schau in der Arena nach, welche dir noch fehlen.",
-    "Mit <b>Mit Tippspiel-Konto verbinden</b> wird dein Arena-Stand in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät."]],
+    "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
   ["🎯", "Tippspiel", [
     "Mit deinem Login tippst du Resultate, bis zum Anpfiff.",
     "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger."]],
@@ -1493,7 +1543,8 @@ const HILFE = [
     "Auf dem Handy steht bei den Resultaten ein Kasten mit <b>Installieren</b>. Tippe darauf, dann erklärt die Seite die Schritte für dein Handy.",
     "iPhone: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm»."]],
   ["🔒", "Was wird gespeichert?", [
-    "Lieblingsteams, angepinnte Ligen und was du schon gesehen hast, bleiben nur in deinem Browser. Auf einem anderen Gerät musst du sie neu wählen.",
+    "Ohne Verbindung bleiben Lieblingsteams, angepinnte Ligen und der Arena-Stand nur in deinem Browser.",
+    "Mit deinem Tippspiel-Konto verbunden, werden sie dort gespeichert und auf allen verbundenen Geräten gleich. Was du schon gesehen hast, bleibt immer nur im Browser.",
     "Die Seite setzt keine Cookies und wertet Besucher nicht aus."]],
 ];
 function hilfe(){

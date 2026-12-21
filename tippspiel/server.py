@@ -28,7 +28,7 @@ DATEN = os.environ.get("FF_DATEN", os.path.join(REPO, "daten.json"))
 DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel/tipps.db"))
 PORT = int(os.environ.get("FF_PORT", "8090"))
 LIVE = os.environ.get("FF_LIVE", os.path.expanduser("~/.local/share/flurin-tippspiel/live.json"))
-SEITE = "https://flurin-fussball.github.io"
+SEITE = os.environ.get("FF_SEITE", "https://flurin-fussball.github.io")
 AUDIO = os.environ.get("FF_AUDIO", os.path.expanduser("~/.local/share/flurin-tippspiel/audio"))
 FERTIG = {"FT", "AET", "PEN"}
 SITZUNG_TAGE = 30
@@ -155,6 +155,35 @@ def _datum(x):
     return x if isinstance(x, str) and _DATUM.fullmatch(x) else None
 
 
+def _zeitliste(x, muster, max_eintraege=400):
+    """Lieblingsteams/angepinnte Ligen: {Eintrag: Zeit}. Zeit > 0: an seit, Zeit < 0: entfernt um (Millisekunden)."""
+    x = x if isinstance(x, dict) else {}
+    out = {}
+    for k, v in list(x.items())[:2000]:
+        k = str(k)
+        if not re.fullmatch(muster, k) or isinstance(v, bool) or not isinstance(v, (int, float)):
+            continue
+        v = int(v)
+        if v and abs(v) < 10 ** 14:
+            out[k] = v
+    if len(out) > max_eintraege:   # die neusten Aenderungen behalten
+        out = dict(sorted(out.items(), key=lambda kv: -abs(kv[1]))[:max_eintraege])
+    return out
+
+
+FAV_MUSTER = r"k:[^\x00-\x1f]{1,80}"
+PIN_MUSTER = r"\d{1,6}"
+
+
+def _zeiten_mischen(a, b):
+    """Pro Eintrag gilt die juengere Aenderung (an oder entfernt)."""
+    out = dict(b)
+    for k, v in a.items():
+        if k not in out or abs(v) > abs(out[k]) or (abs(v) == abs(out[k]) and v > out[k]):
+            out[k] = v
+    return out
+
+
 def arena_sauber(d):
     """Nur bekannte Felder mit gueltigen Werten (der Stand kommt aus dem Browser)."""
     d = d if isinstance(d, dict) else {}
@@ -174,7 +203,8 @@ def arena_sauber(d):
     quiz = {"datum": _datum(q.get("datum")), "antworten": [_zahl(a, 9) for a in antw[:10]],
             "stat": {"tage": _zahl(qs.get("tage")), "perfekt": _zahl(qs.get("perfekt")), "serie": _zahl(qs.get("serie")),
                      "letzter": _datum(qs.get("letzter"))}}
-    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz}
+    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz,
+            "fav": _zeitliste(d.get("fav"), FAV_MUSTER), "pins": _zeitliste(d.get("pins"), PIN_MUSTER, 200)}
 
 
 def _folgetag(frueher, spaeter):
@@ -219,7 +249,9 @@ def arena_mischen(a, b):
         tage = max(neuer["tage"], alter["tage"] + 1 if alter["letzter"] else 0)
     stat = {"tage": tage, "perfekt": max(sa["perfekt"], sb["perfekt"]), "serie": serie, "letzter": letzter}
     quiz = {"datum": tag["datum"], "antworten": tag["antworten"], "stat": stat}
-    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz}
+    fav = _zeitliste(_zeiten_mischen(a["fav"], b["fav"]), FAV_MUSTER)
+    pins = _zeitliste(_zeiten_mischen(a["pins"], b["pins"]), PIN_MUSTER, 200)
+    return {"abz": abz, "elfer": elfer, "stats": stats, "besuch": besuch, "quiz": quiz, "fav": fav, "pins": pins}
 
 
 def woche(t):
