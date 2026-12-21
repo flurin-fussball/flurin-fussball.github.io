@@ -1,0 +1,65 @@
+{
+ "datum": "2026-12-21",
+ "fragen": [
+  {
+   "typ": "tor",
+   "frage": "Wer hat gestern für Napoli gegen Atalanta in der 45+1. Minute getroffen?",
+   "antworten": [
+    "Matteo Darmian",
+    "Scott McTominay",
+    "Idrissa Gueye",
+    "Roberto Piccoli"
+   ],
+   "r": 1,
+   "info": "Scott McTominay, Endstand Atalanta 2:2 Napoli (Serie A)."
+  },
+  {
+   "typ": "torjaeger",
+   "frage": "Wie viele Tore hat Thierno Barry (Everton) in der Premier League (England) bisher geschossen?",
+   "antworten": [
+    "7",
+    "5",
+    "4",
+    "10"
+   ],
+   "r": 0,
+   "info": "Thierno Barry hat 7 Tore."
+  },
+  {
+   "typ": "vorlage",
+   "frage": "Wer hat gestern das Tor von Jude Bellingham in der 78. Minute aufgelegt (Deportivo La Coruna gegen Real Madrid)?",
+   "antworten": [
+    "Kylian Mbappé",
+    "D. Gomez",
+    "Enes Ünal",
+    "Nicola Zalewski"
+   ],
+   "r": 0,
+   "info": "Die Vorlage kam von Kylian Mbappé."
+  },
+  {
+   "typ": "leader",
+   "frage": "Wer steht in der Premier League (England) an der Tabellenspitze?",
+   "antworten": [
+    "Arsenal",
+    "Brighton & Hove Albion",
+    "Manchester City",
+    "Liverpool"
+   ],
+   "r": 0,
+   "info": "Arsenal führt mit 37 Punkten nach 16 Spielen."
+  },
+  {
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht TSV Hartberg in der Bundesliga (Österreich)?",
+   "antworten": [
+    "3.",
+    "5.",
+    "7.",
+    "2."
+   ],
+   "r": 1,
+   "info": "TSV Hartberg ist auf Platz 5 mit 24 Punkten."
+  }
+ ]
+}
