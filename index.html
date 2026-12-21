@@ -68,7 +68,6 @@ nav.tabs{
   display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;
 }
 nav.tabs::-webkit-scrollbar{display:none}
-.knopf-hint{flex:none;font-size:11px;font-weight:900;padding:3px 7px;border-radius:6px;background:#1e2850;color:var(--muted)}
 .tab{
   flex:none;border:0;padding:11px 18px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:14px;
   background:var(--panel2);transform:skewX(var(--skew));transition:.15s;color:var(--muted);
@@ -214,7 +213,6 @@ footer p{margin:0 0 8px}
   .wappen{width:34px;height:34px;font-size:10px}
   .resultat{min-width:70px;padding-top:4px}
   .resultat .zahl{font-size:24px}
-  .knopf-hint{display:none}
   .tab{padding:10px 14px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -325,7 +323,6 @@ footer p{margin:0 0 8px}
   nav.tabs{flex-wrap:wrap;overflow:visible}
 }
 @media (min-width:641px) and (max-width:1100px){
-  nav.tabs .knopf-hint{display:none}
   nav.tabs .tab{padding:10px 13px;font-size:13px}
 }
 @media (max-width:640px){
@@ -341,7 +338,6 @@ footer p{margin:0 0 8px}
   nav.leiste-unten .tab .kurz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   nav.leiste-unten .tab.aktiv{background:rgba(198,255,0,.13);color:var(--lime)}
   nav.leiste-unten .tab.aktiv i{filter:drop-shadow(0 0 6px rgba(198,255,0,.7))}
-  nav.leiste-unten .knopf-hint{display:none}
   nav.leiste-unten[hidden]{display:none}
   nav.leiste-unten .tab.tipp-link{color:var(--pink)}
 }
@@ -445,13 +441,11 @@ footer p{margin:0 0 8px}
 
   <nav class="tabs leiste-unten" role="tablist" aria-label="Bereiche">
     <a class="tab tipp-link" href="https://flurin-tipp.tail7099f2.ts.net/" rel="noopener"><span><i>🎯</i><em class="voll">Tippspiel</em><em class="kurz">Tippspiel</em></span></a>
-    <span class="knopf-hint">LB</span>
     <button class="tab aktiv" data-tab="resultate"><span><i>⚽</i><em class="voll">Resultate</em><em class="kurz">Resultate</em></span></button>
     <button class="tab" data-tab="spielplan"><span><i>📅</i><em class="voll">Spielplan</em><em class="kurz">Spielplan</em></span></button>
     <button class="tab" data-tab="tabellen"><span><i>📊</i><em class="voll">Tabellen</em><em class="kurz">Tabellen</em></span></button>
     <button class="tab" data-tab="meine"><span><i>★</i><em class="voll">Meine Teams</em><em class="kurz">Meine</em></span></button>
     <button class="tab" data-tab="arena"><span><i>🎮</i><em class="voll">Arena</em><em class="kurz">Arena</em></span></button>
-    <span class="knopf-hint">RB</span>
   </nav>
 
   <main id="inhalt"></main>
