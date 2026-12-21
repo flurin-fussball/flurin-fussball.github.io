@@ -49,6 +49,12 @@ header{padding:18px 0 8px;display:flex;align-items:center;gap:14px}
 .streak{margin-left:auto;text-align:right;font-weight:900;font-style:italic;text-transform:uppercase;font-size:12px;color:var(--muted)}
 .streak .zahl{display:block;font-size:22px;color:var(--gold);text-shadow:0 0 12px rgba(255,210,63,.6)}
 
+/* ---------- Fehlermeldung ---------- */
+.warnung{margin:2px 0 4px;border:1px solid #7a3b00;background:rgba(255,140,0,.12);color:#ffc27a;font-size:12px;line-height:1.4}
+.warnung summary{cursor:pointer;padding:6px 10px;font-weight:800;list-style:none}
+.warnung summary::-webkit-details-marker{display:none}
+.warnung ul{margin:0;padding:0 10px 8px 28px}
+
 /* ---------- Menue-Tabs ---------- */
 nav.tabs{
   position:sticky;top:0;z-index:20;margin:8px -14px 0;padding:10px 14px;
@@ -209,6 +215,7 @@ footer p{margin:0 0 8px}
     </div>
     <div class="streak" id="streak" title="So viele Tage in Folge warst du da"></div>
   </header>
+  <div id="warnung"></div>
 
   <nav class="tabs" role="tablist">
     <span class="knopf-hint">LB</span>
@@ -453,6 +460,16 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "suche"){ suche = e.target.value.trim(); zeichne(); } });
 
+/* ---- Fehlermeldung: zeigt, wenn nachgearbeitet werden muss ---- */
+function warnung(d){
+  const liste = [...(d.fehler || [])];
+  const alter = (Date.now() - Date.parse(d.stand)) / 3600e3;
+  if (alter > 20) liste.unshift(`Die Daten sind ${Math.floor(alter)} Stunden alt. Der Nachtlauf hat wohl nicht geklappt.`);
+  if (!liste.length) return;
+  document.getElementById("warnung").innerHTML =
+    `<details class="warnung"><summary>⚠ Aktualisierung unvollständig (${liste.length}) ▸</summary><ul>${liste.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+}
+
 /* ---- Besuchs-Serie ---- */
 function serie(){
   const b = lies(KEY_BESUCH, {letzter:null, serie:0});
@@ -542,6 +559,7 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   D = d;
   const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
   document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b>`;
+  warnung(d);
   serie(); zeichne(); news();
 }).catch(() => {
   document.getElementById("stand").textContent = "Daten konnten nicht geladen werden.";

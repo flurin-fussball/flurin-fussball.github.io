@@ -55,6 +55,7 @@ def schluessel():
 class Api:
     def __init__(self, key, pause):
         self.key, self.pause, self.calls, self.letzter = key, pause, 0, 0.0
+        self.fehler = []
 
     def get(self, pfad):
         for versuch in range(3):
@@ -78,7 +79,10 @@ class Api:
                 continue
             if err:
                 print("  API meldet:", err, "bei", pfad, file=sys.stderr)
+                self.fehler.append("API-Fehler bei %s: %s" % (pfad.split("?")[0], "; ".join(
+                    str(v) for v in (err.values() if isinstance(err, dict) else err))[:160]))
             return d
+        self.fehler.append("Keine Antwort von API-Football bei %s" % pfad.split("?")[0])
         return {"response": [], "errors": {"abbruch": pfad}}
 
 
@@ -116,6 +120,8 @@ def tore(ereignisse, heim_id):
     for e in ereignisse:
         if e.get("type") != "Goal" or e.get("detail") == "Missed Penalty":
             continue
+        if "shootout" in (e.get("comments") or "").lower():
+            continue  # Penaltyschiessen zaehlt nicht zum Resultat
         out.append({
             "min": e["time"]["elapsed"],
             "plus": e["time"].get("extra"),
@@ -155,6 +161,7 @@ def main():
     heute = dt.datetime.now(dt.timezone.utc).date()
     tage = [heute + dt.timedelta(days=i) for i in range(-zurueck, voraus + 1)]
 
+    fehler = []
     ligen = dict(alt.get("ligen") or {})
     spiele = {}
     # Alte Resultate der letzten 7 Tage behalten (so waechst ein Archiv).
@@ -167,6 +174,8 @@ def main():
     for tag in tage:
         print("Hole Spiele vom", tag)
         d = api.get("/fixtures?date=%s&timezone=Europe/Zurich" % tag.isoformat())
+        if d.get("errors"):
+            fehler.append("Spiele vom %s konnten nicht geladen werden." % tag.strftime("%d.%m."))
         for f in d.get("response", []):
             lg = f["league"]
             ist_top = lg["id"] in TOP_LIGEN
@@ -181,6 +190,7 @@ def main():
     kandidaten = sorted(
         (s for s in spiele.values() if s["l"] in TOP_LIGEN and s["s"] in FERTIG),
         key=lambda s: (TOP_LIGEN.index(s["l"]), -s["t"]))
+    ohne_tore = 0
     for s in kandidaten:
         if s["id"] in alte_tore:
             neue_tore[s["id"]] = alte_tore[s["id"]]
@@ -189,12 +199,20 @@ def main():
             neue_tore[s["id"]] = []
             continue
         if api.calls >= max_calls:
-            print("Abfrage-Grenze erreicht, Rest morgen.")
-            break
+            ohne_tore += 1
+            continue
         d = api.get("/fixtures/events?fixture=%d" % s["id"])
         if d.get("errors"):
+            ohne_tore += 1
             continue
         neue_tore[s["id"]] = tore(d.get("response", []), s["hi"])
+    if ohne_tore:
+        fehler.append("%d Top-Spiele noch ohne Torsch\u00fctzen (Abfrage-Grenze oder Fehler)." % ohne_tore)
+    luecken = [s for s in kandidaten if s["id"] in neue_tore
+               and len(neue_tore[s["id"]]) != (s["gh"] or 0) + (s["ga"] or 0)]
+    if luecken:
+        fehler.append("Torsch\u00fctzen unvollst\u00e4ndig bei %d Spiel(en), z. B. %s gegen %s." % (
+            len(luecken), luecken[0]["h"], luecken[0]["a"]))
 
     tabellen = alt.get("tabellen") or {}
     if a.pro:
@@ -226,13 +244,16 @@ def main():
         "spiele": sorted(spiele.values(), key=lambda s: s["t"]),
         "tore": {str(k): v for k, v in neue_tore.items()},
         "tabellen": tabellen,
+        "fehler": fehler + api.fehler,
     }
     tmp = ZIEL + ".tmp"
     with open(tmp, "w") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, ZIEL)
-    print("Fertig: %d Spiele, %d mit Toren, %d Abfragen." % (
-        len(daten["spiele"]), len(neue_tore), api.calls))
+    print("Fertig: %d Spiele, %d mit Toren, %d Abfragen, %d Fehler." % (
+        len(daten["spiele"]), len(neue_tore), api.calls, len(daten["fehler"])))
+    for f in daten["fehler"]:
+        print("  FEHLER:", f)
 
 
 if __name__ == "__main__":
