@@ -13,7 +13,8 @@ cd "$REPO"
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') Start"
 git pull --rebase --quiet origin main
 python3 skript/holen.py
-if git diff --quiet -- daten.json; then
+git add -A wappen 2>/dev/null || true
+if git diff --quiet -- daten.json && git diff --cached --quiet; then
   echo "Keine neuen Daten."
 else
   git add daten.json

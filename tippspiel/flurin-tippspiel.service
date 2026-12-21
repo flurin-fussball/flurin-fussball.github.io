@@ -1,0 +1,14 @@
+[Unit]
+Description=Flurin Fussball Tippspiel (nur lokal auf 127.0.0.1:8090)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -u %h/projekte/flurin-fussball/tippspiel/server.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
