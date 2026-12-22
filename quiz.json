@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-21",
+ "datum": "2026-12-22",
  "fragen": [
   {
    "typ": "tor",
-   "frage": "Wer hat gestern für Napoli gegen Atalanta in der 45+1. Minute getroffen?",
+   "frage": "Wer hat am Sonntag für FC Lugano gegen FC Vaduz in der 86. Minute getroffen?",
    "antworten": [
-    "Matteo Darmian",
-    "Scott McTominay",
-    "Idrissa Gueye",
-    "Roberto Piccoli"
+    "Donat Rrudhani",
+    "Steve Rouiller",
+    "Milos Cocic",
+    "Beckham Castro"
    ],
-   "r": 1,
-   "info": "Scott McTominay, Endstand Atalanta 2:2 Napoli (Serie A)."
+   "r": 3,
+   "info": "Beckham Castro, Endstand FC Vaduz 2:2 FC Lugano (Super League (Schweiz))."
   },
   {
-   "typ": "torjaeger",
-   "frage": "Wie viele Tore hat Thierno Barry (Everton) in der Premier League (England) bisher geschossen?",
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Atlético Madrid in der La Liga?",
    "antworten": [
-    "7",
-    "5",
-    "4",
-    "10"
+    "44",
+    "32",
+    "42",
+    "38"
    ],
-   "r": 0,
-   "info": "Thierno Barry hat 7 Tore."
-  },
-  {
-   "typ": "vorlage",
-   "frage": "Wer hat gestern das Tor von Jude Bellingham in der 78. Minute aufgelegt (Deportivo La Coruna gegen Real Madrid)?",
-   "antworten": [
-    "Kylian Mbappé",
-    "D. Gomez",
-    "Enes Ünal",
-    "Nicola Zalewski"
-   ],
-   "r": 0,
-   "info": "Die Vorlage kam von Kylian Mbappé."
-  },
-  {
-   "typ": "leader",
-   "frage": "Wer steht in der Premier League (England) an der Tabellenspitze?",
-   "antworten": [
-    "Arsenal",
-    "Brighton & Hove Albion",
-    "Manchester City",
-    "Liverpool"
-   ],
-   "r": 0,
-   "info": "Arsenal führt mit 37 Punkten nach 16 Spielen."
+   "r": 3,
+   "info": "Atlético Madrid hat 38 Punkte und ist auf Platz 3."
   },
   {
    "typ": "platz",
-   "frage": "Auf welchem Platz steht TSV Hartberg in der Bundesliga (Österreich)?",
+   "frage": "Auf welchem Platz steht Ajax in der Eredivisie?",
+   "antworten": [
+    "1.",
+    "5.",
+    "3.",
+    "2."
+   ],
+   "r": 3,
+   "info": "Ajax ist auf Platz 2 mit 36 Punkten."
+  },
+  {
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht St Johnstone in der Premiership (Schottland)?",
    "antworten": [
     "3.",
     "5.",
-    "7.",
-    "2."
+    "9.",
+    "6."
    ],
-   "r": 1,
-   "info": "TSV Hartberg ist auf Platz 5 mit 24 Punkten."
+   "r": 3,
+   "info": "St Johnstone ist auf Platz 6 mit 21 Punkten."
+  },
+  {
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Arsenal in der Premier League (England)?",
+   "antworten": [
+    "39",
+    "43",
+    "37",
+    "31"
+   ],
+   "r": 2,
+   "info": "Arsenal hat 37 Punkte und ist auf Platz 1."
   }
  ]
 }
