@@ -57,6 +57,14 @@ def abfrage(key, pfad, zustand):
     return d.get("response") or []
 
 
+def rest_beim_dienst(key):
+    """Verbleibende Tagesabfragen laut API-Football. /status zaehlt selbst nicht zum Kontingent."""
+    req = urllib.request.Request(holen.API + "/status", headers={"x-apisports-key": key})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        a = json.load(r)["response"]["requests"]
+    return a["limit_day"] - a["current"]
+
+
 def main():
     jetzt = int(time.time())
     daten = lesen(DATEN, {})
@@ -74,13 +82,21 @@ def main():
     if not fenster and not noch_live:
         print("Live: kein Top-Spiel im Gange.")
         return
-    if zustand.get("rest") is not None and zustand["rest"] <= RESERVE:
-        print("Live: Tagesabfragen fuer den Nachtlauf reserviert (%d uebrig)." % zustand["rest"])
-        return
     key = holen.schluessel()
     if not key:
         print("Live: kein API-Schluessel.")
         return
+    if zustand.get("rest") is not None and zustand["rest"] <= RESERVE:
+        # Dem gemerkten Rest nicht trauen: kurz nach dem Zaehlerwechsel um 01:00 meldet der Dienst
+        # noch den Stand vom Vortag. Darum nachfragen, bevor die Live-Resultate pausieren.
+        try:
+            zustand["rest"] = rest_beim_dienst(key)
+        except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as e:
+            print("Live: Kontingent nicht abfragbar (%s)" % e)
+            return
+        if zustand["rest"] <= RESERVE:
+            print("Live: Tagesabfragen fuer den Nachtlauf reserviert (%d uebrig)." % zustand["rest"])
+            return
 
     neu = {}
     try:
