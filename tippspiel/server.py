@@ -79,6 +79,7 @@ def schema():
             erstellt INTEGER, benutzt INTEGER);
         CREATE TABLE IF NOT EXISTS arena(
             benutzer_id INTEGER PRIMARY KEY REFERENCES benutzer(id) ON DELETE CASCADE, daten TEXT, zeit INTEGER);
+        CREATE TABLE IF NOT EXISTS ligawahl(id INTEGER PRIMARY KEY, zeit INTEGER NOT NULL, aus TEXT NOT NULL);
         """)
     os.chmod(DB, 0o600)
 
@@ -137,6 +138,44 @@ def punkte(th, ta, gh, ga):
     if (th > ta) - (th < ta) == (gh > ga) - (gh < ga):
         return 2
     return 0
+
+
+# ---------------------------------------------------------------- Ligen im Tippspiel (waehlt der Admin)
+TIPP_LIGEN = [
+    ("Schweiz", [(207, "Super League"), (208, "Challenge League")]),
+    ("Europas Ligen", [(78, "Bundesliga (Deutschland)"), (39, "Premier League (England)"), (140, "La Liga (Spanien)"),
+                       (135, "Serie A (Italien)"), (61, "Ligue 1 (Frankreich)"), (88, "Eredivisie (Niederlande)"),
+                       (94, "Primeira Liga (Portugal)"), (2, "Champions League")]),
+    ("Nationalteams", [(1, "WM"), (4, "EM"), (960, "EM-Qualifikation"), (5, "Nations League"),
+                       (8, "Frauen-WM"), (1040, "Nations League Frauen")]),
+]
+LIGA_NAME = {lid: n for _, ligen in TIPP_LIGEN for lid, n in ligen}
+
+
+def ligawahl():
+    """Verlauf der Ligawahl [(Zeit, abgewaehlte Ligen)], aelteste zuerst. Leer = alle Ligen dabei."""
+    with db() as c:
+        return [(r["zeit"], set(json.loads(r["aus"]))) for r in c.execute("SELECT zeit, aus FROM ligawahl ORDER BY id")]
+
+
+def aktive_ligen():
+    verlauf = ligawahl()
+    return set(LIGA_NAME) - (verlauf[-1][1] if verlauf else set())
+
+
+def zaehler():
+    """Funktion (Liga, Anpfiff) -> zaehlt das Spiel? Entscheidend ist die Ligawahl beim Anpfiff,
+    so aendert eine spaetere Umstellung nie Punkte aus schon gespielten Spielen."""
+    verlauf = ligawahl()
+
+    def zaehlt(liga, t):
+        aus = set()
+        for zeit, a in verlauf:
+            if zeit > t:
+                break
+            aus = a
+        return liga not in aus
+    return zaehlt
 
 
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
@@ -265,10 +304,12 @@ def tippwoche(ich):
     letzte = woche(time.time() - 7 * 86400)
     with db() as c:
         leute = {p["id"]: p["name"] for p in c.execute("SELECT id, name FROM benutzer")}
-        rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t JOIN spiel s ON s.tk=t.tk
+        rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
                             WHERE s.fertig=1 AND s.t>=?""", (int(time.time()) - 16 * 86400,)).fetchall()
-    w = {}
+    w, zaehlt = {}, zaehler()
     for r in rows:
+        if not zaehlt(r["liga"], r["t"]):
+            continue
         p = punkte(r["h"], r["a"], r["gh"], r["ga"])
         if p is None or woche(r["t"]) != letzte or r["benutzer_id"] not in leute:
             continue
@@ -624,7 +665,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(403, "Bitte zuerst ein eigenes Passwort wählen.")
         d = daten()
         jetzt = int(time.time())
-        top = set(d.get("top", [])) | {207, 208}
+        top, zaehlt = aktive_ligen(), zaehler()
         with db() as c:
             meine = {r["tk"]: r for r in c.execute("SELECT * FROM tipp WHERE benutzer_id=?", (u["id"],))}
             offen = [s for s in d.get("spiele", []) if s.get("tk") and s["l"] in top
@@ -638,12 +679,14 @@ class Handler(BaseHTTPRequestHandler):
                 alle_tipps.setdefault(r["tk"], []).append(r)
         ligen = d.get("ligen", {})
         def liga(lid):
-            return (ligen.get(str(lid)) or {}).get("n", "")
+            return (ligen.get(str(lid)) or {}).get("n") or LIGA_NAME.get(lid, "")
         out_offen = [{"tk": s["tk"], "liga": liga(s["l"]), "l": s["l"], "t": s["t"], "h": s["h"], "a": s["a"],
                       "tipp": [meine[s["tk"]]["h"], meine[s["tk"]]["a"]] if s["tk"] in meine else None}
                      for s in sorted(offen, key=lambda s: s["t"])]
         out_vorbei = []
         for s in vorbei:
+            if not zaehlt(s["liga"], s["t"]):
+                continue
             tipps = alle_tipps.get(s["tk"], [])
             if not tipps and s["tk"] not in meine:
                 continue
@@ -657,7 +700,8 @@ class Handler(BaseHTTPRequestHandler):
                                    "punkte": punkte(r["h"], r["a"], s["gh"], s["ga"]) if s["fertig"] else None}
                                   for r in tipps], key=lambda x: x["name"].lower()),
             })
-        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "wappen": d.get("wappen", {})})
+        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "wappen": d.get("wappen", {}),
+                          "ligen": [n for lid, n in LIGA_NAME.items() if lid in top]})
 
     def api_POST_tipp(self):
         u = self.benutzer()
@@ -680,6 +724,8 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(404, "Spiel nicht gefunden.")
         if time.time() >= anpfiff or (r and r["fertig"]):
             raise Fehler(409, "Zu spät: Das Spiel hat schon begonnen.")
+        if (s["l"] if s else r["liga"]) not in aktive_ligen():
+            raise Fehler(409, "Diese Liga ist im Tippspiel gerade nicht dabei.")
         with db() as c:
             c.execute("""INSERT INTO tipp VALUES(?,?,?,?,?) ON CONFLICT(benutzer_id,tk)
                          DO UPDATE SET h=excluded.h, a=excluded.a, zeit=excluded.zeit""",
@@ -691,11 +737,13 @@ class Handler(BaseHTTPRequestHandler):
         daten()
         with db() as c:
             leute = c.execute("SELECT id, name FROM benutzer ORDER BY name COLLATE NOCASE").fetchall()
-            rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t
+            rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
                                 JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
         gesamt = {p["id"]: {"name": p["name"], "pkt": 0, "exakt": 0, "tipps": 0} for p in leute}
-        wochen = {}
+        wochen, zaehlt = {}, zaehler()
         for r in rows:
+            if not zaehlt(r["liga"], r["t"]):
+                continue
             p = punkte(r["h"], r["a"], r["gh"], r["ga"])
             g = gesamt.get(r["benutzer_id"])
             if g is None or p is None:
@@ -731,10 +779,13 @@ class Handler(BaseHTTPRequestHandler):
         daten()
         with db() as c:
             alle = c.execute("SELECT COUNT(*) FROM tipp WHERE benutzer_id=?", (ich["id"],)).fetchone()[0]
-            rows = c.execute("""SELECT t.h, t.a, s.gh, s.ga, s.t FROM tipp t JOIN spiel s ON s.tk=t.tk
+            rows = c.execute("""SELECT t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
                                 WHERE s.fertig=1 AND t.benutzer_id=? ORDER BY s.t""", (ich["id"],)).fetchall()
-            andere = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t FROM tipp t
+            andere = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
                                   JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
+        zaehlt = zaehler()
+        rows = [r for r in rows if zaehlt(r["liga"], r["t"])]
+        andere = [r for r in andere if zaehlt(r["liga"], r["t"])]
         pkt = exakt = serie = beste_serie = 0
         for r in rows:
             p = punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0
@@ -783,6 +834,35 @@ class Handler(BaseHTTPRequestHandler):
                              (SELECT COUNT(*) FROM tipp t WHERE t.benutzer_id=b.id) AS tipps
                              FROM benutzer b ORDER BY b.name COLLATE NOCASE""").fetchall()
         self.senden(200, [dict(x) for x in r])
+
+    def api_GET_admin_ligen(self):
+        self.admin()
+        d, jetzt, an = daten(), int(time.time()), aktive_ligen()
+        spiele = {}
+        for s in d.get("spiele", []):
+            if s.get("tk") and jetzt < s["t"] < jetzt + 8 * 86400 and s.get("s") not in FERTIG \
+                    and s.get("s") not in ("PST", "CANC", "ABD"):
+                spiele[s["l"]] = spiele.get(s["l"], 0) + 1
+        with db() as c:
+            tipps = {r["liga"]: r["n"] for r in c.execute(
+                "SELECT s.liga, COUNT(*) AS n FROM tipp t JOIN spiel s ON s.tk=t.tk WHERE s.t>? AND s.fertig=0 GROUP BY s.liga",
+                (jetzt,))}
+        self.senden(200, [{"gruppe": g, "ligen": [{"id": lid, "name": n, "an": lid in an, "spiele": spiele.get(lid, 0),
+                                                   "tipps": tipps.get(lid, 0)} for lid, n in ligen]} for g, ligen in TIPP_LIGEN])
+
+    def api_POST_admin_ligen(self):
+        self.admin()
+        an = self.json_body().get("an")
+        if not isinstance(an, list) or any(isinstance(x, bool) or not isinstance(x, int) or x not in LIGA_NAME for x in an):
+            raise Fehler(400, "Ungültige Auswahl.")
+        if not an:
+            raise Fehler(400, "Mindestens eine Liga muss dabei sein.")
+        with _lock:
+            if set(an) != aktive_ligen():
+                with db() as c:
+                    c.execute("INSERT INTO ligawahl(zeit, aus) VALUES(?,?)",
+                              (int(time.time()), json.dumps(sorted(set(LIGA_NAME) - set(an)))))
+        self.senden(200, {"ok": True, "anzahl": len(set(an))})
 
     def api_POST_admin_anlegen(self):
         self.admin()

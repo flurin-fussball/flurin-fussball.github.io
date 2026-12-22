@@ -89,6 +89,13 @@ tr.ich td{background:rgba(255,46,136,.12)}
 .hinweis{color:var(--muted);font-size:13px;line-height:1.5}
 .benutzer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #1a2348;flex-wrap:wrap}
 .benutzer .nm{flex:1;font-weight:800}
+.ligen-gruppe{margin:14px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+.liga-wahl{display:flex;align-items:center;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid #1a2348;font-size:15px;letter-spacing:0;text-transform:none;color:var(--text);cursor:pointer}
+.liga-wahl input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:13px;background:#26336a;position:relative;cursor:pointer;transition:background .15s}
+.liga-wahl input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.liga-wahl input:checked{background:var(--lime)}.liga-wahl input:checked::after{left:23px;background:#0a0f1f}
+.liga-wahl input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.liga-wahl span{flex:1;font-weight:800}.liga-wahl small{color:var(--muted);text-align:right}
 .pw{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:2px dashed var(--gold);padding:10px;font-size:18px;margin-top:8px;word-break:break-all}
 footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
 .abz-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
@@ -253,7 +260,7 @@ async function zeige(){
 let SPIELE = null;
 async function tippen(el){
   SPIELE = await api("spiele"); WAPPEN = SPIELE.wappen || {};
-  if (!SPIELE.offen.length){ el.innerHTML = `<div class="karte"><h2>Gerade nichts zu tippen</h2><p class="hinweis">Sobald neue Spiele der Top-Ligen feststehen, erscheinen sie hier. Schau morgen wieder vorbei!</p></div>`; return; }
+  if (!SPIELE.offen.length){ el.innerHTML = `<div class="karte"><h2>Gerade nichts zu tippen</h2><p class="hinweis">Sobald neue Spiele feststehen, erscheinen sie hier. Schau morgen wieder vorbei!</p>${dabei()}</div>`; return; }
   let html = "", letzter = "";
   for (const s of SPIELE.offen){
     const tg = tagVon(s.t);
@@ -269,8 +276,9 @@ async function tippen(el){
       <div class="status ${s.tipp ? "gespeichert" : "offen"}">${s.tipp ? "✓ Getippt" : "Noch nicht getippt"} · ${countdown(s.t)}</div>
     </div>`;
   }
-  el.innerHTML = html;
+  el.innerHTML = html + dabei();
 }
+const dabei = () => `<p class="hinweis" style="margin-top:16px">Im Tippspiel dabei: ${(SPIELE.ligen || []).map(esc).join(", ")}.</p>`;
 const zahl = (seite, v) => `<div class="zahl" data-seite="${seite}"><button data-d="1" aria-label="mehr">▲</button><output class="${v == null ? "leer" : ""}">${v == null ? "–" : v}</output><button data-d="-1" aria-label="weniger">▼</button></div>`;
 const timer = {};
 document.addEventListener("click", e => {
@@ -365,7 +373,7 @@ async function abzeichen(el){
 
 /* ---- Admin ---- */
 async function admin(el, info){
-  const liste = await api("admin/benutzer");
+  const [liste, gruppen] = await Promise.all([api("admin/benutzer"), api("admin/ligen")]);
   el.innerHTML = `<div class="karte"><h2>Neues Konto</h2>
       <p class="hinweis">Nur Spitznamen, keine Nachnamen. Das Startpasswort gibst du dem Kind (am besten persönlich). Beim ersten Login wählt es ein eigenes.</p>
       <form id="neu"><label for="nn">Spitzname</label><input type="text" id="nn" maxlength="20" required autocomplete="off">
@@ -378,7 +386,22 @@ async function admin(el, info){
         <button class="knopf klein" data-umbenennen="${b.id}" data-name="${esc(b.name)}">Umbenennen</button>
         <button class="knopf klein" data-reset="${b.id}" data-name="${esc(b.name)}">Passwort neu</button>
         ${b.admin ? "" : `<button class="knopf klein rot" data-del="${b.id}" data-name="${esc(b.name)}">Löschen</button>`}</div>`).join("")}
+    </div>
+    <div class="karte"><h2>Ligen im Tippspiel</h2>
+      <p class="hinweis">Wähle, welche Ligen und Turniere alle tippen können. Punkte aus schon gespielten Spielen bleiben immer erhalten. Schweizer Spiele und Länderspiele erscheinen erst am Vortag.</p>
+      <form id="ligen">${gruppen.map(g => `<div class="ligen-gruppe">${esc(g.gruppe)}</div>${g.ligen.map(l => `<label class="liga-wahl"><input type="checkbox" value="${l.id}"${l.an ? " checked" : ""}><span>${esc(l.name)}</span><small>${l.spiele ? `${l.spiele} ${l.spiele === 1 ? "Spiel" : "Spiele"} offen` : "zurzeit keine Spiele"}</small></label>`).join("")}`).join("")}
+      <button class="knopf"><span>Auswahl speichern</span></button><div class="meldung" id="lm" role="status"></div></form>
     </div>`;
+  const alleLigen = gruppen.flatMap(g => g.ligen);
+  $("#ligen").onchange = () => { $("#lm").className = "meldung"; $("#lm").textContent = "Noch nicht gespeichert."; };
+  $("#ligen").onsubmit = async e => {
+    e.preventDefault();
+    const an = [...el.querySelectorAll("#ligen input:checked")].map(x => +x.value), m = $("#lm");
+    const weg = alleLigen.filter(l => l.an && l.tipps && !an.includes(l.id));
+    if (weg.length && !confirm(`Für diese Ligen gibt es schon Tipps auf kommende Spiele: ${weg.map(l => `${l.name} (${l.tipps})`).join(", ")}. Diese Tipps zählen dann nicht. Wählst du die Liga vor dem Anpfiff wieder, gelten sie wieder. Trotzdem speichern?`)) return;
+    try { const r = await api("admin/ligen", {an}); alleLigen.forEach(l => l.an = an.includes(l.id)); m.className = "meldung ok"; m.textContent = `✓ Gespeichert: ${r.anzahl} von ${alleLigen.length} dabei.`; }
+    catch (x) { m.className = "meldung f"; m.textContent = x.message; }
+  };
   $("#neu").onsubmit = async e => {
     e.preventDefault();
     try { const r = await api("admin/anlegen", {name:$("#nn").value.trim()}); admin(el, `Spitzname: ${r.name}\nStartpasswort: ${r.startpasswort}`); }

@@ -122,7 +122,7 @@ def main():
             print("Autotipp: Konto %s gibt es nicht, nichts zu tun." % NAME)
             return
         hat = {r["tk"] for r in c.execute("SELECT tk FROM tipp WHERE benutzer_id=?", (u["id"],))}
-    top = set(d.get("top", [])) | {207, 208}
+    top = server.aktive_ligen()  # nur Ligen, die der Admin im Tippspiel gewaehlt hat
     offen = sorted((s for s in d.get("spiele", []) if s.get("tk") and s["l"] in top and s["tk"] not in hat
                     and s.get("s") not in server.FERTIG and s.get("s") not in ("PST", "CANC", "ABD")
                     and jetzt + 600 < s["t"] < jetzt + 8 * 86400), key=lambda s: s["t"])

@@ -434,6 +434,16 @@ footer p{margin:0 0 8px}
 .vgl .form{flex-wrap:nowrap;gap:3px}.vgl .form .f{min-width:21px;padding:2px 4px;font-size:12px}
 .vgl .kraft2{display:flex;height:5px;margin-top:6px;background:#1a2348}
 .vgl .kraft2 i{display:block;background:var(--lime)}.vgl .kraft2 i+i{background:var(--cyan)}
+.bilanz-knopf{display:block;width:100%;margin:12px 0 0;padding:11px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.bilanz-knopf b{color:var(--lime)}
+.bilanz h2{font-style:italic;text-transform:uppercase;margin:0 30px 8px 0}
+.bilanz h3{font-style:italic;text-transform:uppercase;font-size:15px;margin:22px 0 4px}
+.bilanz-gross{display:flex;align-items:center;gap:14px;margin:6px 0}
+.bilanz-gross>b{font-size:52px;line-height:1;font-style:italic;font-weight:900;color:var(--lime)}
+.bilanz .prog{margin-top:0}
+.bilanz .prog .balken{width:38%}
+.bilanz .bzeile small.d{white-space:normal}.bilanz .prog td+td,.bilanz .prog th+th{padding-left:8px}
+.bilanz .bzeile .ok{color:#7dffa8;font-weight:900}.bilanz .bzeile .falsch{color:#ff8fb3;font-weight:900}
 .tipp3{display:flex;height:26px;margin:8px 0 4px;font-size:12px;font-weight:900;color:#0a0f1f;overflow:hidden}
 .tipp3 i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:0}
 .tipp3 .a{background:var(--lime)}.tipp3 .x{background:#8c96c4}.tipp3 .b{background:var(--cyan)}
@@ -965,6 +975,7 @@ function tabellen(){
       ${T.torjaeger.slice(0, 10).map(r => `<tr><td><span class="rang">${r.rang ?? ""}</span></td><td class="t">${esc(r.name)}</td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td class="p">${r.tore}</td></tr>`).join("")}
       </table>` : ""}
     <div id="prognose"></div>
+    <div id="bilanz-link"></div>
     ${T.quelle === "Wikipedia" ? `<p class="quelle">Quelle: <a href="${esc(T.url)}" target="_blank" rel="noopener">Wikipedia, «${esc(T.artikel)}»</a>, Lizenz CC BY-SA 4.0. Von Freiwilligen gepflegt, ohne Gewähr.</p>` : ""}
   </section>`;
   return html;
@@ -993,7 +1004,7 @@ function zeichne(){
   const fokus = document.activeElement && document.activeElement.id === "suche";
   el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
   if (tab === "arena") arenaFuellen();
-  if (tab === "tabellen"){ prognoseFuellen(); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
+  if (tab === "tabellen"){ prognoseFuellen(); lade("bilanz.json").then(B => { const b = document.getElementById("bilanz-link"); if (b) b.innerHTML = bilanzKnopf(B); }); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
@@ -1515,7 +1526,8 @@ const HILFE = [
     "<b>📅 Kalender abonnieren</b>: Die Spiele des Teams erscheinen im Kalender auf dem Handy oder Computer."]],
   ["⚔️", "Team-Duell", [
     "Bei kommenden Spielen gibt es den Knopf <b>Duell</b>, im Steckbrief den Knopf <b>Vergleichen</b>.",
-    "Zwei Teams stehen dann nebeneinander: Platz, Punkte, Form, Tore und Torjäger. Dazu kommt ein Computer-Tipp, wie das Spiel ausgehen könnte."]],
+    "Zwei Teams stehen dann nebeneinander: Platz, Punkte, Form, Tore und Torjäger. Dazu kommt ein Computer-Tipp, wie das Spiel ausgehen könnte.",
+    "<b>📊 Trefferquote des Computers</b>: Unter dem Computer-Tipp und bei Tabellen siehst du, wie oft der Computer richtig lag, nach Liga und nach Sicherheit. Jede Nacht kommen neue Spiele dazu."]],
   ["📅", "Spielplan", [
     "Hier stehen die kommenden Spiele der Top-Ligen, deiner Lieblingsteams und deiner angepinnten Ligen. Mit der Suche siehst du die Spiele aller Ligen."]],
   ["📊", "Tabellen", [
@@ -1530,7 +1542,8 @@ const HILFE = [
     "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
   ["🎯", "Tippspiel", [
     "Mit deinem Login tippst du Resultate, bis zum Anpfiff.",
-    "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger."]],
+    "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger.",
+    "Welche Ligen und Turniere dabei sind, wählt der Admin. Die Liste steht im Tippspiel unter den Spielen."]],
   ["📻", "Morgen-Radio und Wochen-Zeitung", [
     "<b>📻 Morgen-Radio</b>: Jeden Morgen erzählt eine Radiostimme die Resultate, Tabellen und die Spiele des Tages. Drücke ▶ zum Anhören.",
     "<b>📰 Wochen-Zeitung</b>: Jeden Montag gibt es eine neue Ausgabe mit Schlagzeilen, Torjägern und Meister-Chancen, dazu ein Wochen-Radio.",
@@ -1660,7 +1673,8 @@ async function duell(nameA, lidA, nameB, lidB){
     h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell am ${datum(naechstes[2])}` : " (neutraler Platz)"}</h3>
       <div class="tipp3"><i class="a" style="width:${c.a}%">${Math.round(c.a)}%</i><i class="x" style="width:${c.x}%">${Math.round(c.x)}%</i><i class="b" style="width:${c.b}%">${Math.round(c.b)}%</i></div>
       <div class="bzeile" style="border:0"><span>Sieg ${esc(anzeigeName(A.name))}</span><span class="d">Unentschieden</span><span>Sieg ${esc(anzeigeName(B.name))}</span></div>
-      <p class="quelle">Rechenmodell aus Tordifferenz pro Spiel${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich"}. Keine sichere Vorhersage.</p>`;
+      <p class="quelle">Rechenmodell aus Tordifferenz pro Spiel${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich"}. Keine sichere Vorhersage.</p>
+      ${bilanzKnopf(await lade("bilanz.json"))}`;
   }
   h += `<div class="bknoepfe"><button data-team="${esc(A.name)}" data-lid="${lidA}"><span>Steckbrief ${esc(A.name)}</span></button><button data-team="${esc(B.name)}" data-lid="${lidB}"><span>Steckbrief ${esc(B.name)}</span></button></div>
     <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Form und Tore: erfasste Resultate dieser Saison (API-Football, OpenLigaDB). Angaben ohne Gewähr.</p>`;
@@ -1699,6 +1713,39 @@ async function prognoseFuellen(){
       <td class="balken"><i style="width:${Math.min(100, t.p1)}%"></i><b>${prozent(t.p1)}</b>${trend(t)}</td>
       <td>${prozent(t.oben)}</td><td class="${t.unten >= 50 ? "rot" : ""}">${prozent(t.unten)}</td><td>${t.endpunkte}</td></tr>`).join("")}</table>
     <p class="quelle">Rechenmodell aus der aktuellen Tabelle (Punkte und Tordifferenz) und den bekannten Restspielen, keine sichere Vorhersage. ${hinweis} Ø Pkt = durchschnittliche Punkte am Saisonende.</p></div>`;
+}
+
+/* ---- Bilanz: Wie oft stimmt der Computer-Tipp aus dem Team-Duell? (bilanz.json, skript/bilanz.py) ---- */
+const quote = x => x && x.n ? Math.round(100 * x.ok / x.n) + "%" : "–";
+function bilanzKnopf(B){
+  if (!B.gesamt) return "";
+  return `<button class="bilanz-knopf" data-bilanz>📊 ${B.gesamt.n ? `Trefferquote des Computers: <b>${quote(B.gesamt)}</b> (${B.gesamt.ok} von ${B.gesamt.n} Spielen)` : "Trefferquote des Computers"} · ansehen</button>`;
+}
+async function bilanz(){
+  const f = fenster("Trefferquote des Computers"), B = await lade("bilanz.json");
+  if (!B.gesamt || !B.gesamt.n){
+    f.inhalt.innerHTML = `<div class="bilanz"><h2>📊 Trefferquote des Computers</h2><p>Noch gibt es keine ausgewerteten Spiele. Schau nach dem nächsten Spieltag wieder vorbei.</p></div>`;
+    return;
+  }
+  const G = B.gesamt, namen = ["Heimsieg", "Unentschieden", "Auswärtssieg"];
+  const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,day:"numeric",month:"numeric"}).format(new Date(t*1000));
+  const zeile = (titel, x, mehr) => `<tr><td class="t">${titel}</td><td class="balken"><i style="width:${x.n ? 100 * x.ok / x.n : 0}%"></i><b>${quote(x)}</b></td><td>${x.ok} von ${x.n}</td>${mehr != null ? `<td>${mehr}</td>` : ""}</tr>`;
+  const ausgang = z => z[9] === 0 ? `Sieg ${esc(anzeigeName(z[2]))}` : z[9] === 2 ? `Sieg ${esc(anzeigeName(z[3]))}` : "Unentschieden";
+  f.inhalt.innerHTML = `<div class="bilanz"><h2>📊 Trefferquote des Computers</h2>
+    <div class="bilanz-gross"><b>${quote(G)}</b><span>Der Computer-Tipp aus dem Team-Duell war bei <b>${G.ok} von ${G.n}</b> Spielen der Saison ${esc(B.saison)} richtig.</span></div>
+    <p class="quelle" style="margin:0">Richtig heisst: Der Ausgang mit der grössten Chance (Heimsieg, Unentschieden oder Auswärtssieg) ist eingetroffen. Zum Vergleich: Wer immer auf das Heimteam tippt, hätte ${quote({n: G.n, ok: B.heimsiege})} richtig. Blind raten ergibt etwa 33%.</p>
+    <h3>Nach Liga</h3>
+    <div class="prog"><table><tr><th class="t">Liga</th><th>Quote</th><th>Richtig</th></tr>${B.ligen.map(l => zeile(esc(l.name), l)).join("")}</table></div>
+    <h3>Wie sicher war der Computer?</h3>
+    <div class="prog"><table><tr><th class="t">Grösste Chance</th><th>Quote</th><th>Richtig</th><th>Erwartet</th></tr>${B.stufen.map(s => zeile(s.von ? s.bis >= 100 ? `ab ${s.von}%` : `${s.von} bis ${s.bis}%` : `unter ${s.bis}%`, s, Math.round(s.erwartet) + "%")).join("")}</table></div>
+    <p class="quelle">Rechnet der Computer gut, liegen Quote und Erwartet nahe beieinander. Bei wenigen Spielen schwankt die Quote stark.</p>
+    <h3>Was hat er getippt?</h3>
+    <div class="prog"><table><tr><th class="t">Tipp</th><th>Quote</th><th>Richtig</th><th>Kam vor</th></tr>${B.ausgang.map((x, i) => zeile(namen[i], x, x.kam + " Mal")).join("")}</table></div>
+    <p class="quelle">Ein Unentschieden hat fast nie die grösste Chance, deshalb tippt der Computer kaum darauf.</p>
+    <h3>Letzte Spiele</h3>
+    ${B.letzte.map(z => `<div class="bzeile"><span>${esc(anzeigeName(z[2]))} gegen ${esc(anzeigeName(z[3]))} <b>${z[4]}:${z[5]}</b><br><small class="d">${datum(z[1])} · Tipp: ${ausgang(z)} (${Math.round(z[6 + z[9]])}%)${z[11] ? "" : " · nachgerechnet"}</small></span><span class="${z[10] ? "ok" : "falsch"}" aria-label="${z[10] ? "richtig" : "falsch"}">${z[10] ? "✓" : "✗"}</span></div>`).join("")}
+    <p class="quelle" style="margin-top:12px">So wird gezählt: ${B.live.n ? `${B.live.n} Tipps wurden vor dem Anpfiff gespeichert (Quote ${quote(B.live)}).` : "Seit dem 23.12.2026 speichert der Computer seine Tipps jede Nacht vor den Spielen. Davon ist noch keines ausgewertet."}
+      ${B.nach.n ? `${B.nach.n} Tipps sind nachgerechnet, mit der Tabelle von damals (${B.nach_ligen.map(esc).join(", ")}; Quote ${quote(B.nach)}).` : ""} Bei den anderen Ligen zählen nur vorher gespeicherte Tipps. Jede Nacht neu ausgewertet, ohne Gewähr.</p></div>`;
 }
 
 /* ---- Morgen-Radio und Stadionsprecher ---- */
@@ -1759,6 +1806,7 @@ document.addEventListener("click", e => {
   if (au){ e.stopPropagation(); abspielen(au); return; }
   const an = e.target.closest("[data-ansicht]"); if (an){ ansicht = an.dataset.ansicht; zeichne(); return; }
   if (e.target.closest("[data-hilfe]")){ hilfe(); return; }
+  if (e.target.closest("[data-bilanz]")){ bilanz(); return; }
   const pn = e.target.closest("[data-pin]");
   if (pn){ e.stopPropagation(); if (pinUmschalten(pn.dataset.pin, pn.dataset.pinArt)) konfetti(pn); zeichne(); return; }
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
