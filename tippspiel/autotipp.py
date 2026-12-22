@@ -2,17 +2,19 @@
 """Automatischer Tipper fuer ein Konto im Tippspiel (Standard: "Chrigi").
 
 Laeuft im Nachtlauf nach holen.py. Fuer jedes offene Tippspiel-Spiel ohne Tipp dieses Kontos:
+  0. Getippt wird, sobald das Spiel hoechstens TAGE_VORAUS Kalendertage entfernt ist (Wunsch von Christian).
   1. Prognose von API-Football holen (/predictions, 1 Abfrage pro Spiel; liefert die
      durchschnittlich geschossenen und kassierten Tore beider Teams zuhause/auswaerts).
   2. Daraus erwartete Tore berechnen und mit einer Poisson-Verteilung den Tipp waehlen,
      der nach der 4/3/2-Wertung am meisten Punkte erwarten laesst.
-  3. Gibt es keine Prognose (Spiel noch nicht bei API-Football, Abfragen aufgebraucht) und
-     beginnt das Spiel vor dem naechsten Nachtlauf, wird ein Standardtipp gesetzt.
+  3. Gibt es keine Prognose (der Gratis-Plan kennt nur Spiele bis morgen), kommen die erwarteten Tore aus der
+     aktuellen Tabelle, mit dem Rechenmodell des Team-Duells. Fehlt auch die Tabelle: Standardtipp.
 Eigene Tipps des Kontos werden nie ueberschrieben.
 
 Umgebung: FF_AUTOTIPP_NAME (Konto), FF_DB, FF_DATEN, API_FOOTBALL_KEY(_FILE), AUTOTIPP_MAX (Abfragen).
 Aufruf:   python3 autotipp.py [--probe]   (--probe: nur anzeigen, nichts speichern)
 """
+import datetime as dt
 import json
 import math
 import os
@@ -23,12 +25,15 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import server  # noqa: E402  (gleiche DB, gleiche Punkteregel)
+sys.path.insert(0, os.path.join(server.REPO, "skript"))
+import bilanz  # noqa: E402  (Rechenmodell des Team-Duells)
+import quellen  # noqa: E402
 
 API = "https://v3.football.api-sports.io"
 NAME = os.environ.get("FF_AUTOTIPP_NAME", "Chrigi")
 MAX_ABFRAGEN = int(os.environ.get("AUTOTIPP_MAX", "40"))
 RESERVE = 10            # so viele Tagesabfragen bleiben immer fuer den naechsten Lauf uebrig
-BIS_NAECHSTER_LAUF = 20 * 3600  # Laeufe um 01:30 und 06:15
+TAGE_VORAUS = int(os.environ.get("AUTOTIPP_TAGE", "3"))
 HEIM, GAST = 1.45, 1.15  # durchschnittliche Tore in europaeischen Ligen
 
 
@@ -96,6 +101,16 @@ def erwartete_tore(p):
     return 0.75 * lh + 0.25 * HEIM, 0.75 * la + 0.25 * GAST
 
 
+def tore_aus_tabelle(s, tab, alias):
+    """Erwartete Tore (heim, gast) aus der Tordifferenz pro Spiel, wie im Team-Duell."""
+    liga = tab.get(s["l"], {})
+    h, a = (liga.get(alias.get(quellen.norm(n), quellen.norm(n))) for n in (s["h"], s["a"]))
+    if not h or not a:
+        return None
+    mu = 0.3 + 0.8 * (bilanz.staerke(*h) - bilanz.staerke(*a))
+    return max(0.15, 1.35 + mu / 2), max(0.15, 1.35 - mu / 2)
+
+
 def bester_tipp(lh, la):
     """Tipp mit der hoechsten erwarteten Punktzahl (4/3/2) bei Poisson-verteilten Toren."""
     lh, la = max(lh, 0.15), max(la, 0.15)
@@ -126,16 +141,19 @@ def main():
     offen = sorted((s for s in d.get("spiele", []) if s.get("tk") and s["l"] in top and s["tk"] not in hat
                     and s.get("s") not in server.FERTIG and s.get("s") not in ("PST", "CANC", "ABD")
                     and jetzt + 600 < s["t"] < jetzt + 8 * 86400), key=lambda s: s["t"])
+    letzter_tag = dt.datetime.fromtimestamp(jetzt, server.ZH).date() + dt.timedelta(days=TAGE_VORAUS)
+    tab, alias = bilanz.tabellen_index(d), d.get("alias", {})
     api = Api(schluessel())
     neu = []
     for s in offen:
-        if s["t"] >= jetzt + BIS_NAECHSTER_LAUF:
-            continue  # erst im naechsten Lauf tippen: spart Abfragen fuer die Live-Resultate
+        if dt.datetime.fromtimestamp(s["t"], server.ZH).date() > letzter_tag:
+            continue  # erst in einem spaeteren Lauf tippen
         p = api.prognose(s["id"]) if isinstance(s.get("id"), int) else None
         lam = erwartete_tore(p) if p else None
-        if lam:
-            (th, ta), e = bester_tipp(*lam)
-            grund = "Prognose %.1f:%.1f Tore" % lam
+        lam_tab = None if lam else tore_aus_tabelle(s, tab, alias)
+        if lam or lam_tab:
+            (th, ta), e = bester_tipp(*(lam or lam_tab))
+            grund = "%s %.1f:%.1f Tore" % (("Prognose" if lam else "Tabelle",) + (lam or lam_tab))
         else:
             (th, ta), e = bester_tipp(HEIM, GAST)
             grund = "Standardtipp (keine Prognose)"
