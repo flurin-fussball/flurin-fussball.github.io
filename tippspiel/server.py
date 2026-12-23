@@ -32,6 +32,8 @@ SEITE = os.environ.get("FF_SEITE", "https://flurin-fussball.github.io")
 AUDIO = os.environ.get("FF_AUDIO", os.path.expanduser("~/.local/share/flurin-tippspiel/audio"))
 FERTIG = {"FT", "AET", "PEN"}
 SITZUNG_TAGE = 30
+SPERRE_DAUER = 600      # so lange bremst die Anmeldesperre
+SPERRE_MERKEN = 3600    # so lange nach dem letzten falschen Versuch bleiben Spitzname und Internet-Adresse gemerkt
 COOKIE = "ff_sitzung"
 ZH = None  # Zeitzone Zuerich, siehe woche()
 
@@ -82,6 +84,21 @@ def schema():
         CREATE TABLE IF NOT EXISTS ligawahl(id INTEGER PRIMARY KEY, zeit INTEGER NOT NULL, aus TEXT NOT NULL);
         """)
     os.chmod(DB, 0o600)
+
+
+def sperre_aufraeumen():
+    """Loescht alte Eintraege der Anmeldesperre ("bis" = letzter falscher Versuch + SPERRE_DAUER)."""
+    with db() as c:
+        c.execute("DELETE FROM sperre WHERE bis<=?", (int(time.time()) - SPERRE_MERKEN + SPERRE_DAUER,))
+
+
+def aufraeumen_laufend():
+    while True:
+        try:
+            sperre_aufraeumen()
+        except Exception as e:  # der Server laeuft weiter
+            sys.stderr.write("FEHLER Aufraeumen: %r\n" % e)
+        time.sleep(60)
 
 
 def pw_hash(pw, salz=None):
@@ -457,7 +474,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 c.execute("""INSERT INTO sperre VALUES(?,1,?) ON CONFLICT(schluessel) DO UPDATE SET
                              anzahl=CASE WHEN bis<? THEN 1 ELSE anzahl+1 END, bis=?""",
-                          (schluessel, int(time.time()) + 600, int(time.time()), int(time.time()) + 600))
+                          (schluessel, int(time.time()) + SPERRE_DAUER, int(time.time()), int(time.time()) + SPERRE_DAUER))
 
     # ---- Oeffentlich: Live-Resultate fuer die Hauptseite (GitHub Pages)
     def live(self):
@@ -945,6 +962,7 @@ def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "admin-anlegen":
         return admin_anlegen(sys.argv[2])
     schema()
+    threading.Thread(target=aufraeumen_laufend, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print("Tippspiel laeuft auf http://127.0.0.1:%d" % PORT, flush=True)
     srv.serve_forever()
