@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-22",
+ "datum": "2026-12-23",
  "fragen": [
   {
-   "typ": "tor",
-   "frage": "Wer hat am Sonntag für FC Lugano gegen FC Vaduz in der 86. Minute getroffen?",
+   "typ": "resultat",
+   "frage": "Wie ist das Spiel Feyenoord gegen Twente am Sonntag ausgegangen?",
    "antworten": [
-    "Donat Rrudhani",
-    "Steve Rouiller",
-    "Milos Cocic",
-    "Beckham Castro"
+    "1:3",
+    "1:4",
+    "2:5",
+    "4:1"
    ],
-   "r": 3,
-   "info": "Beckham Castro, Endstand FC Vaduz 2:2 FC Lugano (Super League (Schweiz))."
+   "r": 1,
+   "info": "Feyenoord 1:4 Twente (Eredivisie)."
   },
   {
    "typ": "punkte",
-   "frage": "Wie viele Punkte hat Atlético Madrid in der La Liga?",
+   "frage": "Wie viele Punkte hat Bologna in der Serie A?",
    "antworten": [
-    "44",
-    "32",
-    "42",
-    "38"
-   ],
-   "r": 3,
-   "info": "Atlético Madrid hat 38 Punkte und ist auf Platz 3."
-  },
-  {
-   "typ": "platz",
-   "frage": "Auf welchem Platz steht Ajax in der Eredivisie?",
-   "antworten": [
-    "1.",
-    "5.",
-    "3.",
-    "2."
-   ],
-   "r": 3,
-   "info": "Ajax ist auf Platz 2 mit 36 Punkten."
-  },
-  {
-   "typ": "platz",
-   "frage": "Auf welchem Platz steht St Johnstone in der Premiership (Schottland)?",
-   "antworten": [
-    "3.",
-    "5.",
-    "9.",
-    "6."
-   ],
-   "r": 3,
-   "info": "St Johnstone ist auf Platz 6 mit 21 Punkten."
-  },
-  {
-   "typ": "punkte",
-   "frage": "Wie viele Punkte hat Arsenal in der Premier League (England)?",
-   "antworten": [
-    "39",
-    "43",
-    "37",
-    "31"
+    "34",
+    "22",
+    "25",
+    "28"
    ],
    "r": 2,
-   "info": "Arsenal hat 37 Punkte und ist auf Platz 1."
+   "info": "Bologna hat 25 Punkte und ist auf Platz 8."
+  },
+  {
+   "typ": "torjaeger",
+   "frage": "Wer hat in der Bundesliga (Österreich) bisher die meisten Tore geschossen?",
+   "antworten": [
+    "Marco Hoffmann",
+    "Oumar Diakité",
+    "Nikolai Baden Frederiksen",
+    "Christoph Lang"
+   ],
+   "r": 0,
+   "info": "Marco Hoffmann (TSV Hartberg) mit 13 Toren."
+  },
+  {
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Heerenveen in der Eredivisie?",
+   "antworten": [
+    "35",
+    "34",
+    "33",
+    "36"
+   ],
+   "r": 1,
+   "info": "Heerenveen hat 34 Punkte und ist auf Platz 3."
+  },
+  {
+   "typ": "tor",
+   "frage": "Wer hat am Montag für Benfica gegen Rio Ave in der 19. Minute getroffen?",
+   "antworten": [
+    "S. Bouzaidi",
+    "Borja Sainz",
+    "Alexander Bah",
+    "Óscar Aranda Subiela"
+   ],
+   "r": 2,
+   "info": "Alexander Bah, Endstand Rio Ave 2:5 Benfica (Primeira Liga)."
   }
  ]
 }
