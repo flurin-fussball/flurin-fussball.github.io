@@ -6,6 +6,6 @@ export API_FOOTBALL_KEY_FILE="${API_FOOTBALL_KEY_FILE:-$HOME/.config/flurin-fuss
 exec 8>"/tmp/flurin-fussball-live.lock"
 if command -v flock >/dev/null 2>&1; then flock -n 8 || exit 0; fi
 # Nicht gleichzeitig mit dem Nachtlauf
-if command -v flock >/dev/null 2>&1 && ! flock -n /tmp/flurin-fussball.lock true; then exit 0; fi
 cd "$REPO"
+if command -v flock >/dev/null 2>&1 && ! flock -n /tmp/flurin-fussball.lock true; then exec python3 skript/live.py --nur-lebenszeichen; fi
 echo "$(date '+%Y-%m-%d %H:%M') $(python3 skript/live.py 2>&1 | tail -1)"

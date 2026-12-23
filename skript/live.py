@@ -22,6 +22,7 @@ import holen  # noqa: E402  (gleiche Umwandlung der Spiele und Tore)
 
 DATEN = os.path.join(holen.REPO, "daten.json")
 LIVE = holen.LIVE
+STATUS = os.path.join(os.path.dirname(LIVE), "status.json")   # Lebenszeichen fuer die Ampel auf der Seite
 # Die Tagesabfragen zaehlen ab 01:00 Schweizer Zeit neu. Der Nachtlauf (01:30) und der Morgenlauf (06:15)
 # laufen also vor den Live-Abfragen des Tages; hier nur eine kleine Reserve fuer Notfaelle.
 RESERVE = int(os.environ.get("LIVE_RESERVE", "8"))
@@ -65,7 +66,17 @@ def rest_beim_dienst(key):
     return a["limit_day"] - a["current"]
 
 
-def main():
+def lebenszeichen(grund=""):
+    """Haelt fest, wann die letzte Pruefung geklappt hat ("ok"), und sonst, warum nicht ("grund")."""
+    status = lesen(STATUS, {})
+    if not grund:
+        status["ok"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    status["grund"] = grund
+    schreiben(STATUS, status)
+
+
+def lauf():
+    """Ein Live-Lauf. Rueckgabe: "" wenn alles geklappt hat, sonst "pause" oder "fehler"."""
     jetzt = int(time.time())
     daten = lesen(DATEN, {})
     top = set(daten.get("top") or holen.TOP_LIGEN) | {207, 208}
@@ -81,11 +92,11 @@ def main():
     noch_live = [k for k, v in alt.items() if v.get("s") in LAUFEND]
     if not fenster and not noch_live:
         print("Live: kein Top-Spiel im Gange.")
-        return
+        return ""
     key = holen.schluessel()
     if not key:
         print("Live: kein API-Schluessel.")
-        return
+        return "fehler"
     if zustand.get("rest") is not None and zustand["rest"] <= RESERVE:
         # Dem gemerkten Rest nicht trauen: kurz nach dem Zaehlerwechsel um 01:00 meldet der Dienst
         # noch den Stand vom Vortag. Darum nachfragen, bevor die Live-Resultate pausieren.
@@ -93,10 +104,10 @@ def main():
             zustand["rest"] = rest_beim_dienst(key)
         except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as e:
             print("Live: Kontingent nicht abfragbar (%s)" % e)
-            return
+            return "fehler"
         if zustand["rest"] <= RESERVE:
             print("Live: Tagesabfragen fuer den Nachtlauf reserviert (%d uebrig)." % zustand["rest"])
-            return
+            return "pause"
 
     neu = {}
     try:
@@ -124,7 +135,7 @@ def main():
         print("Live: Abfrage fehlgeschlagen (%s)" % e)
         stand["zustand"] = zustand
         schreiben(LIVE, stand)
-        return
+        return "fehler"
 
     # Aeltere Eintraege 30 Stunden behalten (bis der Nachtlauf sie uebernommen hat)
     spiele = {k: v for k, v in alt.items() if v["t"] > jetzt - 30 * 3600}
@@ -147,6 +158,15 @@ def main():
                                   (s["gh"], s["ga"], s["s"], tk))
         except Exception as e:  # Tippspiel ist Nebensache
             print("Live: Tippspiel nicht aktualisiert (%s)" % e)
+    return ""
+
+
+def main():
+    if "--nur-lebenszeichen" in sys.argv:   # waehrend des Nachtlaufs (live.sh)
+        lebenszeichen()
+        return
+    # Stuerzt der Lauf ab, bleibt das Lebenszeichen aus, und die Ampel wird nach 40 Minuten orange.
+    lebenszeichen(lauf())
 
 
 if __name__ == "__main__":

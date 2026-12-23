@@ -466,7 +466,13 @@ class Handler(BaseHTTPRequestHandler):
                 d = json.load(f)
         except (OSError, ValueError):
             d = {}
-        body = {"stand": d.get("stand"), "spiele": d.get("spiele") or {}}
+        try:   # Lebenszeichen von skript/live.py fuer die Ampel
+            with open(os.path.join(os.path.dirname(LIVE), "status.json"), "rb") as f:
+                status = json.load(f)
+        except (OSError, ValueError):
+            status = {}
+        body = {"stand": d.get("stand"), "spiele": d.get("spiele") or {},
+                "geprueft": status.get("ok"), "grund": status.get("grund") or ""}
         self.senden(200, body, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
 
     # ---- Oeffentlich: Morgen-Radio und Tor-Ansagen (Dateien von skript/radio.py)

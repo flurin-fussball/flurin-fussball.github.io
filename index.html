@@ -62,16 +62,25 @@ header{padding:18px 0 8px;display:flex;align-items:center;gap:14px}
   text-transform:uppercase;letter-spacing:.02em;line-height:1;
   background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.titel .stand{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
-.titel .stand b{color:var(--lime)}
+.titel .stand{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.ampel{background:none;border:0;padding:4px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;color:var(--muted);font-weight:800;line-height:1.35}
+.ampel i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-right:7px}
+.ampel::after{content:" ▸";font-size:10px}
+.ampel[aria-expanded=true]::after{content:" ▾"}
+.ampel.gruen{color:#3ddc84}.ampel.gruen i{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.ampel.live{color:var(--pink)}.ampel.live i{background:var(--pink);animation:puls 1.2s infinite}
+.ampel.orange{color:#ffa63d}.ampel.orange i{background:#ffa63d;box-shadow:0 0 8px #ffa63d}
+.ampel.neu{color:var(--cyan)}.ampel.neu i{background:var(--cyan)}
 .streak{margin-left:auto;text-align:right;font-weight:900;font-style:italic;text-transform:uppercase;font-size:12px;color:var(--muted)}
 .streak .zahl{display:block;font-size:22px;color:var(--gold);text-shadow:0 0 12px rgba(255,210,63,.6)}
 
-/* ---------- Fehlermeldung ---------- */
-.warnung{margin:2px 0 4px;border:1px solid #7a3b00;background:rgba(255,140,0,.12);color:#ffc27a;font-size:12px;line-height:1.4}
-.warnung summary{cursor:pointer;padding:6px 10px;font-weight:800;list-style:none}
-.warnung summary::-webkit-details-marker{display:none}
-.warnung ul{margin:0;padding:0 10px 8px 28px}
+/* ---------- Ampel: Einzelheiten ---------- */
+.ampel-blatt{margin:2px 0 8px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);font-size:13px;line-height:1.5}
+.ampel-blatt dt{color:var(--muted);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-top:8px}
+.ampel-blatt dt:first-child{margin-top:0}
+.ampel-blatt dd{margin:0}
+.ampel-blatt p{margin:10px 0 0;color:var(--muted);font-size:12px}
+.ampel-blatt button{margin-top:10px;background:var(--cyan);color:var(--bg);border:0;padding:8px 14px;font-weight:900;text-transform:uppercase}
 
 /* ---------- Menue-Tabs ---------- */
 nav.tabs{
@@ -294,7 +303,6 @@ footer p{margin:0 0 8px}
 .bknoepfe .haupt{background:var(--lime);color:#0a0f1f}
 .bknoepfe a>span,.bknoepfe button>span{display:inline-block;transform:skewX(calc(var(--skew)*-1))}
 .torj td.n{text-align:left}
-.live-punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-right:5px;animation:puls 1.2s infinite;vertical-align:middle}
 
 /* ---------- Arena: Quiz, Elfmeter, Abzeichen ---------- */
 .quiz-karte,.elfer-box,.abz-kopf{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px;margin:12px 0;
@@ -507,7 +515,7 @@ footer p{margin:0 0 8px}
     <div class="streak" id="streak" title="So viele Tage in Folge warst du da"></div>
     <button class="hilfe-knopf" data-hilfe aria-label="Hilfe: alle Funktionen erklärt" title="Hilfe">?</button>
   </header>
-  <div id="warnung"></div>
+  <div id="ampel-blatt" class="ampel-blatt" hidden></div>
 
   <nav class="tabs leiste-unten" role="tablist" aria-label="Bereiche">
     <a class="tab tipp-link" href="https://flurin-tipp.tail7099f2.ts.net/" rel="noopener"><span><i>🎯</i><em class="voll">Tippspiel</em><em class="kurz">Tippspiel</em></span></a>
@@ -1095,7 +1103,7 @@ async function steckbrief(name, lid){
 }
 
 /* ---- Live-Resultate vom M5 ---- */
-let liveStand = null;
+let liveAntwort = null, liveGeholt = 0, liveFehlschlaege = 0;
 function liveMoeglich(){
   const t = Date.now() / 1000;
   return D.spiele.some(s => istTop(s.l) && !FERTIG.has(s.s) && s.t - 600 < t && t < s.t + 3 * 3600);
@@ -1103,8 +1111,12 @@ function liveMoeglich(){
 async function holeLive(){
   if (document.visibilityState !== "visible") return;
   let d;
-  try { d = await fetch(TIPP + "/api/live", {cache: "no-store"}).then(r => r.json()); } catch { return; }
-  if (!d || !d.spiele) return;
+  try { d = await fetch(TIPP + "/api/live", {cache: "no-store"}).then(r => r.json()); } catch { d = null; }
+  if (!d || !d.spiele){
+    if (++liveFehlschlaege === 1) setTimeout(holeLive, 10000);   // gleich nochmals versuchen
+    ampel(); return;
+  }
+  liveFehlschlaege = 0; liveAntwort = d; liveGeholt = Date.now();
   const basis = Date.parse(D.stand) / 1000;
   let geaendert = false;
   for (const [id, l] of Object.entries(d.spiele)){
@@ -1116,12 +1128,7 @@ async function holeLive(){
     if (l.tore) D.tore[id] = l.tore;
     if (vorher !== [s.s, s.m, s.gh, s.ga, (D.tore[id] || []).length].join()) geaendert = true;
   }
-  if (d.stand && Object.keys(d.spiele).length){
-    liveStand = d.stand;
-    const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
-    const el = document.getElementById("live-stand");
-    if (el) el.innerHTML = ` · <span class="live-punkt"></span>Live ${esc(st)}`;
-  }
+  ampel();
   if (D.spiele.some(s => LIVE.has(s.s) && istTop(s.l))) statistik(st => st.live = 1);
   if (geaendert && !document.querySelector(".brief-hg") && tab !== "arena") zeichne();
 }
@@ -1502,6 +1509,13 @@ const HILFE = [
   ["🧭", "Menü", [
     "Auf dem Handy ist das Menü unten, auf dem Computer oben: Tippspiel, Resultate, Spielplan, Tabellen, Meine Teams und Arena.",
     "Auf dem Computer wechseln die Tasten <b>Q</b> und <b>E</b> zum vorherigen oder nächsten Bereich. Die Taste <b>?</b> öffnet diese Hilfe."]],
+  ["🚦", "Ist die Seite aktuell?", [
+    "Oben unter dem Titel zeigt eine Ampel, ob alles läuft.",
+    "<b>Grün, «Alles aktuell»</b>: Der Computer holt die Daten wie geplant.",
+    "<b>Pink, «Live»</b>: Gerade läuft wirklich ein Spiel, und die Zahlen kommen an.",
+    "<b>Orange</b>: Irgendwo steht eine Datenabfrage. Dann am besten Bescheid sagen.",
+    "Steht dort <b>«Neue Daten da»</b>, tippe darauf. Dann lädt die Seite neu.",
+    "Tippe auf die Ampel, dann siehst du, wann zuletzt etwas geholt wurde und wann das nächste Spiel ist."]],
   ["⚽", "Resultate", [
     "Oben wählst du den Tag, zum Beispiel Gestern, Heute oder Morgen.",
     "<b>Top-Ligen</b> zeigt die wichtigsten Ligen. <b>Alle Länder</b> zeigt alle Spiele des Tages, nach Ländern sortiert. Tippe auf ein Land, um es aufzuklappen.",
@@ -1822,15 +1836,87 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "suche"){ sucheFeld = e.target.value; suche = sucheFeld.trim(); zeichne(); } });
 
-/* ---- Fehlermeldung: zeigt, wenn nachgearbeitet werden muss ---- */
-function warnung(d){
-  const liste = [...(d.fehler || [])];
-  const alter = (Date.now() - Date.parse(d.stand)) / 3600e3;
-  if (alter > 20) liste.unshift(`Die Daten sind ${Math.floor(alter)} Stunden alt. Der Nachtlauf hat wohl nicht geklappt.`);
-  if (!liste.length) return;
-  document.getElementById("warnung").innerHTML =
-    `<details class="warnung"><summary>⚠ Aktualisierung unvollständig (${liste.length}) ▸</summary><ul>${liste.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+/* ---- Ampel: ist die Seite aktuell, oder steht irgendwo eine Datenabfrage? ---- */
+let neueDaten = false, neuGesucht = 0;
+const zeit = ms => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
+const tagZeit = ms => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
+const seit = ms => tagVon(ms / 1000) === heute() ? zeit(ms) : tagZeit(ms);
+
+// Letzter Nachtlauf (01:30 oder 06:15 Uhr), der schon fertig sein muss (45 Minuten Luft)
+function faelligerNachtlauf(){
+  const [h, m] = zeit(Date.now()).split(":").map(Number), jetzt = h * 60 + m;
+  const lauf = [375, 90].find(r => jetzt >= r + 45);
+  return Date.now() - (lauf === undefined ? jetzt + 1440 - 375 : jetzt - lauf) * 60e3;
 }
+const nachtlaufFehlt = () => Date.parse(D.stand) < faelligerNachtlauf() - 70 * 60e3;
+
+// Eine länger offene Seite hat alte Daten: nachsehen, ob es schon neue gibt
+async function sucheNeueDaten(){
+  if (neueDaten || Date.now() - neuGesucht < 5 * 60e3) return;
+  neuGesucht = Date.now();
+  try {
+    const d = await fetch("daten.json?" + Date.now()).then(r => r.json());
+    if (Date.parse(d.stand) > Date.parse(D.stand)){ neueDaten = true; ampel(); }
+  } catch {}
+}
+
+function ampelLage(){
+  const jetzt = Date.now(), t = jetzt / 1000;
+  const geprueft = liveAntwort && liveAntwort.geprueft ? Date.parse(liveAntwort.geprueft) : null;
+  const frisch = liveAntwort && jetzt - liveGeholt < 6 * 60e3;
+  if (nachtlaufFehlt()){
+    sucheNeueDaten();
+    if (neueDaten) return ["neu", "Neue Daten da · antippen"];
+  }
+  if (navigator.onLine === false) return ["orange", "Kein Internet"];
+  if (nachtlaufFehlt()) return ["orange", "Nachtlauf fehlt"];
+  if (liveFehlschlaege >= 2) return ["orange", "Live-Rechner nicht erreichbar"];
+  if (!frisch) return ["", "Prüfe …"];
+  if (!geprueft) return ["orange", "Keine Rückmeldung vom Live-Rechner"];
+  if (jetzt - geprueft > 40 * 60e3) return ["orange", "Live-Daten stehen seit " + seit(geprueft)];
+  // Ein Spiel müsste seit 20 Minuten laufen, aber es kommt nichts
+  if (D.spiele.some(s => istTop(s.l) && Number.isInteger(s.id) && s.s === "NS" && s.t + 20 * 60 <= t && t <= s.t + 105 * 60))
+    return ["orange", "Live-Daten fehlen"];
+  if ((D.fehler || []).length) return ["orange", "Nicht alles aktualisiert"];
+  if (D.spiele.some(s => istTop(s.l) && LIVE.has(s.s) && t - s.t < 4 * 3600)) return ["live", "Live · Stand " + zeit(geprueft)];
+  const min = Math.max(0, Math.floor((jetzt - geprueft) / 60e3));
+  return ["gruen", "Alles aktuell · " + (min < 1 ? "gerade geprüft" : `vor ${min} Min.`)];
+}
+
+function ampel(){
+  const knopf = document.getElementById("ampel");
+  if (!knopf || !D) return;
+  const [farbe, text] = ampelLage();
+  knopf.className = "ampel " + farbe;
+  knopf.innerHTML = `<i></i>${esc(text)}`;
+  const blatt = document.getElementById("ampel-blatt");
+  if (blatt.hidden) return;
+  const a = liveAntwort, t = Date.now() / 1000;
+  const geprueft = a && a.geprueft ? Date.parse(a.geprueft) : null;
+  const grund = {pause:"Die Gratis-Abfragen für heute sind aufgebraucht.", fehler:"Der Datendienst hat nicht geantwortet."}[a && a.grund] || "";
+  const naechstes = D.spiele.filter(s => istTop(s.l) && s.s === "NS" && s.t > t).sort((x, y) => x.t - y.t)[0];
+  blatt.innerHTML = `<dl style="margin:0">
+    <dt>Resultate und Tabellen (Nachtlauf)</dt>
+    <dd>${nachtlaufFehlt() ? "⚠" : "✓"} Stand ${esc(tagZeit(Date.parse(D.stand)))}</dd>
+    <dt>Live-Abfrage (alle 15 Minuten)</dt>
+    <dd>${liveFehlschlaege >= 2 ? "⚠ Live-Rechner nicht erreichbar" : geprueft ? `${Date.now() - geprueft > 40 * 60e3 ? "⚠" : "✓"} zuletzt geprüft ${esc(seit(geprueft))}` : "noch keine Rückmeldung"}${grund ? "<br>" + esc(grund) : ""}</dd>
+    <dt>Nächstes Spiel der Top-Ligen</dt>
+    <dd>${naechstes ? `${esc(tagZeit(naechstes.t * 1000))}: ${esc(naechstes.h)} – ${esc(naechstes.a)}` : "noch keines bekannt"}</dd>
+    ${(D.fehler || []).length ? `<dt>Nicht aktualisiert</dt><dd>${D.fehler.map(esc).join("<br>")}</dd>` : ""}
+  </dl>
+  <p>Grün heisst: Unsere Abfragen laufen. Der Datendienst selbst kann trotzdem einmal spät dran sein.</p>
+  ${neueDaten ? `<button data-neu-laden>Neu laden</button>` : ""}`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-neu-laden]")) return location.reload();
+  const knopf = e.target.closest("#ampel");
+  if (!knopf) return;
+  if (neueDaten) return location.reload();
+  const blatt = document.getElementById("ampel-blatt");
+  blatt.hidden = !blatt.hidden;
+  knopf.setAttribute("aria-expanded", String(!blatt.hidden));
+  ampel();
+});
 
 /* ---- Besuchs-Serie ---- */
 function serie(){
@@ -1920,17 +2006,17 @@ function schritt(){
 fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   D = d;
   favUmstellen();
-  const st = new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.stand));
-  document.getElementById("stand").innerHTML = `Aktualisiert: <b>${esc(st)}</b><span id="live-stand"></span>`;
-  warnung(d);
+  document.getElementById("stand").innerHTML = `<button class="ampel" id="ampel" aria-expanded="false" aria-controls="ampel-blatt"></button>`;
+  ampel();
   arenaVerbindungAusLink();
   serie(); zeichne(); news();
   abgleichen();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
   setTimeout(pruefeAbzeichen, 4000);
   holeLive(); holeAudio(); holeZeitung();
-  setInterval(() => { if (liveMoeglich()) holeLive(); }, 60000);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && liveMoeglich()) holeLive(); });
+  // Während Spielen jede Minute holen, sonst alle 4 Minuten; die Ampel rechnet jede Minute neu
+  setInterval(() => { if (liveMoeglich() || Date.now() - liveGeholt >= 4 * 60e3) holeLive(); ampel(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") holeLive(); });
 }).catch(() => {
   document.getElementById("stand").textContent = "Daten konnten nicht geladen werden.";
   document.getElementById("inhalt").innerHTML = `<div class="leer">Hoppla, die Daten fehlen gerade. Versuch es später nochmals.</div>`;
