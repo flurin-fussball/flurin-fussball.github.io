@@ -533,7 +533,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Was ein Tippspiel-Konto speichert, steht in der Hilfe («?») unter «Was wird gespeichert?». Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
 </div>
@@ -1555,8 +1555,11 @@ const HILFE = [
     "<b>🏅 Abzeichen</b>: Für viele Dinge auf der Seite gibt es Abzeichen. Schau in der Arena nach, welche dir noch fehlen.",
     "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
   ["🎯", "Tippspiel", [
-    "Mit deinem Login tippst du Resultate, bis zum Anpfiff.",
+    "<b>Mitmachen</b>: Der Admin richtet dir ein Konto mit Spitzname und Startpasswort ein. Beim ersten Anmelden wählst du ein eigenes Passwort.",
+    "Du tippst Resultate bis zum Anpfiff. Bis dahin kannst du deinen Tipp noch ändern.",
     "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger.",
+    "Im Tippspiel findest du auch <b>Meine Punkte</b>, die <b>Rangliste</b>, eigene <b>Abzeichen</b> und unter <b>Konto</b> den Passwortwechsel.",
+    "Wie die anderen getippt haben, siehst du erst ab dem Anpfiff.",
     "Welche Ligen und Turniere dabei sind, wählt der Admin. Die Liste steht im Tippspiel unter den Spielen."]],
   ["📻", "Morgen-Radio und Wochen-Zeitung", [
     "<b>📻 Morgen-Radio</b>: Jeden Morgen erzählt eine Radiostimme die Resultate, Tabellen und die Spiele des Tages. Drücke ▶ zum Anhören.",
@@ -1570,9 +1573,13 @@ const HILFE = [
     "Auf dem Handy steht bei den Resultaten ein Kasten mit <b>Installieren</b>. Tippe darauf, dann erklärt die Seite die Schritte für dein Handy.",
     "iPhone: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm»."]],
   ["🔒", "Was wird gespeichert?", [
-    "Ohne Verbindung bleiben Lieblingsteams, angepinnte Ligen und der Arena-Stand nur in deinem Browser.",
-    "Mit deinem Tippspiel-Konto verbunden, werden sie dort gespeichert und auf allen verbundenen Geräten gleich. Was du schon gesehen hast, bleibt immer nur im Browser.",
-    "Die Seite setzt keine Cookies und wertet Besucher nicht aus."]],
+    "<b>Ohne Konto</b>: Lieblingsteams, angepinnte Ligen und der Arena-Stand bleiben nur in deinem Browser. Was du schon gesehen hast, bleibt immer nur dort, auch mit Konto. Die Seite setzt keine Cookies und wertet Besucher nicht aus.",
+    "<b>Mit Tippspiel-Konto</b> speichert ein privater Rechner in der Schweiz: deinen Spitznamen, das Passwort (nur als unlesbaren Code), wann das Konto angelegt wurde und deine Tipps mit dem Zeitpunkt.",
+    "<b>Angemeldet bleiben</b>: Dafür setzt das Tippspiel ein technisch nötiges Cookie, das 30 Tage gilt.",
+    "<b>Konto mit der Seite verbunden</b>: Dann kommen dazu Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie, Lieblingsteams, angepinnte Ligen und Zähler, zum Beispiel wie viele Duelle du angeschaut hast. Für jedes verbundene Gerät merkt sich der Rechner einen Schlüssel und wann es zuletzt da war.",
+    "<b>Falsches Passwort</b>: Dann merkt sich der Rechner den Spitznamen und die Internet-Adresse, damit niemand Passwörter durchprobieren kann. Gelöscht wird das nach der nächsten richtigen Anmeldung.",
+    "<b>Wer sieht was?</b> Alle Angemeldeten sehen Spitznamen und Punkte in der Rangliste, die Tipps der anderen erst ab Anpfiff. Die Wochen-Zeitung zeigt auf verbundenen Geräten die Rangliste der Woche. Der Admin sieht die Konten und wie viele Tipps jedes hat.",
+    "<b>Löschen</b>: Sag es dem Admin. Mit dem Konto verschwinden auch die Tipps und der gespeicherte Arena-Stand."]],
 ];
 function hilfe(){
   const f = fenster("Hilfe");
