@@ -221,6 +221,25 @@ table.tab-l{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px
 .tab-l td.t,.tab-l th.t{text-align:left}
 .tab-l td.p{font-weight:900;color:var(--lime)}
 .tab-l tr.fav td{background:rgba(255,210,63,.08)}
+.zeitstrahl{position:relative;display:flex;align-items:stretch;gap:4px;margin:14px 0 4px}
+.zs-pfeil{flex:none;width:34px;border:1px solid var(--line);background:var(--panel2);color:var(--cyan);font:inherit;font-size:22px;font-weight:900;cursor:pointer;padding:0}
+.zs-pfeil:disabled{opacity:.3;cursor:default}
+.zs-tage{position:relative;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px calc(50% - 30px);-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.zs-tage::-webkit-scrollbar{display:none}
+.zs-tag{flex:none;width:60px;padding:7px 0 6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;text-align:center;line-height:1.15;cursor:pointer}
+.zs-tag small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.zs-tag b{display:block;font-size:20px;font-style:italic;font-weight:900}
+.zs-tag i{display:block;font-size:11px;font-style:normal;color:var(--muted);white-space:nowrap}
+.zs-tag.ohne b,.zs-tag.ohne i{opacity:.45}
+.zs-tag.heute{border-color:var(--lime)}.zs-tag.heute small{color:var(--lime)}
+.zs-tag.aktiv{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.4)}
+.zs-tag.aktiv,.zs-tag.aktiv small,.zs-tag.aktiv i{color:#0a0f1f}.zs-tag.aktiv.ohne b,.zs-tag.aktiv.ohne i{opacity:1}
+.zs-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:4px 0 0;font-weight:800;color:var(--cyan)}
+.zs-kopf .chip{padding:5px 12px;flex:none;white-space:nowrap}
+@keyframes zs-vor{from{transform:translateX(40px)}}@keyframes zs-zurueck{from{transform:translateX(-40px)}}
+@media (prefers-reduced-motion:no-preference){.zs-tage.vor{animation:zs-vor .22s ease-out}.zs-tage.zurueck{animation:zs-zurueck .22s ease-out}}
+@media (max-width:640px){.zs-pfeil{display:none}}
 .leiste.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-left:-2px}
 .leiste.scroll::-webkit-scrollbar{display:none}
 .leiste.scroll .chip{flex:none}
@@ -869,27 +888,47 @@ function suchTreffer(){
 }
 
 /* ---- Ansichten ---- */
-function tageMitSpielen(nurKommend){
-  const set = new Set(D.spiele.filter(s => !nurKommend || (!FERTIG.has(s.s) && s.t*1000 > Date.now() - 3*3600e3)).map(s => tagVon(s.t)));
-  return [...set].sort();
+/* Zeitstrahl: 7 Tage zurück, heute in der Mitte, 7 Tage voraus */
+const tagPlus = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 86400e3).toISOString().slice(0, 10);
+const zeitstrahlTage = () => Array.from({length: 15}, (_, i) => tagPlus(heute(), i - 7));
+const tagText = (iso, opt) => new Intl.DateTimeFormat("de-CH", {timeZone:"UTC", ...opt}).format(new Date(iso + "T12:00:00Z"));
+function zeitstrahl(){
+  const tage = zeitstrahlTage(), zahl = {};
+  for (const s of D.spiele) if (ansicht === "alle" || istTop(s.l) || istFav(s) || ligaGepinnt(s.l)){ const t = tagVon(s.t); zahl[t] = (zahl[t] || 0) + 1; }
+  return `<div class="zeitstrahl"><button class="zs-pfeil" data-tag-schritt="-1" aria-label="Ein Tag zurück"${tagWahl === tage[0] ? " disabled" : ""}>‹</button>
+    <div class="zs-tage" id="zeitstrahl">${tage.map(t => `<button class="zs-tag${t === tagWahl ? " aktiv" : ""}${t === heute() ? " heute" : ""}${zahl[t] ? "" : " ohne"}" data-tag="${t}"${t === tagWahl ? ' aria-current="date"' : ""} aria-label="${tagText(t, {weekday:"long", day:"numeric", month:"long"})}, ${zahl[t] || "keine"} ${zahl[t] === 1 ? "Spiel" : "Spiele"}"><small>${t === heute() ? "Heute" : tagText(t, {weekday:"short"}).replace(".", "")}</small><b>${+t.slice(8)}</b><i>${zahl[t] ? "⚽ " + zahl[t] : "–"}</i></button>`).join("")}</div>
+    <button class="zs-pfeil" data-tag-schritt="1" aria-label="Ein Tag vor"${tagWahl === tage[14] ? " disabled" : ""}>›</button></div>
+    <div class="zs-kopf"><span>${tagText(tagWahl, {weekday:"long", day:"numeric", month:"long"})}</span>${tagWahl === heute() ? "" : `<button class="chip" data-tag="${heute()}"><span>Zu heute</span></button>`}</div>`;
+}
+function tagSchritt(n){
+  const t = tagPlus(tagWahl || heute(), n);
+  if (zeitstrahlTage().includes(t)){ tagWahl = t; zeichne(); }
+}
+let zsTag = null;   // zuletzt gezeigter Tag: nur bei einem Wechsel rückt der Zeitstrahl in die Mitte
+function zeitstrahlRuecken(alt){
+  const z = document.getElementById("zeitstrahl"), a = z && z.querySelector(".aktiv");
+  if (!a) { zsTag = null; return; }
+  if (alt != null) z.scrollLeft = alt;
+  if (alt != null && zsTag === tagWahl) return;
+  z.scrollLeft = a.offsetLeft - (z.clientWidth - a.offsetWidth) / 2;
+  if (alt != null && zsTag) z.classList.add(tagWahl > zsTag ? "vor" : "zurueck");
+  zsTag = tagWahl;
 }
 function resultate(){
-  const tage = tageMitSpielen(false).filter(t => t <= heute());
-  if (!tage.length) return `<div class="leer">Noch keine Spiele geladen.</div>`;
-  if (!tagWahl || !tage.includes(tagWahl)) tagWahl = tage.includes(heute()) ? heute() : tage[tage.length - 1];
+  if (!D.spiele.length) return `<div class="leer">Noch keine Spiele geladen.</div>`;
+  if (!tagWahl || !zeitstrahlTage().includes(tagWahl)) tagWahl = heute();
   const spiele = D.spiele.filter(s => tagVon(s.t) === tagWahl && passtSuche(s));
   const top = spiele.filter(s => istTop(s.l) || istFav(s) || ligaGepinnt(s.l));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
-  let html = radioKarte() + zeitungKarte() + appKarte() + `<div class="leiste">${tage.slice(-7).map(t => `<button class="chip${t === tagWahl ? " aktiv" : ""}" data-tag="${t}"><span>${tagName(t)}</span></button>`).join("")}</div>
-    <div class="leiste">
+  let html = radioKarte() + zeitungKarte() + appKarte() + zeitstrahl() + `<div class="leiste">
       <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
       <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(sucheFeld)}">
     </div>`;
   const treffer = suchTreffer();
   html += treffer;
-  if (!liste.length) return html + `<div class="leer">${suche ? (treffer ? "An diesem Tag spielt keines dieser Teams. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!"}</div>`;
+  if (!liste.length) return html + `<div class="leer">${suche ? (treffer ? "An diesem Tag spielt keines dieser Teams. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : spiele.length ? "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!" : tagWahl > heute() ? "Für diesen Tag sind noch keine Spiele bekannt." : "Für diesen Tag sind keine Spiele gespeichert."}</div>`;
   if (suche) html += `<div class="st-kopf" style="margin-top:14px">⚽ Spiele am ${esc(tagName(tagWahl))}</div>`;
   const ids = sortiereLigen(g.keys());
   if (ansicht === "alle" && !suche){
@@ -1010,7 +1049,9 @@ function gesperrt(titel, text){
 function zeichne(){
   const el = document.getElementById("inhalt");
   const fokus = document.activeElement && document.activeElement.id === "suche";
+  const zsAlt = document.getElementById("zeitstrahl"), zsLinks = zsAlt ? zsAlt.scrollLeft : null;
   el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
+  zeitstrahlRuecken(zsLinks);
   if (tab === "arena") arenaFuellen();
   if (tab === "tabellen"){ prognoseFuellen(); lade("bilanz.json").then(B => { const b = document.getElementById("bilanz-link"); if (b) b.innerHTML = bilanzKnopf(B); }); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
@@ -1517,7 +1558,8 @@ const HILFE = [
     "Steht dort <b>«Neue Daten da»</b>, tippe darauf. Dann lädt die Seite neu.",
     "Tippe auf die Ampel, dann siehst du, wann zuletzt etwas geholt wurde und wann das nächste Spiel ist."]],
   ["⚽", "Resultate", [
-    "Oben wählst du den Tag, zum Beispiel Gestern, Heute oder Morgen.",
+    "Oben ist der <b>Zeitstrahl</b>: Heute steht in der Mitte, links die letzten 7 Tage, rechts die nächsten 7 Tage. Wische ihn hin und her und tippe auf einen Tag. ⚽ zeigt, wie viele Spiele es gibt.",
+    "Auf dem Handy kannst du auch über die Spiele wischen: nach links kommt der nächste Tag, nach rechts der Tag davor. Am Computer gehen die Pfeiltasten. <b>Zu heute</b> bringt dich zurück.",
     "<b>Top-Ligen</b> zeigt die wichtigsten Ligen. <b>Alle Länder</b> zeigt alle Spiele des Tages, nach Ländern sortiert. Tippe auf ein Land, um es aufzuklappen.",
     "Tippe auf ein Spiel mit <b>▼ TORE</b>: Dann siehst du die Torschützen mit Minute, oft auch die Vorlage.",
     "Steht 🔊 neben einem Tor, sagt der Stadionsprecher das Tor an.",
@@ -1815,6 +1857,7 @@ document.addEventListener("click", e => {
     if (favUmschalten(id, f.dataset.fav)) konfetti(f);
     pruefeAbzeichen(); zeichne(); return; }
   const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
+  const ts = e.target.closest("[data-tag-schritt]"); if (ts){ tagSchritt(+ts.dataset.tagSchritt); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
   const zt = e.target.closest("[data-zur-tabelle]"); if (zt){ tab = "tabellen"; tabWahl = zt.dataset.zurTabelle; zeichne(); window.scrollTo({top:0}); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
@@ -1833,8 +1876,23 @@ document.addEventListener("click", e => {
   const la = e.target.closest("[data-land]"); if (la){ const k = la.dataset.land; offeneLaender.has(k) ? offeneLaender.delete(k) : offeneLaender.add(k); zeichne(); return; }
   const z = e.target.closest(".spiel .zeile[role=button]"); if (z){ const id = +z.parentElement.dataset.id; offen.has(id) ? offen.delete(id) : offen.add(id); zeichne(); }
 });
+/* Auf der Resultate-Liste wischen: nach links = nächster Tag, nach rechts = Tag davor */
+let wisch = null;
+document.addEventListener("touchstart", e => {
+  const p = e.touches[0];
+  wisch = tab === "resultate" && e.touches.length === 1 && e.target.closest("#inhalt") && !e.target.closest(".zeitstrahl,input,.radio,.brief-hg")
+    && p.clientX > 24 && p.clientX < innerWidth - 24 ? {x:p.clientX, y:p.clientY, t:Date.now()} : null;   // Rand gehört der Zurück-Geste des Handys
+}, {passive:true});
+document.addEventListener("touchend", e => {
+  if (!wisch) return;
+  const p = e.changedTouches[0], dx = p.clientX - wisch.x, dy = p.clientY - wisch.y, dauer = Date.now() - wisch.t;
+  wisch = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && dauer < 700) tagSchritt(dx < 0 ? 1 : -1);
+}, {passive:true});
+document.addEventListener("touchcancel", () => { wisch = null; }, {passive:true});
 document.addEventListener("keydown", e => {
   if (e.target.id === "suche") return;
+  if (tab === "resultate" && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.metaKey && !e.ctrlKey && !document.querySelector(".brief-hg") && !e.target.closest("input,textarea,select")){ e.preventDefault(); tagSchritt(e.key === "ArrowRight" ? 1 : -1); return; }
   if (e.target.closest && e.target.closest(".elfer-box")) return;
   const reihe = ["resultate","spielplan","tabellen","meine","arena"];
   if (e.key === "?" && !(e.target.closest && e.target.closest("input,textarea"))){ hilfe(); return; }
