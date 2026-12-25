@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-24",
+ "datum": "2026-12-25",
  "fragen": [
   {
-   "typ": "platz",
-   "frage": "Auf welchem Platz steht Cruzeiro in der Série A?",
+   "typ": "torjaeger",
+   "frage": "Wie viele Tore hat Dennis Eckert (Standard Leige) in der Pro League bisher geschossen?",
    "antworten": [
-    "1.",
-    "5.",
-    "3.",
+    "8",
+    "11",
+    "6",
+    "9"
+   ],
+   "r": 0,
+   "info": "Dennis Eckert hat 8 Tore."
+  },
+  {
+   "typ": "torjaeger",
+   "frage": "Wer hat in der Premier League (Ägypten) bisher die meisten Tore geschossen?",
+   "antworten": [
+    "Mohamed Reda",
+    "Mahmoud Mamdouh",
+    "Hossam Hassan",
+    "Zizo"
+   ],
+   "r": 1,
+   "info": "Mahmoud Mamdouh (Modern Sport) mit 8 Toren."
+  },
+  {
+   "typ": "vorlage",
+   "frage": "Wer hat am Dienstag das Tor von Luís Guilherme in der 62. Minute aufgelegt (Sporting CP gegen Estoril)?",
+   "antworten": [
+    "Luis Suárez",
+    "R. Pepi",
+    "Y. Engelhardt",
+    "V. Danilovic"
+   ],
+   "r": 0,
+   "info": "Die Vorlage kam von Luis Suárez."
+  },
+  {
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht Grasshopper in der Super League (Schweiz)?",
+   "antworten": [
+    "10.",
+    "11.",
+    "9.",
     "6."
    ],
    "r": 2,
-   "info": "Cruzeiro ist auf Platz 3 mit 72 Punkten."
+   "info": "Grasshopper ist auf Platz 9 mit 18 Punkten."
   },
   {
-   "typ": "punkte",
-   "frage": "Wie viele Punkte hat Zürich in der Super League (Schweiz)?",
+   "typ": "vorlage",
+   "frage": "Wer hat am Dienstag das Tor von Yanis Begraoui in der 36. Minute aufgelegt (Sporting CP gegen Estoril)?",
    "antworten": [
-    "29",
-    "21",
-    "27",
-    "25"
-   ],
-   "r": 3,
-   "info": "Zürich hat 25 Punkte und ist auf Platz 5."
-  },
-  {
-   "typ": "tor",
-   "frage": "Wer hat am Montag für Benfica gegen Rio Ave in der 65. Minute getroffen?",
-   "antworten": [
-    "Yanis Begraoui",
-    "Luís Guilherme",
-    "Claudio Echeverri",
-    "Tamble Ulisses Folgado Monteiro"
+    "Nelson Deossa",
+    "H. Armstrong",
+    "João Carvalho",
+    "Hassane Kamara"
    ],
    "r": 2,
-   "info": "Claudio Echeverri, Endstand Rio Ave 2:5 Benfica (Primeira Liga)."
-  },
-  {
-   "typ": "resultat",
-   "frage": "Wie ist das Spiel Chelsea gegen Aston Villa am Montag ausgegangen?",
-   "antworten": [
-    "2:0",
-    "0:2",
-    "0:1",
-    "1:2"
-   ],
-   "r": 1,
-   "info": "Chelsea 0:2 Aston Villa (Premier League (England))."
-  },
-  {
-   "typ": "leader",
-   "frage": "Wer steht in der Premier League (England) an der Tabellenspitze?",
-   "antworten": [
-    "Liverpool",
-    "Brentford",
-    "Arsenal",
-    "Brighton & Hove Albion"
-   ],
-   "r": 2,
-   "info": "Arsenal führt mit 37 Punkten nach 16 Spielen."
+   "info": "Die Vorlage kam von João Carvalho."
   }
  ]
 }
