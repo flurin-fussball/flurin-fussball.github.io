@@ -50,9 +50,19 @@ WOERTER = ["tor", "ball", "pass", "flanke", "elfer", "kopfball", "pokal", "stadi
 _lock = threading.Lock()
 
 
+class Verbindung(sqlite3.Connection):
+    """Schliesst sich am Ende von "with db() as c". Sonst bleibt jeder Zugriff offen, bis bei rund
+    1000 offenen Dateien nichts mehr geht (so geschehen am 25.12.2026)."""
+    def __exit__(self, *a):
+        try:
+            return super().__exit__(*a)
+        finally:
+            self.close()
+
+
 def db():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
-    c = sqlite3.connect(DB, timeout=10, check_same_thread=False)
+    c = sqlite3.connect(DB, timeout=10, check_same_thread=False, factory=Verbindung)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON")
     return c
