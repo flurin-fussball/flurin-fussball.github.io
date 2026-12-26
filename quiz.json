@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-25",
+ "datum": "2026-12-26",
  "fragen": [
   {
-   "typ": "torjaeger",
-   "frage": "Wie viele Tore hat Dennis Eckert (Standard Leige) in der Pro League bisher geschossen?",
+   "typ": "leader",
+   "frage": "Wer steht in der Premier League (Ägypten) an der Tabellenspitze?",
    "antworten": [
-    "8",
-    "11",
-    "6",
-    "9"
+    "Ceramica Cleopatra",
+    "Modern Sport",
+    "Al Ahly",
+    "Pyramids"
    ],
-   "r": 0,
-   "info": "Dennis Eckert hat 8 Tore."
-  },
-  {
-   "typ": "torjaeger",
-   "frage": "Wer hat in der Premier League (Ägypten) bisher die meisten Tore geschossen?",
-   "antworten": [
-    "Mohamed Reda",
-    "Mahmoud Mamdouh",
-    "Hossam Hassan",
-    "Zizo"
-   ],
-   "r": 1,
-   "info": "Mahmoud Mamdouh (Modern Sport) mit 8 Toren."
-  },
-  {
-   "typ": "vorlage",
-   "frage": "Wer hat am Dienstag das Tor von Luís Guilherme in der 62. Minute aufgelegt (Sporting CP gegen Estoril)?",
-   "antworten": [
-    "Luis Suárez",
-    "R. Pepi",
-    "Y. Engelhardt",
-    "V. Danilovic"
-   ],
-   "r": 0,
-   "info": "Die Vorlage kam von Luis Suárez."
+   "r": 3,
+   "info": "Pyramids führt mit 34 Punkten nach 12 Spielen."
   },
   {
    "typ": "platz",
-   "frage": "Auf welchem Platz steht Grasshopper in der Super League (Schweiz)?",
+   "frage": "Auf welchem Platz steht Braga in der Primeira Liga?",
    "antworten": [
-    "10.",
-    "11.",
-    "9.",
-    "6."
+    "8.",
+    "7.",
+    "6.",
+    "5."
    ],
    "r": 2,
-   "info": "Grasshopper ist auf Platz 9 mit 18 Punkten."
+   "info": "Braga ist auf Platz 6 mit 24 Punkten."
   },
   {
-   "typ": "vorlage",
-   "frage": "Wer hat am Dienstag das Tor von Yanis Begraoui in der 36. Minute aufgelegt (Sporting CP gegen Estoril)?",
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht PSV Eindhoven in der Eredivisie?",
    "antworten": [
-    "Nelson Deossa",
-    "H. Armstrong",
-    "João Carvalho",
-    "Hassane Kamara"
+    "1.",
+    "2.",
+    "4.",
+    "3."
    ],
-   "r": 2,
-   "info": "Die Vorlage kam von João Carvalho."
+   "r": 0,
+   "info": "PSV Eindhoven ist auf Platz 1 mit 41 Punkten."
+  },
+  {
+   "typ": "torjaeger",
+   "frage": "Wie viele Tore hat Youssef El Fahli (AS FAR) in der Botola Pro bisher geschossen?",
+   "antworten": [
+    "6",
+    "5",
+    "8",
+    "7"
+   ],
+   "r": 1,
+   "info": "Youssef El Fahli hat 5 Tore."
+  },
+  {
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Lugano in der Super League (Schweiz)?",
+   "antworten": [
+    "40",
+    "52",
+    "46",
+    "43"
+   ],
+   "r": 3,
+   "info": "Lugano hat 43 Punkte und ist auf Platz 2."
   }
  ]
 }
