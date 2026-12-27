@@ -220,7 +220,7 @@ def zaehler():
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
 _DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
 STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app",
-               "quartett", "quartettS", "raetsel", "raetselB", "wenn")
+               "quartett", "quartettS", "raetsel", "raetselB", "wenn", "stadien")
 
 
 def _zahl(x, hoch=10 ** 6):

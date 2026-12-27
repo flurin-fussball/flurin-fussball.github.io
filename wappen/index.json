@@ -277,9 +277,7 @@
 "q": "Q105861"
 },
 "bod glimt": {
-"c": "NFFlogo.png",
-"f": "wappen/fd2c226e88ba.png",
-"q": "Q474952"
+"x": "2026-12-27"
 },
 "bohemians": {
 "x": "2026-12-21"
@@ -1324,7 +1322,7 @@
 "x": "2026-12-21"
 },
 "sabah": {
-"x": "2026-12-21"
+"x": "2026-12-27"
 },
 "salt lake": {
 "c": "Real Salt Lake tertiary wordmark color.svg",
@@ -1395,9 +1393,7 @@
 "x": "2026-12-21"
 },
 "shakhtar donetsk": {
-"c": "Українська асоціація футболу.svg",
-"f": "wappen/011ada708cd1.png",
-"q": "Q140486"
+"x": "2026-12-27"
 },
 "sheffield united": {
 "x": "2026-12-21"
@@ -1434,7 +1430,9 @@
 "x": "2026-12-21"
 },
 "slovan bratislava": {
-"x": "2026-12-21"
+"c": "SK Slovan Bratislava logo.svg",
+"f": "wappen/ce6f2f799f02.png",
+"q": "Q192253"
 },
 "slovan liberec": {
 "x": "2026-12-21"
@@ -1614,9 +1612,9 @@
 "x": "2026-12-21"
 },
 "viking": {
-"c": "NFFlogo.png",
+"c": "Viking Logo.png",
 "f": "wappen/3e2573a75821.png",
-"q": "Q474952"
+"q": "Q211177"
 },
 "viktoria plzen": {
 "x": "2026-12-21"

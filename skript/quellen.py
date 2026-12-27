@@ -58,6 +58,9 @@ ERSATZ = {"munchen": "munich", "koln": "cologne", "monchengladbach": "gladbach",
           "atletico": "atletico", "wolverhampton": "wolves", "brighton": "brighton", "nottm": "nottingham"}
 
 
+VERBAND = re.compile(r"Football (Federation|Association)|Federation of|Association of", re.I)
+
+
 def norm(name):
     s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"[^a-z0-9 ]", " ", s.replace("&", " "))
@@ -219,7 +222,9 @@ class _TabellenParser(HTMLParser):
             elif tag == "a" and self._zelle is not None and self._link is None:
                 h = a.get("href") or ""
                 if h.startswith("/wiki/") and ":" not in h[6:]:
-                    self._link = urllib.parse.unquote(h[6:].split("#")[0]).replace("_", " ")
+                    ziel = urllib.parse.unquote(h[6:].split("#")[0]).replace("_", " ")
+                    if not VERBAND.search(ziel):   # die Flagge vor dem Vereinsnamen verweist auf den Landesverband
+                        self._link = ziel
             elif tag in ("sup", "style") or "display:none" in (a.get("style") or "").replace(" ", ""):
                 self._skip += 1
 

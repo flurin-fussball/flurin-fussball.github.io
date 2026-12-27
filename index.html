@@ -583,6 +583,56 @@ footer p{margin:0 0 8px}
 .wb-loesung{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase;margin:10px 0}
 .wb-loesung .wappen{width:54px;height:54px;font-size:14px}
 
+/* ---------- Stadion-Weltkarte ---------- */
+.heim{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);padding:10px 12px;cursor:pointer}
+.heim:hover{border-color:var(--cyan)}
+.heim canvas{width:92px;height:92px;flex:none}
+.heim span{min-width:0}.heim b{display:block;font-size:17px;overflow-wrap:anywhere}
+.heim small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:2px 0 4px}
+.heim em{font-style:normal;font-weight:800;font-size:13px;color:var(--cyan)}
+.welt-hg .brief{width:min(1100px,100%);height:100dvh;max-height:none;padding:0;overflow:hidden;clip-path:none;background:radial-gradient(circle at 50% 45%,#0d1636,#04060f 75%)}
+@media (min-width:640px){.welt-hg .brief{width:min(1100px,94vw);height:90vh}}
+.welt-hg .brief-inhalt{position:absolute;inset:0}
+.welt-hg .zu{z-index:6;position:absolute;top:10px;right:10px;margin:0;width:44px;height:44px;float:none}
+.welt{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-3px}
+.welt:active{cursor:grabbing}
+.welt>canvas{position:absolute;inset:0;width:100%;height:100%}
+.welt-marken{position:absolute;inset:0;pointer-events:none}
+.wm{position:absolute;left:0;top:0;width:0;height:0;border:0;padding:0;background:none;color:#fff;cursor:pointer;pointer-events:auto}
+.wm .wappen{position:absolute;left:-15px;top:-15px;width:30px;height:30px;margin:0;font-size:9px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+.wm::after{content:"";position:absolute;left:-20px;top:-20px;width:40px;height:40px}
+.wm>i{position:absolute;top:18px;left:0;transform:translateX(-50%);font:800 11px system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 4px #04060f,0 0 4px #04060f,0 1px 2px #04060f;pointer-events:none}
+.wm.fav .wappen{filter:drop-shadow(0 0 6px var(--gold))}
+.wm.zahl{width:var(--g);height:var(--g);left:calc(var(--g)/-2);top:calc(var(--g)/-2);border-radius:50%;background:rgba(198,255,0,.9);color:#0a0f1f;font-weight:900;font-size:13px;box-shadow:0 0 0 4px rgba(198,255,0,.2),0 2px 14px rgba(0,0,0,.5)}
+.wm.an{z-index:3}
+.wm.an .wappen{left:-23px;top:-23px;width:46px;height:46px;font-size:13px}
+.wm.an>i{top:27px;font-size:14px}
+.wm.an::before{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;box-sizing:border-box;border:2px solid var(--lime);border-radius:50%;animation:puls-ring 1.8s ease-out infinite}
+@keyframes puls-ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wm.an::before{animation:none}}
+.welt-oben{position:absolute;z-index:5;top:10px;left:10px;right:62px;display:flex;gap:8px;max-width:620px}
+.welt-oben .suche,.welt-oben select{box-sizing:border-box;height:44px;margin:0;min-width:0;background:rgba(10,15,31,.88);border:1px solid var(--line);color:#fff;font:inherit;font-size:16px;padding:0 12px}
+.welt-oben .suche{flex:1.3;width:auto}.welt-oben select{flex:1}
+.welt-liste{position:absolute;top:50px;left:0;right:0;margin:0;background:var(--bg);max-height:50vh;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.welt-liste:empty{display:none}
+.welt-zoom{position:absolute;z-index:4;right:10px;top:66px;display:grid;gap:6px}
+.welt-zoom button{width:44px;height:44px;border:1px solid var(--line);background:rgba(10,15,31,.88);color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+.welt-unten{position:absolute;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px}
+.welt-tipp{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#d6dcf5;font-weight:700;font-size:15px;pointer-events:none;text-shadow:0 0 6px #04060f,0 0 6px #04060f}
+.welt-karte{position:relative;background:#121b3d;border:1px solid var(--line);border-left:4px solid var(--lime);padding:14px;animation:wk-auf .3s ease-out}
+@keyframes wk-auf{from{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.welt-karte{animation:none}}
+.welt-karte .weg{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.wk-kopf{display:flex;gap:10px;align-items:center;margin-right:36px}
+.wk-kopf .wappen{width:42px;height:42px;font-size:12px;flex:none}
+.wk-kopf b{display:block;font-size:19px;font-style:italic;text-transform:uppercase;line-height:1.1}
+.wk-kopf small{color:var(--muted)}
+.wk-stadion{font-weight:800;font-size:16px;margin:10px 0 2px}
+.wk-daten{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:#d6dcf5}
+.wk-zeile{font-size:13px;color:var(--muted);margin-top:5px}
+.wk-zeile .link-knopf{font-size:13px;padding:0}
+.welt-karte .bknoepfe{margin-top:12px}
+
 /* ---------- App aufs Handy ---------- */
 .app-karte{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);padding:8px 10px;margin:-4px 0 14px;font-size:13px;color:var(--muted)}
 .app-karte img{width:34px;height:34px;border-radius:8px}
@@ -625,7 +675,7 @@ footer p{margin:0 0 8px}
     <p><button class="link-knopf" data-hilfe>❓ Hilfe: alle Funktionen dieser Seite erklärt</button></p>
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
-    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Frühere Resultate und Statistik von football-data.co.uk. Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
+    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Frühere Resultate und Statistik von football-data.co.uk. Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist. Stadien von Wikipedia (CC BY-SA 4.0) und Wikidata (gemeinfrei), Weltkarte von Natural Earth (gemeinfrei).</p>
     <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Was ein Tippspiel-Konto speichert, steht in der Hilfe («?») unter «Was wird gespeichert?». Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
@@ -1095,6 +1145,7 @@ function tabellen(){
       <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
       ${T.torjaeger.slice(0, 10).map(r => `<tr><td><span class="rang">${r.rang ?? ""}</span></td><td class="t">${esc(r.name)}</td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td class="p">${r.tore}</td></tr>`).join("")}
       </table>` : ""}
+    ${T.national ? "" : weltKnopf(String(tabWahl), "Wo sind die Clubs dieser Liga zu Hause?")}
     <div id="wenn-start"></div>
     <div id="prognose"></div>
     <div id="bilanz-link"></div>
@@ -1115,7 +1166,7 @@ function meine(){
   const kopf = teams.length ? `<div class="meine-teams">${teams.map(t => `<span class="meine-team">${sternKnopf(null, t.name)}<button class="tab-team link" data-team="${esc(t.name)}" data-lid="${t.lid}">${wappen(t.name)}${esc(anzeigeName(t.name))}</button></span>`).join("")}</div>` : "";
   const liste = D.spiele.filter(istFav).sort((a, b) => b.t - a.t);
   if (!liste.length) return leiste + kopf + `<div class="leer">Deine Teams spielen gerade nicht. Schau morgen wieder vorbei!</div>`;
-  return leiste + kopf + liste.map(karte).join("");
+  return leiste + kopf + weltKnopf("fav", "Wo sind deine Teams zu Hause?") + liste.map(karte).join("");
 }
 function gesperrt(titel, text){
   return `<div class="gesperrt"><div class="gross">🔒</div><h2>${esc(titel)}</h2><p>${esc(text)}</p></div>`;
@@ -1191,6 +1242,7 @@ async function steckbrief(name, lid){
     const pl = ((prog.ligen || {})[tz.id] || {}), pt = (pl.teams || []).find(t => t.key === key);
     if (pt) h += `<div class="prog-zeile">🔮 Chance auf Platz 1: <b>${prozent(pt.p1)}</b> · ${esc(pl.zonen.oben_text)}: <b>${prozent(pt.oben)}</b> · ${esc(pl.zonen.unten_text)}: <b>${prozent(pt.unten)}</b></div>`;
   }
+  h += `<div id="heim-teil"></div>`;
   if (letzte.length){
     const erg = z => { const heim = z[6] === key, f = heim ? z[4] : z[5], g = heim ? z[5] : z[4]; return {f, g, k: f > g ? "S" : f < g ? "N" : "U", gegner: heim ? z[3] : z[2], heim}; };
     h += `<h3>Form (letzte Spiele)</h3><div class="form">${[...letzte].reverse().map(z => { const e = erg(z); return `<span class="f ${e.k}" title="${esc(e.gegner)} ${e.f}:${e.g}">${e.k}</span>`; }).join("")}</div>`;
@@ -1212,6 +1264,7 @@ async function steckbrief(name, lid){
   </div>
   <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate: API-Football, OpenLigaDB, football-data.co.uk. Spielplan: openfootball, OpenLigaDB. Angaben ohne Gewähr.${letzte.length < 5 ? " Die Formkurve wächst mit jedem Spieltag." : ""}</p>`;
   hg.querySelector(".brief-inhalt").innerHTML = h;
+  stadionTeil(hg.querySelector("#heim-teil"), key);
   hg.querySelector(".brief-inhalt").addEventListener("click", e => {
     const f = e.target.closest("[data-fav]");
     if (f){ setTimeout(() => { const b = hg.querySelector("[data-fav]"); if (b) b.innerHTML = `<span>${istFavTeam(teamId, anzeige) ? "★ Lieblingsteam" : "☆ Als Lieblingsteam"}</span>`; }, 0); }
@@ -1278,6 +1331,7 @@ const ABZEICHEN = [
   {id:"quart1", emo:"🃏", titel:"Kartenhai",        text:"Ein Team-Quartett gegen den Computer gewonnen", ok: x => (x.st.quartettS || 0) >= 1},
   {id:"quart10",emo:"🎩", titel:"Quartett-Meister", text:"10 Team-Quartette gewonnen", ok: x => (x.st.quartettS || 0) >= 10},
   {id:"wenn1",  emo:"🧮", titel:"Orakel",           text:"Bei «Was wäre, wenn?» alle Spiele einer Liga ausgefüllt", ok: x => (x.st.wenn || 0) >= 1},
+  {id:"welt10", emo:"🌍", titel:"Weltenbummler",    text:"10 Mal ein Stadion auf der Weltkarte besucht", ok: x => (x.st.stadien || 0) >= 10},
   {id:"elf100", emo:"💪", titel:"Trainingsfleiss",  text:"100 Elfmeter geschossen", ok: x => x.e.schuesse >= 100},
 ];
 function abzeichenDaten(){
@@ -1399,6 +1453,7 @@ function arena(){
     <button class="chip${arenaWahl === "quiz" ? " aktiv" : ""}" data-arena="quiz"><span>🧠 Quiz des Tages</span></button>
     <button class="chip${arenaWahl === "wer" ? " aktiv" : ""}" data-arena="wer"><span>🕵️ Wer bin ich?</span></button>
     <button class="chip${arenaWahl === "quartett" ? " aktiv" : ""}" data-arena="quartett"><span>🃏 Quartett</span></button>
+    <button class="chip" data-welt><span>🌍 Weltkarte</span></button>
     <button class="chip${arenaWahl === "elfer" ? " aktiv" : ""}" data-arena="elfer"><span>⚽ Elfmeter</span></button>
     <button class="chip${arenaWahl === "abz" ? " aktiv" : ""}" data-arena="abz"><span>🏅 Abzeichen ${Object.keys(hat).length}/${ABZEICHEN.length}</span></button>
   </div><div id="arena"></div>`;
@@ -1877,6 +1932,332 @@ async function werBinIch(el){
   document.getElementById("wb-weiter").onclick = () => rate("?");
 }
 
+/* ---- Stadion-Weltkarte: drehbare Weltkugel mit allen Heimstadien ----
+   karte.json (Natural Earth, skript/karte_bauen.py) und stadien.json (skript/stadien.py). Kein fremder Kartendienst. */
+const GRAD = Math.PI / 180;
+const richtung = (lon, lat) => { const a = lon * GRAD, b = lat * GRAD; return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)]; };
+const skalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const winkel = (a, b) => Math.acos(Math.max(-1, Math.min(1, skalar(a, b))));
+let weltDaten = null;
+function weltLand(K){   // Umrisse einmal in Richtungen auf der Kugel umrechnen
+  if (weltDaten) return weltDaten;
+  const um = liste => liste.map(r => {
+    const n = r.length / 2, p = new Float32Array(n * 3), m = [0, 0, 0];
+    let x = 0, y = 0, naht = false;
+    for (let i = 0; i < n; i++){
+      x += r[2 * i]; y += r[2 * i + 1];
+      if (Math.abs(x) > 17990 || y < -8990) naht = true;
+      const v = richtung(x / 100, y / 100);
+      p.set(v, 3 * i); m[0] += v[0]; m[1] += v[1]; m[2] += v[2];
+    }
+    const l = Math.hypot(...m) || 1, mitte = m.map(v => v / l);
+    let weit = 0;
+    for (let i = 0; i < n; i++) weit = Math.max(weit, winkel(mitte, [p[3 * i], p[3 * i + 1], p[3 * i + 2]]));
+    return {p, mitte, weit, naht};
+  });
+  return weltDaten = {grob: um(K.grob), fein: um(K.fein), seen: um(K.seen || []), orte: K.orte.map(o => ({name: o[0], v: richtung(o[1], o[2]), rang: o[3]}))};
+}
+function blick(lon, lat, R, cx, cy){
+  const a = lon * GRAD, b = lat * GRAD, u = richtung(lon, lat), e = [-Math.sin(a), Math.cos(a), 0], n = [-Math.sin(b) * Math.cos(a), -Math.sin(b) * Math.sin(a), Math.cos(b)];
+  return {u, e, n, R, cx, cy, auf: v => ({x: cx + R * skalar(v, e), y: cy - R * skalar(v, n), z: skalar(v, u)})};
+}
+function kugelMalen(c, w, h, B, land){
+  const {u, e, n, R, cx, cy} = B, sicht = Math.asin(Math.min(1, Math.hypot(w, h) / R));
+  if (R < Math.hypot(w, h)){   // Lichtsaum um die Kugel
+    const g = c.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.16);
+    g.addColorStop(0, "rgba(0,229,255,.38)"); g.addColorStop(.25, "rgba(0,229,255,.13)"); g.addColorStop(1, "rgba(0,229,255,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.16, 0, 7); c.fill();
+  }
+  const meer = c.createRadialGradient(cx - R * .3, cy - R * .4, 0, cx, cy, R);
+  meer.addColorStop(0, "#14285f"); meer.addColorStop(1, "#080e24");
+  c.fillStyle = R > 4000 ? "#0f1f4d" : meer;
+  c.beginPath(); if (R > 4000) c.rect(0, 0, w, h); else c.arc(cx, cy, R, 0, 7); c.fill();
+  const linien = [], pfad = ringe => {
+    c.beginPath();
+    for (const r of ringe){
+      if (winkel(r.mitte, u) > r.weit + sicht) continue;
+      const p = r.p;
+      let lx = 1e9, ly = 1e9, vorne = false;
+      for (let i = 0; i < p.length; i += 3) if (p[i] * u[0] + p[i + 1] * u[1] + p[i + 2] * u[2] > 0){ vorne = true; break; }
+      if (!vorne) continue;
+      for (let i = 0; i < p.length; i += 3){
+        let x = p[i] * e[0] + p[i + 1] * e[1], y = p[i] * n[0] + p[i + 1] * n[1] + p[i + 2] * n[2];
+        if (p[i] * u[0] + p[i + 1] * u[1] + p[i + 2] * u[2] < 0){ const l = Math.hypot(x, y) || 1; x /= l; y /= l; }   // Rückseite: an den Rand legen
+        x = cx + R * x; y = cy - R * y;
+        if (i && Math.abs(x - lx) + Math.abs(y - ly) < .7) continue;
+        if (i) c.lineTo(x, y); else c.moveTo(x, y);
+        lx = x; ly = y;
+      }
+      c.closePath();
+      if (!r.naht) linien.push(r);
+    }
+  };
+  const ringe = R > 900 ? land.fein : land.grob;
+  pfad(ringe);
+  c.fillStyle = "#26397f"; c.fill();
+  c.lineWidth = R > 900 ? 1 : .6; c.strokeStyle = "rgba(140,170,255,.45)"; c.lineJoin = "round";
+  if (linien.length){ const nur = linien.slice(); pfad(nur); c.stroke(); }
+  if (R > 900){ pfad(land.seen); c.fillStyle = "#0f1f4d"; c.fill(); }
+}
+// Vereine mit bekanntem Stadion: Name und Liga aus den Tabellen (eigene Liga vor Champions League)
+function weltVereine(S){
+  const aus = new Map();
+  for (const [id, T] of Object.entries(D.tabellen || {})) if (!T.national) for (const g of T.gruppen) for (const r of g){
+    const k = norm(r.team), s = (S.vereine || {})[k];
+    if (!s) continue;
+    if (!aus.has(k)) aus.set(k, {k, team: r.team, lid: id, T, ligen: [id], v: richtung(s[0], s[1]), lon: s[0], lat: s[1], stadion: s[2], ort: s[3], platz: s[4], ungefaehr: !!s[5]});
+    else { const x = aus.get(k); x.ligen.push(id); if (x.lid === "2"){ x.lid = id; x.T = T; x.team = r.team; } }
+  }
+  return [...aus.values()];
+}
+const tausend = n => String(n).replace(/\B(?=(\d{3})+$)/g, "’");
+const kmVon = w => { const k = w * 6371; return k < 10 ? k.toFixed(1).replace(".", ",") : tausend(Math.round(k)); };
+async function stadionTeil(el, key){   // Abschnitt im Steckbrief mit kleiner Weltkugel
+  const [S, K] = await Promise.all([lade("stadien.json"), lade("karte.json")]), s = (S.vereine || {})[key];
+  if (!el || !el.isConnected || !s || !K.grob) return;
+  el.innerHTML = `<h3>Zuhause</h3><button class="heim" data-welt data-welt-team="${esc(key)}"><canvas width="184" height="184" aria-hidden="true"></canvas>
+    <span><b>${esc(s[2])}</b><small>${[s[3] ? "📍 " + esc(s[3]) : "", s[4] ? "👥 " + tausend(s[4]) + " Plätze" : ""].filter(Boolean).join("<br>")}</small><em>🌍 Auf der Weltkarte zeigen</em></span></button>`;
+  const c = el.querySelector("canvas").getContext("2d");
+  c.scale(2, 2);
+  const B = blick(s[0], Math.max(-60, Math.min(60, s[1] - 8)), 40, 46, 46), p = B.auf(richtung(s[0], s[1]));
+  kugelMalen(c, 92, 92, B, weltLand(K));
+  c.fillStyle = "rgba(198,255,0,.3)"; c.beginPath(); c.arc(p.x, p.y, 8, 0, 7); c.fill();
+  c.fillStyle = "#c6ff00"; c.beginPath(); c.arc(p.x, p.y, 3.5, 0, 7); c.fill();
+}
+async function weltkarte(teamKeyStart, ligaStart){
+  const f = fenster("Stadion-Weltkarte");
+  f.hg.classList.add("welt-hg");
+  const [S, K, kal] = await Promise.all([lade("stadien.json"), lade("karte.json"), lade("kalender.json")]);
+  if (!f.hg.isConnected) return;
+  if (!S.vereine || !K.fein){ f.inhalt.innerHTML = `<p style="padding:50px 20px">Die Weltkarte konnte nicht geladen werden. Versuch es später nochmals.</p>`; return; }
+  const alle = weltVereine(S), nach = new Map(alle.map(x => [x.k, x])), land = weltLand(K);
+  const reihe = (D.tabellen_reihe || []).map(String), da = new Set(alle.flatMap(x => x.ligen));
+  const ligen = Object.keys(D.tabellen).filter(id => da.has(id)).sort((a, b) => (reihe.indexOf(a) + 1 || 99) - (reihe.indexOf(b) + 1 || 99));
+  const meineDa = alle.some(x => istFavTeam(null, x.team));
+  f.inhalt.innerHTML = `<div class="welt" tabindex="0" aria-label="Weltkugel. Pfeiltasten drehen, Plus und Minus zoomen."><canvas></canvas><div class="welt-marken"></div></div>
+    <div class="welt-oben"><input class="suche" type="search" autocomplete="off" placeholder="Club suchen" aria-label="Club, Stadion oder Stadt suchen">
+      <select aria-label="Liga wählen"><option value="">Alle Clubs</option>${meineDa ? `<option value="fav">★ Meine Teams</option>` : ""}${ligen.map(id => `<option value="${id}">${flagge(D.tabellen[id].f)} ${esc(D.tabellen[id].name)}</option>`).join("")}</select>
+      <div class="welt-liste team-liste"></div></div>
+    <div class="welt-zoom"><button data-z="1" aria-label="Näher">+</button><button data-z="-1" aria-label="Weiter weg">−</button><button data-z="0" aria-label="Ganze Weltkugel">🌍</button></div>
+    <p class="welt-tipp">${alle.length} Clubs. Drehe die Kugel und tippe auf eine Zahl oder ein Wappen.</p>
+    <div class="welt-unten" aria-live="polite"></div>`;
+  const q = s => f.inhalt.querySelector(s), buehne = q(".welt"), cv = q("canvas"), marken = q(".welt-marken"), unten = q(".welt-unten"), ctx = cv.getContext("2d");
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, RMAX = 90000;
+  let W = 0, H = 0, lon = 9, lat = 44, R = 200, cy = 0, gewaehlt = null, wahl = "", flug = null, geplant = false, schwung = null, gemerkt = {};
+  let gefiltert = alle;
+  const OBEN = 64;
+  const rand = () => H - (unten.firstChild ? unten.offsetHeight + 8 : 0);
+  const zielCy = () => (OBEN + rand()) / 2;
+  const rWelt = () => Math.max(90, Math.min(W * .46, (rand() - OBEN) * .47));
+  const klemmen = () => { lat = Math.max(-80, Math.min(80, lat)); lon = ((lon + 540) % 360) - 180; R = Math.max(rWelt() * .8, Math.min(RMAX, R)); };
+  const planen = () => { if (!geplant){ geplant = true; requestAnimationFrame(malen); } };
+
+  // Clubs, die sich beim aktuellen Zoom überdecken, zu einer Zahl zusammenfassen
+  function gruppen(){
+    const stufe = Math.floor(Math.log2(R) * 2), id = stufe + "|" + wahl + "|" + (gewaehlt ? gewaehlt.k : "");
+    if (gemerkt.id === id) return gemerkt.g;
+    const grenze = Math.cos(30 / 2 ** (stufe / 2)), g = [];
+    for (const x of gefiltert){
+      if (x === gewaehlt) continue;
+      const y = g.find(y => skalar(y.v, x.v) > grenze);
+      if (y) y.l.push(x); else g.push({v: x.v, l: [x]});
+    }
+    for (const y of g) if (y.l.length > 1){ const m = [0, 1, 2].map(i => y.l.reduce((s, x) => s + x.v[i], 0)), l = Math.hypot(...m); y.v = m.map(v => v / l); }
+    // Kreise, die sich noch überdecken würden, weiter zusammenfassen
+    const breit = n => n > 1 ? 15 + 1.6 * Math.log2(n) : 15, r0 = 2 ** (stufe / 2);
+    for (let neu = true; neu;){
+      neu = false;
+      for (let i = 0; i < g.length; i++) for (let j = g.length - 1; j > i; j--){
+        const a = g[i], b = g[j];
+        if (winkel(a.v, b.v) * r0 > (breit(a.l.length) + breit(b.l.length)) * 1.12) continue;
+        const m = [0, 1, 2].map(k => a.v[k] * a.l.length + b.v[k] * b.l.length), l = Math.hypot(...m);
+        g[i] = {v: m.map(v => v / l), l: a.l.concat(b.l)}; g.splice(j, 1); neu = true;
+      }
+    }
+    if (gewaehlt) g.push({v: gewaehlt.v, l: [gewaehlt], an: true});
+    gemerkt = {id, g};
+    marken.innerHTML = g.map((y, i) => y.l.length > 1
+      ? `<button class="wm zahl" data-g="${i}" style="--g:${Math.round(27 + 3.2 * Math.log2(y.l.length))}px" aria-label="${y.l.length} Clubs, näher heran">${y.l.length}</button>`
+      : `<button class="wm${y.an ? " an" : ""}${istFavTeam(null, y.l[0].team) ? " fav" : ""}" data-g="${i}" title="${esc(y.l[0].team)}" aria-label="${esc(y.l[0].team)}">${wappen(y.l[0].team)}${y.an || R > 9000 ? `<i>${esc(y.l[0].team)}</i>` : ""}</button>`).join("");
+    g.forEach((y, i) => y.el = marken.children[i]);
+    return g;
+  }
+  function malen(jetzt){
+    geplant = false;
+    if (!cv.isConnected) return;
+    let weiter = false;
+    if (flug){
+      const t = Math.max(0, Math.min(1, (jetzt - flug.start) / flug.dauer)), s = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      const w = flug.w, a = w < 1e-6 ? 1 - s : Math.sin((1 - s) * w) / Math.sin(w), b = w < 1e-6 ? s : Math.sin(s * w) / Math.sin(w), v = [0, 1, 2].map(i => a * flug.a[i] + b * flug.b[i]);
+      lon = Math.atan2(v[1], v[0]) / GRAD; lat = Math.asin(Math.max(-1, Math.min(1, v[2] / Math.hypot(...v)))) / GRAD;
+      R = Math.exp(Math.log(flug.r0) * (1 - s) + Math.log(flug.r1) * s - flug.tief * Math.sin(Math.PI * s));
+      if (t >= 1) flug = null; else weiter = true;
+    } else if (schwung){
+      lon += schwung[0]; lat += schwung[1]; schwung = schwung.map(x => x * .93);
+      if (Math.hypot(...schwung) * GRAD * R < .3) schwung = null; else weiter = true;
+    }
+    klemmen();
+    const zc = zielCy(); if (Math.abs(zc - cy) > .5){ cy += ruhig ? zc - cy : (zc - cy) * .18; weiter = true; } else cy = zc;
+    const B = blick(lon, lat, R, W / 2, cy);
+    ctx.clearRect(0, 0, W, H);
+    kugelMalen(ctx, W, H, B, land);
+    // Marken
+    const belegt = [];
+    for (const y of gruppen()){
+      const p = B.auf(y.v), sichtbar = p.z > .05 && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40;
+      y.el.style.display = sichtbar ? "" : "none";
+      if (sichtbar){ y.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; y.el.style.opacity = p.z < .25 ? (p.z * 4).toFixed(2) : ""; belegt.push([p.x - 24, p.y - 22, p.x + 24, p.y + 22]); }
+    }
+    // Städte zur Orientierung
+    if (R > 1200){
+      const rang = Math.min(10, 1 + Math.log2(R / 1200) * 2.4);
+      ctx.font = "600 12px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      let anzahl = 0;
+      for (const o of land.orte){
+        if (o.rang > rang || anzahl > 30) break;
+        const p = B.auf(o.v);
+        if (p.z < .2 || p.x < 0 || p.x > W - 30 || p.y < OBEN || p.y > H) continue;
+        const k = [p.x - 4, p.y - 8, p.x + 10 + ctx.measureText(o.name).width, p.y + 8];
+        if (belegt.some(b => k[0] < b[2] && k[2] > b[0] && k[1] < b[3] && k[3] > b[1])) continue;
+        belegt.push(k); anzahl++;
+        ctx.fillStyle = "rgba(214,220,245,.7)"; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(8,14,36,.8)"; ctx.strokeText(o.name, p.x + 7, p.y); ctx.fillText(o.name, p.x + 7, p.y);
+      }
+    }
+    if (weiter) planen();
+  }
+  function fliegen(v, r){
+    schwung = null;
+    const a = richtung(lon, lat), w = winkel(a, v), weg = w * Math.min(R, r) / Math.min(W, H);
+    r = Math.max(rWelt(), Math.min(RMAX, r));
+    if (ruhig){ lon = Math.atan2(v[1], v[0]) / GRAD; lat = Math.asin(v[2]) / GRAD; R = r; return planen(); }
+    const tief = Math.min(Math.log(1 + weg), Math.max(0, (Math.log(R) + Math.log(r)) / 2 - Math.log(rWelt())));
+    flug = {a, b: v, w, r0: R, r1: r, tief, start: performance.now(), dauer: 700 + Math.min(1500, 350 * tief + 160 * Math.abs(Math.log(r / R)))};
+    planen();
+  }
+  function einpassen(l){
+    if (!l.length) return;
+    const m = [0, 1, 2].map(i => l.reduce((s, x) => s + x.v[i], 0)), n = Math.hypot(...m);
+    if (n / l.length < .4) return fliegen(richtung(9, 44), rWelt());
+    const v = m.map(x => x / n), weit = Math.max(...l.map(x => winkel(v, x.v)));
+    fliegen(v, weit > 1.2 ? rWelt() : Math.min(12000, Math.min(W, rand() - OBEN) * .42 / Math.sin(Math.max(weit, .0005))));
+  }
+  function karteZeigen(x){
+    let nah = null, w = 9;
+    for (const y of alle) if (y !== x){ const d = winkel(x.v, y.v); if (d < w){ w = d; nah = y; } }
+    const teilt = nah && w * 6371 < .1 && !x.ungefaehr && !nah.ungefaehr;
+    const jetzt = Date.now() / 1000, sp = (kal.spiele || []).filter(z => z[5] === x.k && z[2] > jetzt).sort((a, b) => a[2] - b[2])[0];
+    unten.innerHTML = `<div class="welt-karte"><button class="weg" aria-label="Karte schliessen">✕</button>
+      <div class="wk-kopf">${wappen(x.team)}<div><b>${esc(x.team)}</b><small>${flagge(x.T.f)} ${esc(x.T.name)}</small></div></div>
+      <div class="wk-stadion">🏟️ ${esc(x.stadion)}</div>
+      <div class="wk-daten">${x.ort ? `<span>📍 ${esc(x.ort)}</span>` : ""}${x.platz ? `<span>👥 ${tausend(x.platz)} Plätze</span>` : ""}</div>
+      ${sp ? `<div class="wk-zeile">📅 Nächstes Heimspiel: ${new Intl.DateTimeFormat("de-CH", {timeZone:TZ, weekday:"short", day:"numeric", month:"numeric"}).format(new Date(sp[2] * 1000))} gegen ${esc(sp[4])}</div>` : ""}
+      ${nah ? `<div class="wk-zeile">${teilt ? "🤝 Teilt das Stadion mit" : "👋 Nächster Nachbar:"} <button class="link-knopf" data-club="${esc(nah.k)}">${esc(nah.team)}</button>${teilt ? "" : ` (${kmVon(w)} km)`}</div>` : ""}
+      ${x.ungefaehr ? `<div class="wk-zeile">Der Punkt ist nur ungefähr, der genaue Standort fehlt uns.</div>` : ""}
+      <div class="bknoepfe"><button class="haupt" data-team="${esc(x.team)}" data-lid="${x.lid}"><span>Steckbrief</span></button><a href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=${x.ungefaehr ? 13 : 16}/${x.lat}/${x.lon}" target="_blank" rel="noopener noreferrer"><span>Strassenkarte ↗</span></a></div></div>`;
+  }
+  function waehlen(x, still){
+    gewaehlt = x; karteZeigen(x); hinweisWeg();
+    if (wahl && !gefiltert.includes(x)) filtern("", true);
+    fliegen(x.v, Math.max(6000, Math.min(R, 20000)));
+    if (!still) statistik(st => st.stadien = (st.stadien || 0) + 1);
+  }
+  const hinweisWeg = () => { const h = q(".welt-tipp"); if (h) h.remove(); };
+  function abwaehlen(){ gewaehlt = null; unten.innerHTML = ""; planen(); }
+  function filtern(id, still){
+    wahl = id; q("select").value = id;
+    gefiltert = !id ? alle : id === "fav" ? alle.filter(x => istFavTeam(null, x.team)) : alle.filter(x => x.ligen.includes(id));
+    if (still) return planen();
+    abwaehlen();
+    if (id) einpassen(gefiltert); else fliegen(richtung(9, 44), rWelt());
+  }
+  // Punkt auf der Kugel unter dem Finger, damit er beim Zoomen dort bleibt
+  function zoomen(faktor, x = W / 2, y = cy){
+    flug = null; schwung = null;
+    const unter = () => { const a = (x - W / 2) / R, b = (cy - y) / R, r2 = a * a + b * b; if (r2 > .8) return null;
+      const B = blick(lon, lat, R, 0, 0), z = Math.sqrt(1 - r2), v = [0, 1, 2].map(i => a * B.e[i] + b * B.n[i] + z * B.u[i]); return [Math.atan2(v[1], v[0]) / GRAD, Math.asin(v[2]) / GRAD]; };
+    const vor = unter(); R *= faktor; klemmen(); const nachher = unter();
+    if (vor && nachher){ lon += ((vor[0] - nachher[0] + 540) % 360) - 180; lat += vor[1] - nachher[1]; }
+    planen();
+  }
+  const groesse = () => {
+    W = buehne.clientWidth; H = buehne.clientHeight;
+    const d = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); planen();
+  };
+  // Ziehen, Zwei-Finger-Zoom, Mausrad
+  const finger = new Map(); let bewegt = 0, letzteZeit = 0;
+  const abstandF = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const ort = e => { const r = buehne.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  buehne.addEventListener("pointerdown", e => { if (!finger.size) bewegt = 0; finger.set(e.pointerId, ort(e)); flug = null; schwung = null; q(".welt-liste").innerHTML = ""; });
+  const ziehen = e => {
+    const alt = finger.get(e.pointerId); if (!alt) return;
+    if (!buehne.isConnected){ window.removeEventListener("pointermove", ziehen); return; }
+    const neu = ort(e);
+    if (finger.size === 2){
+      const vorher = abstandF(); finger.set(e.pointerId, neu);
+      const [a, b] = [...finger.values()]; bewegt = 99;
+      if (vorher > 10) zoomen(abstandF() / vorher, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    finger.set(e.pointerId, neu);
+    const dx = neu.x - alt.x, dy = neu.y - alt.y; bewegt += Math.abs(dx) + Math.abs(dy);
+    if (bewegt < 6) return;
+    const s = [-dx / R / GRAD / Math.max(.2, Math.cos(lat * GRAD)), dy / R / GRAD];
+    lon += s[0]; lat += s[1]; schwung = null; loslassen.s = s; letzteZeit = performance.now(); planen();
+  };
+  const loslassen = e => {
+    if (!buehne.isConnected){ window.removeEventListener("pointerup", loslassen); window.removeEventListener("pointercancel", loslassen); window.removeEventListener("pointermove", ziehen); return; }
+    if (!finger.delete(e.pointerId)) return;
+    if (!finger.size && !ruhig && bewegt > 6 && bewegt !== 99 && loslassen.s && performance.now() - letzteZeit < 60){ const s = loslassen.s, tempo = Math.hypot(...s) * GRAD * R; schwung = s.map(v => v * Math.min(1, 14 / tempo)); planen(); }
+    loslassen.s = null;
+  };
+  window.addEventListener("pointermove", ziehen); window.addEventListener("pointerup", loslassen); window.addEventListener("pointercancel", loslassen);
+  buehne.addEventListener("wheel", e => { e.preventDefault(); const p = ort(e); zoomen(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * (e.ctrlKey ? .012 : .003)), p.x, p.y); }, {passive: false});
+  buehne.addEventListener("dblclick", e => { if (!e.target.closest(".wm")){ const p = ort(e); zoomen(2, p.x, p.y); } });
+  buehne.addEventListener("keydown", e => {
+    const s = 60 / R / GRAD, t = {ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s]}[e.key];
+    if (t){ flug = null; lon += t[0]; lat += t[1]; planen(); } else if (e.key === "+") zoomen(1.5); else if (e.key === "-") zoomen(1 / 1.5); else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  buehne.addEventListener("click", e => {
+    if (bewegt > 6) return;
+    const m = e.target.closest(".wm"); if (!m) return;
+    const y = gemerkt.g[+m.dataset.g]; if (!y) return;
+    hinweisWeg();
+    if (y.l.length === 1) return waehlen(y.l[0]);
+    const weit = Math.max(...y.l.map(x => winkel(y.v, x.v)));
+    if (weit * RMAX > 45){ einpassenEng(y); return; }
+    unten.innerHTML = `<div class="welt-karte"><button class="weg" aria-label="Liste schliessen">✕</button><div class="wk-stadion">${y.l.length} Clubs am gleichen Ort</div><div class="team-liste">${y.l.map(x => `<button data-club="${esc(x.k)}">${wappen(x.team)}<span>${esc(x.team)}</span></button>`).join("")}</div></div>`;
+    gewaehlt = null; planen();
+  });
+  function einpassenEng(y){
+    const weit = Math.max(...y.l.map(x => winkel(y.v, x.v)));
+    fliegen(y.v, Math.max(R * 1.8, Math.min(W, rand() - OBEN) * .36 / Math.sin(Math.min(1.5, weit))));
+  }
+  unten.addEventListener("click", e => {
+    if (e.target.closest(".weg")) return abwaehlen();
+    const c = e.target.closest("[data-club]"); if (c && nach.has(c.dataset.club)) waehlen(nach.get(c.dataset.club));
+  });
+  q(".welt-zoom").addEventListener("click", e => { const b = e.target.closest("[data-z]"); if (!b) return; const z = +b.dataset.z;
+    if (z) fliegen(flug ? flug.b : richtung(lon, lat), (flug ? flug.r1 : R) * (z > 0 ? 2 : .5)); else { abwaehlen(); fliegen(richtung(lon, Math.max(-35, Math.min(44, lat))), rWelt()); } });
+  q("select").addEventListener("change", e => filtern(e.target.value));
+  const inp = q("input"), liste = q(".welt-liste");
+  inp.addEventListener("input", () => {
+    const s = inp.value.trim();
+    const t = s.length < 2 ? [] : alle.map(x => ({x, p: Math.max(3 * passt(x.team, s), 2 * passt(x.stadion, s), 2 * passt(x.ort, s))})).filter(y => y.p > 0).sort((a, b) => b.p - a.p).slice(0, 7);
+    liste.innerHTML = s.length < 2 ? "" : t.length ? t.map(({x}) => `<button data-club="${esc(x.k)}">${wappen(x.team)}<span>${esc(x.team)} <small style="color:var(--muted)">${esc([x.stadion, x.ort].filter(Boolean).join(", "))}</small></span></button>`).join("") : `<p class="quelle" style="padding:0 10px">Kein Club gefunden.</p>`;
+  });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter"){ const b = liste.querySelector("[data-club]"); if (b) b.click(); } });
+  liste.addEventListener("click", e => { const b = e.target.closest("[data-club]"); if (!b) return; liste.innerHTML = ""; inp.value = ""; inp.blur(); waehlen(nach.get(b.dataset.club)); });
+  groesse(); cy = zielCy(); R = rWelt();
+  new ResizeObserver(groesse).observe(buehne);
+  if (teamKeyStart && nach.has(teamKeyStart)) waehlen(nach.get(teamKeyStart));
+  else if (ligaStart && (da.has(ligaStart) || ligaStart === "fav" && meineDa)) filtern(ligaStart);
+  else { if (!ruhig){ lon = -70; lat = 10; } fliegen(richtung(9, 44), rWelt()); }
+}
+const weltKnopf = (liga, text) => `<button class="wenn-start welt-start" data-welt${liga ? ` data-welt-liga="${esc(liga)}"` : ""}>🌍 Stadion-Weltkarte <span style="color:var(--muted);font-weight:500">${text}</span></button>`;
+
 /* ---- App aufs Handy ---- */
 let installHilfe = null;
 const alsApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -2005,6 +2386,13 @@ const HILFE = [
     "<b>🧮 Was wäre, wenn?</b> Unter der Tabelle kannst du die restlichen Spiele selbst tippen: 1 (Heimsieg), X (Unentschieden) oder 2 (Auswärtssieg). Die Tabelle rechnet sofort mit. 🎲 füllt den Rest nach den Chancen des Computers aus, jedes Mal anders. Den Knopf gibt es nur bei Ligen, deren Spielplan wir kennen. In der Super League sind erst die nächsten Runden bekannt.",
     "<b>🏆 Weg zum Final</b>: In der Nations League A siehst du die Viertelfinals, Halbfinals und den Final.",
     "Ein graues Feld mit <b>?</b> heisst: Dieser Platz ist noch offen, zum Beispiel «Sieger NL-Viertelfinal 1»."]],
+  ["🌍", "Stadion-Weltkarte", [
+    "Alle Clubs aus unseren Tabellen auf einer Weltkugel. Den Knopf findest du bei den Tabellen, bei Meine Teams, in der Arena und im Steckbrief eines Clubs bei «Zuhause».",
+    "Drehe die Kugel mit dem Finger oder der Maus. Mit zwei Fingern, dem Mausrad oder <b>+</b> und <b>−</b> kommst du näher heran.",
+    "Eine <b>Zahl</b> heisst: So viele Clubs sind hier nahe beieinander. Tippe darauf, dann fliegst du näher hin.",
+    "Tippe auf ein Wappen: Dann siehst du Stadion, Ort, Anzahl Plätze, das nächste Heimspiel (wenn bekannt) und den nächsten Nachbarn.",
+    "Oben kannst du nach Club, Stadion oder Stadt suchen oder nur eine Liga anzeigen.",
+    "<b>Strassenkarte</b> öffnet die Webseite OpenStreetMap in einem neuen Fenster."]],
   ["🎮", "Arena", [
     "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen.",
     "<b>🕵️ Wer bin ich?</b> Jeden Tag ist ein geheimes Team gesucht, für alle das gleiche. Du hast 6 Versuche. Nach jedem falschen Versuch kommt ein neuer Hinweis.",
@@ -2337,6 +2725,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-zeitung]")){ zeitungZeigen(); return; }
   if (e.target.closest("[data-ueberraschung]")){ ueberraschungZeigen(); return; }
   const fl = e.target.closest("[data-flammen]"); if (fl){ e.stopPropagation(); flammenZeigen(fl.dataset.flammen); return; }
+  const wk = e.target.closest("[data-welt]"); if (wk){ weltkarte(wk.dataset.weltTeam, wk.dataset.weltLiga); return; }
   const wn = e.target.closest("[data-wenn]"); if (wn){ wasWaereWenn(wn.dataset.wenn); return; }
   if (e.target.closest("[data-app-install]")){ appInstallieren(); return; }
   if (e.target.closest("[data-app-weg]")){ try { localStorage.setItem("ff_app_weg", "true"); } catch {} zeichne(); return; }
