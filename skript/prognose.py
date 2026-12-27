@@ -2,7 +2,8 @@
 """Wer wird Meister? Spielt die Restsaison jede Nacht viele Male durch (Monte-Carlo-Simulation).
 
 Grundlage: aktuelle Tabelle (Wikipedia) und bekannte Restspiele (kalender.json). Fehlen Restspiele, werden die
-Gegner ausgelost (die Seite sagt dann «geschätzt»). Teamstaerke = Tordifferenz pro Spiel, zur Mitte gezogen.
+Gegner ausgelost (die Seite sagt dann «geschätzt»). Teamstaerke: Angriff und Abwehr aus skript/statistik.py,
+ohne diese Werte die Tordifferenz pro Spiel, zur Mitte gezogen.
 Es ist ein einfaches Rechenmodell, keine Vorhersage: Die Seite schreibt das dazu.
 
 Schreibt prognose.json (oeffentlich) und fuehrt einen Verlauf auf dem M5 (fuer die Trend-Pfeile).
@@ -10,7 +11,6 @@ Schreibt prognose.json (oeffentlich) und fuehrt einen Verlauf auf dem M5 (fuer d
 import bisect
 import datetime as dt
 import json
-import math
 import os
 import random
 import sys
@@ -20,12 +20,13 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 import quellen  # noqa: E402
+import statistik  # noqa: E402
 
 DATEN = os.path.join(REPO, "daten.json")
 KALENDER = os.path.join(REPO, "kalender.json")
 ZIEL = os.path.join(REPO, "prognose.json")
 SAMMLUNG = os.environ.get("FF_SAMMLUNG", os.path.expanduser("~/.local/share/flurin-fussball"))
-VERLAUF = os.path.join(SAMMLUNG, "prognose-verlauf.json")
+VERLAUF = os.path.join(SAMMLUNG, "prognose-verlauf-2.json")  # 2: neues Rechenmodell seit 27.12.2026, alte Werte nicht vergleichbar
 DURCHLAEUFE = int(os.environ.get("FF_SIMULATIONEN", "5000"))
 
 # Ligen mit Spielen pro Team (Standard: Hin- und Rueckrunde). Ligen mit Finalrunden/Teilung sind weggelassen,
@@ -37,22 +38,18 @@ TORE_PRO_SPIEL = 2.7
 MAX_TORE = 8
 
 
-def poisson(lam):
-    return [math.exp(-lam) * lam ** k / math.factorial(k) for k in range(MAX_TORE + 1)]
-
-
 class Spiel:
     """Vorberechnete Verteilung der Resultate eines Spiels; ein Zufallswert pro Simulation."""
     __slots__ = ("h", "a", "kum", "erg")
 
-    def __init__(self, h, a, rh, ra, neutral=False):
+    def __init__(self, h, a, rh, ra, neutral=False, lam=None, rho=0.0):
         mu = (0 if neutral else HEIMVORTEIL) + 0.8 * (rh - ra)
-        lh, la = max(0.15, TORE_PRO_SPIEL / 2 + mu / 2), max(0.15, TORE_PRO_SPIEL / 2 - mu / 2)
-        ph, pa = poisson(lh), poisson(la)
+        lh, la = lam or (max(0.15, TORE_PRO_SPIEL / 2 + mu / 2), max(0.15, TORE_PRO_SPIEL / 2 - mu / 2))
+        raster = statistik.tore_raster(lh, la, rho, MAX_TORE + 1)
         self.h, self.a, self.kum, self.erg, s = h, a, [], [], 0.0
         for x in range(MAX_TORE + 1):
             for y in range(MAX_TORE + 1):
-                s += ph[x] * pa[y]
+                s += raster[x][y]
                 self.kum.append(s)
                 self.erg.append((x, y))
 
@@ -68,7 +65,7 @@ def zonen(lid, n):
     return {"oben": 4, "oben_text": "Top 4", "unten": unten, "unten_text": "letzte %d" % unten}
 
 
-def simulieren(lid, tab, kalender, rnd, jetzt):
+def simulieren(lid, tab, kalender, rnd, jetzt, werte=({}, {})):
     zeilen = tab["gruppen"][0]
     n = len(zeilen)
     teams = []
@@ -79,6 +76,13 @@ def simulieren(lid, tab, kalender, rnd, jetzt):
     gesamt = SPIELE_PRO_TEAM.get(lid, 2 * (n - 1))
     if all(t["sp"] >= gesamt for t in teams):
         return None  # Saison fertig
+    ix, st = werte
+    rho = ((ix.get("ligen") or {}).get(str(lid)) or {}).get("rho", 0.0)
+
+    def spiel(i, j, neutral=False):
+        lam = statistik.erwartete_tore(ix, st, lid, teams[i]["key"], teams[j]["key"], neutral)
+        return Spiel(i, j, staerke[i], staerke[j], neutral, lam, rho if lam else 0.0)
+
     idx = {t["key"]: i for i, t in enumerate(teams)}
     staerke = [(t["td"] / t["sp"]) * t["sp"] / (t["sp"] + 5) if t["sp"] else 0.0 for t in teams]
     offen = [max(0, gesamt - t["sp"]) for t in teams]
@@ -91,7 +95,7 @@ def simulieren(lid, tab, kalender, rnd, jetzt):
             continue
         rest[i] -= 1
         rest[j] -= 1
-        bekannte.append(Spiel(i, j, staerke[i], staerke[j]))
+        bekannte.append(spiel(i, j))
     luecke = sum(rest) / max(1, sum(offen))
     # Paare mit unbekanntem Gegner einmal vorbereiten (alle Kombinationen, neutral gerechnet)
     paar = {}
@@ -99,7 +103,7 @@ def simulieren(lid, tab, kalender, rnd, jetzt):
         for i in range(n):
             for j in range(n):
                 if i != j:
-                    paar[(i, j)] = Spiel(i, j, staerke[i], staerke[j], neutral=True)
+                    paar[(i, j)] = spiel(i, j, True)
     oben, unten = zonen(lid, n)["oben"], zonen(lid, n)["unten"]
     p1, poben, punten, platz_summe, pkt_summe = [0] * n, [0] * n, [0] * n, [0] * n, [0] * n
     for _ in range(DURCHLAEUFE):
@@ -199,13 +203,13 @@ def main():
     heute = dt.datetime.now(quellen.ZH if hasattr(quellen, "ZH") else None).date().isoformat()
     rnd = random.Random(heute)  # gleiche Zahlen bei mehreren Laeufen am selben Tag
     jetzt = time.time()
-    ligen = {}
+    ligen, werte = {}, statistik.aus_dateien()
     for lid in LIGEN:
         tab = (d.get("tabellen") or {}).get(str(lid))
         if not tab or not tab.get("gruppen") or len(tab["gruppen"]) != 1 or len(tab["gruppen"][0]) < 6:
             continue
         try:
-            r = simulieren(lid, tab, kal, rnd, jetzt)
+            r = simulieren(lid, tab, kal, rnd, jetzt, werte)
         except Exception as e:  # eine Liga darf die anderen nicht stoppen
             print("Prognose %s: Fehler %r" % (lid, e))
             continue

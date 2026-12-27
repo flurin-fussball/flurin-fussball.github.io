@@ -296,7 +296,7 @@ def _tabellen_aus_html(text, min_zeilen=4):
             return None
         i_pos, i_team = idx("pos", "#", "rank"), idx("team", "club", anfang=True)
         i_sp, i_s, i_u, i_n = idx("pld", "mp", "p", "gp"), idx("w"), idx("d", "t"), idx("l")
-        i_gd, i_pkt = idx("gd"), idx("pts", "points")
+        i_gd, i_pkt, i_gf, i_ga = idx("gd"), idx("pts", "points"), idx("gf"), idx("ga")
         if None in (i_team, i_sp, i_s, i_u, i_n, i_pkt):
             continue
         zeilen = []
@@ -317,6 +317,9 @@ def _tabellen_aus_html(text, min_zeilen=4):
                 continue
             if r["rang"] is None:
                 r["rang"] = len(zeilen) + 1
+            for feld, i in (("tf", i_gf), ("tg", i_ga)):   # Tore und Gegentore, wo die Tabelle sie zeigt
+                if i is not None and i < len(z) and _zahl(z[i]) is not None:
+                    r[feld] = _zahl(z[i])
             zeilen.append(r)
         if len(zeilen) >= min_zeilen:
             gefunden.append(zeilen)

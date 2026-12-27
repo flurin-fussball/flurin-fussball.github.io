@@ -551,7 +551,7 @@ footer p{margin:0 0 8px}
     <p><button class="link-knopf" data-hilfe>❓ Hilfe: alle Funktionen dieser Seite erklärt</button></p>
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
-    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
+    <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Frühere Resultate und Statistik von football-data.co.uk. Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist.</p>
     <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Was ein Tippspiel-Konto speichert, steht in der Hilfe («?») unter «Was wird gespeichert?». Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
@@ -1090,9 +1090,9 @@ async function steckbrief(name, lid){
   const esc_ = e => { if (e.key === "Escape") zu(); };
   document.addEventListener("keydown", esc_);
   hg.addEventListener("click", e => { if (e.target === hg || e.target.closest(".zu")) zu(); });
-  const [archiv, kal, prog] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json")]);
+  const [archiv, kal, prog, stat] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json"), teamStatistik(key, tz)]);
   const jetzt = Date.now() / 1000;
-  const letzte = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const letzte = teamSpiele(archiv, stat, key).slice(0, 5);
   const kalSpiele = (kal.spiele || []).filter(z => (z[5] === key || z[6] === key) && z[2] > jetzt - 3*3600);
   const koSpiele = [];
   for (const T of Object.values(D.tabellen || {})) for (const rd of (T.ko || [])) for (const s of rd.spiele){
@@ -1135,7 +1135,7 @@ async function steckbrief(name, lid){
     ${kalSpiele.length ? `<a href="webcal://${kalUrl}"><span>📅 Kalender abonnieren</span></a><a href="https://${kalUrl}" download><span>📅 Herunterladen</span></a>` : ""}
     ${tz && tz.r.wiki ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tz.r.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>Wikipedia</span></a>` : ""}
   </div>
-  <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate: API-Football, OpenLigaDB. Spielplan: openfootball, OpenLigaDB. Angaben ohne Gewähr.${letzte.length < 5 ? " Die Formkurve wächst mit jedem Spieltag." : ""}</p>`;
+  <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate: API-Football, OpenLigaDB, football-data.co.uk. Spielplan: openfootball, OpenLigaDB. Angaben ohne Gewähr.${letzte.length < 5 ? " Die Formkurve wächst mit jedem Spieltag." : ""}</p>`;
   hg.querySelector(".brief-inhalt").innerHTML = h;
   hg.querySelector(".brief-inhalt").addEventListener("click", e => {
     const f = e.target.closest("[data-fav]");
@@ -1582,7 +1582,8 @@ const HILFE = [
     "<b>📅 Kalender abonnieren</b>: Die Spiele des Teams erscheinen im Kalender auf dem Handy oder Computer."]],
   ["⚔️", "Team-Duell", [
     "Bei kommenden Spielen gibt es den Knopf <b>Duell</b>, im Steckbrief den Knopf <b>Vergleichen</b>.",
-    "Zwei Teams stehen dann nebeneinander: Platz, Punkte, Form, Tore und Torjäger. Dazu kommt ein Computer-Tipp, wie das Spiel ausgehen könnte.",
+    "Zwei Teams stehen dann nebeneinander: Platz, Punkte, Form, Tore, Schüsse aufs Tor, Torjäger und die letzten direkten Duelle. Schüsse aufs Tor gibt es nur bei den grossen Ligen.",
+    "<b>🔮 Computer-Tipp</b>: Der Computer kennt für jedes Team eine Stärke im Angriff und in der Abwehr. Nach jedem Spiel passt er sie ein wenig an, auch mit den Spielen der letzten Saisons. Neue Spiele zählen mehr als alte. Er schaut auch, wen Fachleute vor früheren Spielen als Favoriten sahen. Daraus rechnet er aus, wie das Spiel ausgehen könnte.",
     "<b>📊 Trefferquote des Computers</b>: Unter dem Computer-Tipp und bei Tabellen siehst du, wie oft der Computer richtig lag, nach Liga und nach Sicherheit. Jede Nacht kommen neue Spiele dazu."]],
   ["📅", "Spielplan", [
     "Hier stehen die kommenden Spiele der Top-Ligen, deiner Lieblingsteams und deiner angepinnten Ligen. Mit der Suche siehst du die Spiele aller Ligen."]],
@@ -1661,35 +1662,63 @@ function teamWaehlen(name, lid){
   inp.addEventListener("input", () => { box.innerHTML = liste(inp.value); });
   box.addEventListener("click", e => { const b = e.target.closest("[data-wahl]"); if (b) duell(name, lid, b.dataset.wahl, +b.dataset.wlid); });
 }
-function siegchancen(ra, rb, heimA){
-  // gleiches Rechenmodell wie skript/prognose.py
-  const mu = (heimA === true ? 0.3 : heimA === false ? -0.3 : 0) + 0.8 * (ra - rb);
-  const la = Math.max(0.15, 1.35 + mu / 2), lb = Math.max(0.15, 1.35 - mu / 2);
+/* Statistik pro Liga (statistik/<Liga>.json, skript/statistik.py): Resultate mehrerer Saisons und Teamstärken */
+async function teamStatistik(key, tz){
+  const ix = (await lade("statistik/index.json")).ligen || {};
+  const heim = tabellenZeile(key, 0), ids = [...new Set([heim && heim.id, tz && tz.id, "2"])].filter(id => id && ix[id]);
+  const dateien = await Promise.all(ids.map(id => lade(`statistik/${id}.json`)));
+  return ids.map((id, i) => ({id, m: ix[id], S: dateien[i]})).filter(x => x.S.teams && x.S.teams[key]);
+}
+function statistikSpiele(x){   // wie im Archiv: [Liga, Zeit (0 = unbekannt), Heim, Gast, Tore, Tore, Schlüssel, Schlüssel, Saison]
+  if (!x.zeilen){
+    const n = {};
+    for (const g of D.tabellen[x.id].gruppen) for (const r of g) n[norm(r.team)] = r.team;
+    x.zeilen = x.S.spiele.map(z => { const h = x.S.keys[z[1]], a = x.S.keys[z[2]]; return [+x.id, z[0], n[h] || h, n[a] || a, z[3], z[4], h, a, z[5]]; });
+  }
+  return x.zeilen;
+}
+function teamSpiele(archiv, stat, key){   // Spiele dieser Saison mit Datum, neueste zuerst
+  const mit = z => z[6] === key || z[7] === key;
+  const aus = stat.flatMap(x => statistikSpiele(x).filter(z => z[1] && z[8] === x.S.saison && mit(z)));
+  for (const z of (archiv.spiele || [])) if (mit(z) && !aus.some(y => y[0] === z[0] && y[6] === z[6] && y[7] === z[7] && Math.abs(y[1] - z[1]) < 4 * 86400)) aus.push(z);
+  return aus.sort((a, b) => b[1] - a[1]);
+}
+function chancenAusToren(la, lb, rho){   // gleiches Rechenmodell wie skript/statistik.py
   const pois = l => { const p = [Math.exp(-l)]; for (let k = 1; k <= 10; k++) p.push(p[k-1] * l / k); return p; };
   const pa = pois(la), pb = pois(lb);
   let a = 0, x = 0, b = 0;
-  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++){ const w = pa[i] * pb[j]; if (i > j) a += w; else if (i < j) b += w; else x += w; }
+  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++){
+    let w = pa[i] * pb[j];
+    if (i < 2 && j < 2) w *= i ? (j ? 1 - rho : 1 + lb * rho) : (j ? 1 + la * rho : 1 - la * lb * rho);
+    if (i > j) a += w; else if (i < j) b += w; else x += w;
+  }
   const s = a + x + b;
   return {a: 100 * a / s, x: 100 * x / s, b: 100 * b / s};
+}
+function siegchancen(ra, rb, heimA){
+  // einfache Rechnung nur aus der Tabelle, für Teams ohne Statistik (z. B. Nationalteams)
+  const mu = (heimA === true ? 0.3 : heimA === false ? -0.3 : 0) + 0.8 * (ra - rb);
+  const la = Math.max(0.15, 1.35 + mu / 2), lb = Math.max(0.15, 1.35 - mu / 2);
+  return chancenAusToren(la, lb, 0);
 }
 async function duell(nameA, lidA, nameB, lidB){
   statistik(st => st.duelle = (st.duelle || 0) + 1);
   const f = fenster("Team-Duell");
   const [archiv, kal, prog] = await Promise.all([lade("archiv.json"), lade("kalender.json"), lade("prognose.json")]);
   const jetzt = Date.now() / 1000;
-  const info = (name, lid) => {
+  const info = async (name, lid) => {
     const key = teamKey(name), tz = tabellenZeile(key, lid);
-    const spiele = (archiv.spiele || []).filter(z => z[6] === key || z[7] === key).sort((a, b) => b[1] - a[1]);
-    const erg = spiele.slice(0, 10).map(z => { const h = z[6] === key, fu = h ? z[4] : z[5], ge = h ? z[5] : z[4]; return {fu, ge, k: fu > ge ? "S" : fu < ge ? "N" : "U"}; });
+    const stat = await teamStatistik(key, tz), eigene = tz ? stat.find(x => x.id === tz.id) : null;
+    const erg = teamSpiele(archiv, stat, key).slice(0, 10).map(z => { const h = z[6] === key, fu = h ? z[4] : z[5], ge = h ? z[5] : z[4]; return {fu, ge, k: fu > ge ? "S" : fu < ge ? "N" : "U"}; });
     const torj = [];
     for (const T of Object.values(D.tabellen || {})) for (const r of (T.torjaeger || [])) if (teamKey(r.team) === key) torj.push(r);
     torj.sort((a, b) => b.tore - a.tore);
     const pl = tz ? (prog.ligen || {})[tz.id] : null, pt = pl ? pl.teams.find(t => t.key === key) : null;
     const r = tz ? tz.r : null;
-    return {name: tz ? r.team : name, key, tz, r, erg, torj: torj[0], pt, pl,
+    return {name: tz ? r.team : name, key, tz, r, erg, torj: torj[0], pt, pl, stat, m: eigene && eigene.m, w: eigene ? eigene.S.teams[key] : null,
             staerke: r && r.sp ? (r.td / r.sp) * r.sp / (r.sp + 5) : 0};
   };
-  const A = info(nameA, lidA), B = info(nameB, lidB);
+  const [A, B] = await Promise.all([info(nameA, lidA), info(nameB, lidB)]);
   const gleicheLiga = A.tz && B.tz && A.tz.id === B.tz.id;
   const zeile = (label, wa, wb, va, vb, hoeherBesser = true, balken = true) => {
     const ok = va != null && vb != null && !isNaN(va) && !isNaN(vb);
@@ -1719,28 +1748,54 @@ async function duell(nameA, lidA, nameB, lidB){
   }
   if (A.erg.length || B.erg.length){
     h += zeile("Form (letzte 5)", chips(A), chips(B), A.erg.length ? formPkt(A) : null, B.erg.length ? formPkt(B) : null, true, false);
-    h += zeile(`Tore pro Spiel (letzte ${Math.max(A.erg.length, B.erg.length)})`, zahl2(avg(A, "fu")), zahl2(avg(B, "fu")), avg(A, "fu"), avg(B, "fu"));
-    h += zeile("Gegentore pro Spiel", zahl2(avg(A, "ge")), zahl2(avg(B, "ge")), avg(A, "ge"), avg(B, "ge"), false);
   }
+  const saison = (t, feld, alt) => t.w && t.w[feld] != null ? t.w[feld] : t.r && t.r.sp && t.r[feld] != null ? t.r[feld] / t.r.sp : alt ? avg(t, alt) : null;
+  const statZeile = (label, fa, fb, alt, hoch = true, zahl = zahl2) => {
+    const x = saison(A, fa, alt), y = saison(B, fb, alt);
+    if (x != null || y != null) h += zeile(label, zahl(x), zahl(y), x, y, hoch);
+  };
+  const zahl1 = x => x == null ? "–" : x.toFixed(1).replace(".", ",");
+  statZeile("Tore pro Spiel", "tf", "tf", "fu");
+  statZeile("Gegentore pro Spiel", "tg", "tg", "ge", false);
+  statZeile("Schüsse aufs Tor pro Spiel", "st", "st", null, true, zahl1);
+  statZeile("Zugelassene Schüsse aufs Tor", "sg", "sg", null, false, zahl1);
   if (A.torj || B.torj) h += zeile("Bester Torjäger", A.torj ? `${esc(A.torj.name)} (${A.torj.tore})` : "–", B.torj ? `${esc(B.torj.name)} (${B.torj.tore})` : "–",
     A.torj ? A.torj.tore : null, B.torj ? B.torj.tore : null, true, false);
   if (A.pt && B.pt) h += zeile("Chance auf Platz 1", prozent(A.pt.p1), prozent(B.pt.p1), A.pt.p1, B.pt.p1);
   // Direkte Duelle diese Saison und das naechste Duell
-  const direkt = (archiv.spiele || []).filter(z => (z[6] === A.key && z[7] === B.key) || (z[6] === B.key && z[7] === A.key)).sort((a, b) => a[1] - b[1]);
+  const paar = z => (z[6] === A.key && z[7] === B.key) || (z[6] === B.key && z[7] === A.key);
+  const direkt = A.stat.flatMap(x => statistikSpiele(x).filter(paar));
+  for (const z of (archiv.spiele || [])) if (paar(z) && !direkt.some(y => y[0] === z[0] && y[6] === z[6] && (!y[1] || Math.abs(y[1] - z[1]) < 4 * 86400) && y[4] === z[4] && y[5] === z[5])) direkt.push(z);
+  direkt.sort((a, b) => (b[8] || 9999) - (a[8] || 9999) || b[1] - a[1]);
   const naechstes = (kal.spiele || []).filter(z => ((z[5] === A.key && z[6] === B.key) || (z[5] === B.key && z[6] === A.key)) && z[2] > jetzt - 3 * 3600).sort((a, b) => a[2] - b[2])[0];
   const datum = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric",year:"2-digit"}).format(new Date(t*1000));
-  if (direkt.length) h += `<h3>Direkte Duelle (erfasst)</h3>` + direkt.map(z => `<div class="bzeile"><span>${esc(z[2])} gegen ${esc(z[3])}</span><span><b>${z[4]}:${z[5]}</b> <span class="d">${datum(z[1])}</span></span></div>`).join("");
+  if (naechstes){
+    const heim = naechstes[5] === A.key;
+    statZeile(heim ? "Punkte daheim / auswärts" : "Punkte auswärts / daheim", heim ? "ph" : "pa", heim ? "pa" : "ph", null);
+  }
+  if (direkt.length) h += `<h3>Letzte direkte Duelle</h3>` + direkt.slice(0, 6).map(z => `<div class="bzeile"><span>${esc(z[2])} gegen ${esc(z[3])}</span><span><b>${z[4]}:${z[5]}</b> <span class="d">${z[1] ? datum(z[1]) : `Saison ${z[8]}/${String(z[8] + 1).slice(2)}`}</span></span></div>`).join("");
   if (A.r && B.r){
     const heimA = naechstes ? naechstes[5] === A.key : null;
-    const c = siegchancen(A.staerke, B.staerke, heimA);
+    let c, tore = null;
+    if (A.w && B.w && A.m && B.m){
+      // Verschiedene Ligen: Tor-Schnitt der Champions League, die Teamwerte enthalten den Unterschied der Ligen
+      const m = gleicheLiga ? A.m : ((await lade("statistik/index.json")).ligen || {})[2] || A.m, mitte = Math.sqrt(m.mh * m.ma);
+      const grenze = x => Math.min(6, Math.max(0.15, x));
+      const la = grenze((heimA === true ? m.mh : heimA === false ? m.ma : mitte) * Math.exp(A.w.a - B.w.d));
+      const lb = grenze((heimA === true ? m.ma : heimA === false ? m.mh : mitte) * Math.exp(B.w.a - A.w.d));
+      // rho gilt immer für 0:0, 1:0, 0:1 und 1:1, unabhängig vom Heimteam
+      c = chancenAusToren(la, lb, m.rho); tore = [la, lb];
+    } else c = siegchancen(A.staerke, B.staerke, heimA);
+    const grob = !gleicheLiga && !(tore && A.m.vergleich && B.m.vergleich);
     h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell am ${datum(naechstes[2])}` : " (neutraler Platz)"}</h3>
       <div class="tipp3"><i class="a" style="width:${c.a}%">${Math.round(c.a)}%</i><i class="x" style="width:${c.x}%">${Math.round(c.x)}%</i><i class="b" style="width:${c.b}%">${Math.round(c.b)}%</i></div>
       <div class="bzeile" style="border:0"><span>Sieg ${esc(anzeigeName(A.name))}</span><span class="d">Unentschieden</span><span>Sieg ${esc(anzeigeName(B.name))}</span></div>
-      <p class="quelle">Rechenmodell aus Tordifferenz pro Spiel${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich"}. Keine sichere Vorhersage.</p>
+      ${tore ? `<div class="bzeile" style="border:0"><span class="d">Erwartete Tore</span><b>${zahl1(tore[0])} : ${zahl1(tore[1])}</b></div>` : ""}
+      <p class="quelle">Rechenmodell aus ${tore ? `Angriff und Abwehr in den Spielen dieser und der letzten Saisons${A.w.st && B.w.st ? ", mit Toren und Torchancen" : ""}, dazu wer bei früheren Spielen als Favorit galt` : "der Tordifferenz pro Spiel"}${naechstes ? " und Heimvorteil" : ""}${gleicheLiga ? "" : grob ? "; die Teams spielen in verschiedenen Ligen, deshalb nur ein grober Vergleich" : "; der Unterschied zwischen den Ligen stammt aus Spielen der Champions League"}. Verletzte und gesperrte Spieler kennt der Computer nicht. Keine sichere Vorhersage.</p>
       ${bilanzKnopf(await lade("bilanz.json"))}`;
   }
   h += `<div class="bknoepfe"><button data-team="${esc(A.name)}" data-lid="${lidA}"><span>Steckbrief ${esc(A.name)}</span></button><button data-team="${esc(B.name)}" data-lid="${lidB}"><span>Steckbrief ${esc(B.name)}</span></button></div>
-    <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Form und Tore: erfasste Resultate dieser Saison (API-Football, OpenLigaDB). Angaben ohne Gewähr.</p>`;
+    <p class="quelle" style="margin-top:12px">Tabelle und Torjäger: Wikipedia (CC BY-SA). Resultate und Schüsse: football-data.co.uk, API-Football, OpenLigaDB, Challenge League von Wikipedia. Angaben ohne Gewähr.</p>`;
   f.inhalt.innerHTML = h;
 }
 
@@ -1775,7 +1830,7 @@ async function prognoseFuellen(){
     ${zeilen.map(t => `<tr><td class="t"><button class="tab-team link" data-team="${esc(t.team)}" data-lid="${lid}">${wappen(t.team)}${esc(t.team)}</button></td>
       <td class="balken"><i style="width:${Math.min(100, t.p1)}%"></i><b>${prozent(t.p1)}</b>${trend(t)}</td>
       <td>${prozent(t.oben)}</td><td class="${t.unten >= 50 ? "rot" : ""}">${prozent(t.unten)}</td><td>${t.endpunkte}</td></tr>`).join("")}</table>
-    <p class="quelle">Rechenmodell aus der aktuellen Tabelle (Punkte und Tordifferenz) und den bekannten Restspielen, keine sichere Vorhersage. ${hinweis} Ø Pkt = durchschnittliche Punkte am Saisonende.</p></div>`;
+    <p class="quelle">Rechenmodell aus der aktuellen Tabelle, der Stärke der Teams in Angriff und Abwehr und den bekannten Restspielen, keine sichere Vorhersage. ${hinweis} Ø Pkt = durchschnittliche Punkte am Saisonende.</p></div>`;
 }
 
 /* ---- Bilanz: Wie oft stimmt der Computer-Tipp aus dem Team-Duell? (bilanz.json, skript/bilanz.py) ---- */
@@ -1798,7 +1853,7 @@ async function bilanz(){
     <div class="bilanz-gross"><b>${quote(G)}</b><span>Der Computer-Tipp aus dem Team-Duell war bei <b>${G.ok} von ${G.n}</b> Spielen der Saison ${esc(B.saison)} richtig.</span></div>
     <p class="quelle" style="margin:0">Richtig heisst: Der Ausgang mit der grössten Chance (Heimsieg, Unentschieden oder Auswärtssieg) ist eingetroffen. Zum Vergleich: Wer immer auf das Heimteam tippt, hätte ${quote({n: G.n, ok: B.heimsiege})} richtig. Blind raten ergibt etwa 33%.</p>
     <h3>Nach Liga</h3>
-    <div class="prog"><table><tr><th class="t">Liga</th><th>Quote</th><th>Richtig</th></tr>${B.ligen.map(l => zeile(esc(l.name), l)).join("")}</table></div>
+    <div class="prog"><table><tr><th class="t">Liga</th><th>Quote</th><th>Richtig</th></tr>${B.ligen.map(l => zeile(`${flagge(((D.tabellen || {})[l.id] || {}).f)} ${esc(l.name)}`, l)).join("")}</table></div>
     <h3>Wie sicher war der Computer?</h3>
     <div class="prog"><table><tr><th class="t">Grösste Chance</th><th>Quote</th><th>Richtig</th><th>Erwartet</th></tr>${B.stufen.map(s => zeile(s.von ? s.bis >= 100 ? `ab ${s.von}%` : `${s.von} bis ${s.bis}%` : `unter ${s.bis}%`, s, Math.round(s.erwartet) + "%")).join("")}</table></div>
     <p class="quelle">Rechnet der Computer gut, liegen Quote und Erwartet nahe beieinander. Bei wenigen Spielen schwankt die Quote stark.</p>
@@ -1808,7 +1863,7 @@ async function bilanz(){
     <h3>Letzte Spiele</h3>
     ${B.letzte.map(z => `<div class="bzeile"><span>${esc(anzeigeName(z[2]))} gegen ${esc(anzeigeName(z[3]))} <b>${z[4]}:${z[5]}</b><br><small class="d">${datum(z[1])} · Tipp: ${ausgang(z)} (${Math.round(z[6 + z[9]])}%)${z[11] ? "" : " · nachgerechnet"}</small></span><span class="${z[10] ? "ok" : "falsch"}" aria-label="${z[10] ? "richtig" : "falsch"}">${z[10] ? "✓" : "✗"}</span></div>`).join("")}
     <p class="quelle" style="margin-top:12px">So wird gezählt: ${B.live.n ? `${B.live.n} Tipps wurden vor dem Anpfiff gespeichert (Quote ${quote(B.live)}).` : "Seit dem 23.12.2026 speichert der Computer seine Tipps jede Nacht vor den Spielen. Davon ist noch keines ausgewertet."}
-      ${B.nach.n ? `${B.nach.n} Tipps sind nachgerechnet, mit der Tabelle von damals (${B.nach_ligen.map(esc).join(", ")}; Quote ${quote(B.nach)}).` : ""} Bei den anderen Ligen zählen nur vorher gespeicherte Tipps. Jede Nacht neu ausgewertet, ohne Gewähr.</p></div>`;
+      ${B.nach.n ? `${B.nach.n} Tipps sind nachgerechnet, nur mit dem Wissen von damals (${B.nach_ligen.length} Ligen und Wettbewerbe; Quote ${quote(B.nach)}).` : ""} Seit dem 27.12.2026 rechnet der Computer genauer, vorher kannte er nur die Tabelle. Jede Nacht neu ausgewertet, ohne Gewähr.</p></div>`;
 }
 
 /* ---- Morgen-Radio und Stadionsprecher ---- */

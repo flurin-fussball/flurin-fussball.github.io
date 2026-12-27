@@ -28,6 +28,7 @@ import server  # noqa: E402  (gleiche DB, gleiche Punkteregel)
 sys.path.insert(0, os.path.join(server.REPO, "skript"))
 import bilanz  # noqa: E402  (Rechenmodell des Team-Duells)
 import quellen  # noqa: E402
+import statistik  # noqa: E402
 
 API = "https://v3.football.api-sports.io"
 NAME = os.environ.get("FF_AUTOTIPP_NAME", "Chrigi")
@@ -101,8 +102,11 @@ def erwartete_tore(p):
     return 0.75 * lh + 0.25 * HEIM, 0.75 * la + 0.25 * GAST
 
 
-def tore_aus_tabelle(s, tab, alias):
-    """Erwartete Tore (heim, gast) aus der Tordifferenz pro Spiel, wie im Team-Duell."""
+def tore_aus_tabelle(s, tab, alias, werte=({}, {})):
+    """Erwartete Tore (heim, gast) wie im Team-Duell: aus skript/statistik.py, sonst aus der Tordifferenz pro Spiel."""
+    lam = statistik.erwartete_tore(*werte, s["l"], *(alias.get(quellen.norm(n), quellen.norm(n)) for n in (s["h"], s["a"])))
+    if lam:
+        return lam
     liga = tab.get(s["l"], {})
     h, a = (liga.get(alias.get(quellen.norm(n), quellen.norm(n))) for n in (s["h"], s["a"]))
     if not h or not a:
@@ -143,6 +147,7 @@ def main():
                     and jetzt + 600 < s["t"] < jetzt + 8 * 86400), key=lambda s: s["t"])
     letzter_tag = dt.datetime.fromtimestamp(jetzt, server.ZH).date() + dt.timedelta(days=TAGE_VORAUS)
     tab, alias = bilanz.tabellen_index(d), d.get("alias", {})
+    werte = statistik.aus_dateien()
     api = Api(schluessel())
     neu = []
     for s in offen:
@@ -150,7 +155,7 @@ def main():
             continue  # erst in einem spaeteren Lauf tippen
         p = api.prognose(s["id"]) if isinstance(s.get("id"), int) else None
         lam = erwartete_tore(p) if p else None
-        lam_tab = None if lam else tore_aus_tabelle(s, tab, alias)
+        lam_tab = None if lam else tore_aus_tabelle(s, tab, alias, werte)
         if lam or lam_tab:
             (th, ta), e = bester_tipp(*(lam or lam_tab))
             grund = "%s %.1f:%.1f Tore" % (("Prognose" if lam else "Tabelle",) + (lam or lam_tab))

@@ -4,11 +4,11 @@
 Zwei Arten von Tipps, auf der Seite getrennt ausgewiesen:
   live          Jede Nacht wird der Computer-Tipp fuer die Spiele der naechsten 48 Stunden gespeichert (Sammlung auf
                 dem M5). Es zaehlt der letzte Stand vor dem Anpfiff.
-  nachgerechnet Fuer Ligen, deren Resultate vollstaendig im Archiv sind (Vergleich mit der Tabelle), wird jedes fruehere
-                Spiel der Saison mit der Tabelle von damals gerechnet, also nur aus Spielen frueherer Tage.
+  nachgerechnet skript/statistik.py rechnet jedes Spiel der Saison mit dem Wissen von damals, also nur aus Spielen
+                frueherer Tage.
 
 Gewertet wird Sieg/Unentschieden/Niederlage: Getippt ist der Ausgang mit der groessten Chance.
-Gleiches Rechenmodell wie siegchancen() in index.html. Schreibt bilanz.json (oeffentlich).
+Rechenmodell: skript/statistik.py, fuer Teams ohne Werte (Nationalteams) die Tordifferenz wie siegchancen() in index.html. Schreibt bilanz.json (oeffentlich).
 """
 import datetime as dt
 import json
@@ -21,6 +21,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 import quellen  # noqa: E402
+import statistik  # noqa: E402
 
 ZIEL = os.path.join(REPO, "bilanz.json")
 SAMMLUNG = os.environ.get("FF_SAMMLUNG", os.path.expanduser("~/.local/share/flurin-fussball"))
@@ -77,9 +78,15 @@ def tabellen_index(d):
 
 
 def live_tipps(tab, kal, tipps, jetzt, top):
+    ix, werte = statistik.aus_dateien()
     for z in kal:
         tk, lid, t, h, a, hk, ak = z[:7]
         if lid not in top or not jetzt < t < jetzt + VORAUS:  # andere Ligen haben keine Resultate im Archiv
+            continue
+        lam = statistik.erwartete_tore(ix, werte, lid, hk, ak)
+        if lam:
+            c = statistik.chancen(*lam, ix["ligen"][str(lid)]["rho"])
+            tipps[tk] = [lid, t, h, a, hk, ak] + [round(x, 1) for x in c]
             continue
         th, ta = tab.get(lid, {}).get(hk), tab.get(lid, {}).get(ak)
         if th and ta:
@@ -87,31 +94,18 @@ def live_tipps(tab, kal, tipps, jetzt, top):
     return tipps
 
 
-def nachrechnen(tab, spiele):
-    """Tipps fuer schon gespielte Spiele, je mit dem Stand vor dem Spieltag. Nur vollstaendig erfasste Ligen."""
-    aus, ligen = {}, []
-    for lid in sorted({z[0] for z in spiele}):
-        ls = sorted((z for z in spiele if z[0] == lid), key=lambda z: z[1])
-        soll = sum(sp for _, sp in tab.get(lid, {}).values()) / 2
-        # Vollstaendig: hoechstens 5 % der Spiele aus der Tabelle fehlen (Quellen sind nicht immer gleich schnell)
-        if not soll or len(ls) < 0.95 * soll:
-            continue
-        ligen.append(lid)
-        werte, tag, offen = {}, None, []
-        for z in ls:
-            if lid == 2 and max(werte.get(z[6], (0, 0))[1], werte.get(z[7], (0, 0))[1]) >= 8:
-                continue  # Champions League: nur die Ligaphase laesst sich nachrechnen
-            heute = dt.datetime.fromtimestamp(z[1], dt.timezone.utc).date()
-            if heute != tag:
-                for k, td in offen:
-                    a, b = werte.get(k, (0, 0))
-                    werte[k] = (a + td, b + 1)
-                offen, tag = [], heute
-            h, a = werte.get(z[6]), werte.get(z[7])
-            if h and a:
-                aus[(lid, z[1], z[6], z[7])] = chancen(staerke(*h), staerke(*a))
-            offen += [(z[6], z[4] - z[5]), (z[7], z[5] - z[4])]
-    return aus, ligen
+def nachgerechnet(d):
+    """Tipps aus skript/statistik.py: (Spiele wie im Archiv, {Spiel: Chancen}, Ligen)."""
+    namen = {}
+    for lid, tb in (d.get("tabellen") or {}).items():
+        for g in tb.get("gruppen", []):
+            for r in g:
+                namen[(int(lid), quellen.norm(r["team"]))] = r["team"]
+    spiele, nach = [], {}
+    for lid, t, hk, ak, gh, ga, *c in lesen(os.path.join(SAMMLUNG, "modell-tipps.json"), []):
+        spiele.append([lid, t, namen.get((lid, hk), hk), namen.get((lid, ak), ak), gh, ga, hk, ak])
+        nach[(lid, t, hk, ak)] = c
+    return spiele, nach, sorted({z[0] for z in spiele})
 
 
 def auswerten(spiele, tipps, nach):
@@ -122,7 +116,7 @@ def auswerten(spiele, tipps, nach):
     aus = []
     for z in spiele:
         lid, t, h, a, gh, ga, hk, ak = z[:8]
-        live = next((x for x in paare.get((lid, hk, ak), []) if abs(x[1] - t) < 2 * 86400), None)
+        live = next((x for x in reversed(paare.get((lid, hk, ak), [])) if abs(x[1] - t) < 2 * 86400), None)
         c = live[6:9] if live else nach.get((lid, t, hk, ak))
         if not c:
             continue
@@ -137,17 +131,26 @@ def quote(liste):
     return {"n": len(liste), "ok": sum(x["ok"] for x in liste)}
 
 
+def quellen_ligen():
+    return [int(x) for x in (lesen(os.path.join(REPO, "statistik", "index.json"), {}).get("ligen") or {})]
+
+
 def main():
     d = lesen(os.path.join(REPO, "daten.json"), {})
     spiele = lesen(os.path.join(REPO, "archiv.json"), {}).get("spiele") or []
     kal = lesen(os.path.join(REPO, "kalender.json"), {}).get("spiele") or []
     jetzt = int(time.time())
     tab = tabellen_index(d)
-    tipps = live_tipps(tab, kal, lesen(TIPPS, {}), jetzt, set(d.get("top", [])))
+    tipps = live_tipps(tab, kal, lesen(TIPPS, {}), jetzt, set(d.get("top", [])) | set(quellen_ligen()))
     tipps = {k: x for k, x in tipps.items() if x[1] > jetzt - 400 * 86400}
     os.makedirs(SAMMLUNG, exist_ok=True)
     schreiben(TIPPS, tipps)
-    nach, voll = nachrechnen(tab, spiele)
+    mspiele, nach, voll = nachgerechnet(d)
+    # Archiv nur noch fuer Spiele, die statistik.py nicht kennt (z. B. Nationalteams, Challenge League)
+    da = {}
+    for z in mspiele:
+        da.setdefault((z[0], z[6], z[7]), []).append(z[1])
+    spiele = mspiele + [z for z in spiele if not any(abs(z[1] - t) < 4 * 86400 for t in da.get((z[0], z[6], z[7]), []))]
     e = auswerten(spiele, tipps, nach)
 
     def name(lid):
