@@ -72,6 +72,10 @@ input:focus{border-color:var(--cyan)}
 .resultat .gross{font-size:26px;font-weight:900;font-style:italic}
 .pkt{display:inline-block;margin-top:4px;padding:2px 8px;font-weight:900;font-size:12px}
 .p4{background:var(--lime);color:#000}.p3{background:var(--cyan);color:#000}.p2{background:#26336a}.p0{background:#3a1530;color:#ff8fb3}
+.joker{display:block;margin:10px auto 0;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:9px 14px;font-weight:800;font-size:13px}
+.joker.an{background:var(--gold);border-color:var(--gold);color:#1a1200;box-shadow:0 0 16px rgba(255,210,63,.45)}
+.joker[hidden]{display:none}
+.karte.mit-joker{border-color:var(--gold)}
 .andere{margin-top:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
 .andere b{color:#fff}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -139,8 +143,8 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:v
   <nav id="nav" hidden></nav>
   <main id="inhalt"><div class="karte">Lade …</div></main>
   <footer>
-    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden auf einem privaten Rechner in der Schweiz: Spitzname, Passwort (nur als unlesbarer Code), Tipps, die Anmeldung und, wer die Arena verbindet, der Arena-Stand mit Lieblingsteams und angepinnten Ligen. Nach einem falschen Passwort werden auch Spitzname und Internet-Adresse gemerkt, höchstens eine Stunde lang. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
-    <br>Punkte: genau richtig 4 · richtige Tordifferenz 3 · richtiger Sieger 2. Tippen geht bis zum Anpfiff.
+    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden auf einem privaten Rechner in der Schweiz: Spitzname, Passwort (nur als unlesbarer Code), Tipps, Joker, die Anmeldung und, wer die Arena verbindet, der Arena-Stand mit Lieblingsteams und angepinnten Ligen. Nach einem falschen Passwort werden auch Spitzname und Internet-Adresse gemerkt, höchstens eine Stunde lang. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
+    <br>Punkte: genau richtig 4 · richtige Tordifferenz 3 · richtiger Sieger 2. Mit dem Joker 🃏 zählt ein Spiel pro Woche doppelt. Tippen geht bis zum Anpfiff.
   </footer>
 </div>
 <script>
@@ -266,7 +270,8 @@ async function tippen(el){
     const tg = tagVon(s.t);
     if (tg !== letzter){ html += `<div class="tag">${tagName(s.t)}</div>`; letzter = tg; }
     const [h, a] = s.tipp || [null, null];
-    html += `<div class="karte" data-tk="${esc(s.tk)}">
+    const fest = (SPIELE.joker_fest || {})[s.woche];
+    html += `<div class="karte${s.joker ? " mit-joker" : ""}" data-tk="${esc(s.tk)}" data-woche="${esc(s.woche)}">
       <div class="liga">${esc(s.liga)} · ${zeit(s.t)} Uhr</div>
       <div class="spiel">
         <div class="team">${wappen(s.h)}<span>${esc(s.h)}</span></div>
@@ -274,10 +279,31 @@ async function tippen(el){
         <div class="team">${wappen(s.a)}<span>${esc(s.a)}</span></div>
       </div>
       <div class="status ${s.tipp ? "gespeichert" : "offen"}">${s.tipp ? "✓ Getippt" : "Noch nicht getippt"} · ${countdown(s.t)}</div>
+      ${fest ? "" : `<button class="joker${s.joker ? " an" : ""}" data-joker aria-pressed="${!!s.joker}"${s.tipp ? "" : " hidden"}>${jokerText(s.joker)}</button>`}
     </div>`;
   }
-  el.innerHTML = html + dabei();
+  el.innerHTML = jokerInfo() + html + dabei();
 }
+const jokerText = an => an ? "🃏 Joker gesetzt: Punkte zählen doppelt" : "🃏 Joker setzen";
+function jokerInfo(){
+  const wochen = [...new Set(SPIELE.offen.map(s => s.woche))], fest = SPIELE.joker_fest || {};
+  const gespielt = wochen.filter(w => fest[w]).map(w => `<br>KW ${+w.split("-W")[1]}: Dein Joker ist gespielt (${esc(fest[w])}).`).join("");
+  return `<div class="karte"><b>🃏 Joker</b><p class="hinweis" style="margin:6px 0 0">Pro Woche (Montag bis Sonntag) hast du einen Joker. Setze ihn bei einem getippten Spiel, dann zählen die Punkte doppelt. Bis das Joker-Spiel beginnt, kannst du ihn noch verschieben.${gespielt}</p></div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-joker]"); if (!b || b.disabled) return;
+  const karte = b.closest("[data-tk]"), an = !b.classList.contains("an"), st = karte.querySelector(".status");
+  b.disabled = true;
+  try {
+    await api("joker", {tk: karte.dataset.tk, an});
+    for (const k of document.querySelectorAll(`[data-woche="${karte.dataset.woche}"]`)){   // pro Woche nur einer
+      const j = k.querySelector("[data-joker]"), ja = an && k === karte;
+      if (!j) continue;
+      j.classList.toggle("an", ja); j.setAttribute("aria-pressed", String(ja)); j.textContent = jokerText(ja); k.classList.toggle("mit-joker", ja);
+    }
+  } catch (x) { if (x.code === 401) return loginSeite(); st.className = "status offen"; st.textContent = x.message; }
+  b.disabled = false;
+});
 const dabei = () => `<p class="hinweis" style="margin-top:16px">Im Tippspiel dabei: ${(SPIELE.ligen || []).map(esc).join(", ")}.</p>`;
 const zahl = (seite, v) => `<div class="zahl" data-seite="${seite}"><button data-d="1" aria-label="mehr">▲</button><output class="${v == null ? "leer" : ""}">${v == null ? "–" : v}</output><button data-d="-1" aria-label="weniger">▼</button></div>`;
 const timer = {};
@@ -292,7 +318,7 @@ document.addEventListener("click", e => {
   clearTimeout(timer[karte.dataset.tk]);
   timer[karte.dataset.tk] = setTimeout(async () => {
     const h = +karte.querySelector('.zahl[data-seite="h"] output').textContent, a = +karte.querySelector('.zahl[data-seite="a"] output').textContent;
-    try { await api("tipp", {tk:karte.dataset.tk, h, a}); st.className = "status gespeichert"; st.textContent = `✓ Gespeichert: ${h}:${a}`; }
+    try { await api("tipp", {tk:karte.dataset.tk, h, a}); st.className = "status gespeichert"; st.textContent = `✓ Gespeichert: ${h}:${a}`; const j = karte.querySelector("[data-joker]"); if (j) j.hidden = false; }
     catch (x) { st.className = "status offen"; st.textContent = x.message; }
   }, 600);
 });
@@ -306,10 +332,10 @@ async function resultate(el){
     const p = s.punkte;
     return `<div class="karte"><div class="liga">${esc(s.liga)} · ${tagName(s.t)} ${zeit(s.t)}${s.fertig ? "" : " · läuft / offen"}</div>
       <div class="spiel"><div class="team">${wappen(s.h)}<span>${esc(s.h)}</span></div>
-      <div class="resultat"><div class="gross">${res}</div>${s.tipp ? `<div class="hinweis">Dein Tipp ${s.tipp[0]}:${s.tipp[1]}</div>` : `<div class="hinweis">nicht getippt</div>`}
-      ${p != null ? `<span class="pkt p${p}">+${p} Punkte</span>` : ""}</div>
+      <div class="resultat"><div class="gross">${res}</div>${s.tipp ? `<div class="hinweis">Dein Tipp ${s.tipp[0]}:${s.tipp[1]}${s.joker ? " 🃏" : ""}</div>` : `<div class="hinweis">nicht getippt</div>`}
+      ${p != null ? `<span class="pkt p${s.joker ? p / 2 : p}">+${p} Punkte${s.joker && p ? " (Joker)" : ""}</span>` : ""}</div>
       <div class="team">${wappen(s.a)}<span>${esc(s.a)}</span></div></div>
-      ${s.andere.length ? `<div class="andere">${s.andere.map(o => `<span><b>${esc(o.name)}</b> ${o.tipp[0]}:${o.tipp[1]}${o.punkte != null ? ` (+${o.punkte})` : ""}</span>`).join("")}</div>` : ""}
+      ${s.andere.length ? `<div class="andere">${s.andere.map(o => `<span><b>${esc(o.name)}</b> ${o.tipp[0]}:${o.tipp[1]}${o.joker ? " 🃏" : ""}${o.punkte != null ? ` (+${o.punkte})` : ""}</span>`).join("")}</div>` : ""}
     </div>`;
   }).join("");
 }

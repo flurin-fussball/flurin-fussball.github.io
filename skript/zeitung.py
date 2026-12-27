@@ -123,6 +123,16 @@ def ausgabe(d, archiv, kal, prog, sammlung, heute):
     if fest and fest is not schlag and fest["gh"] + fest["ga"] >= 5:
         artikel.append({"art": "torfestival", "titel": "Torfestival",
                         "text": "%d Tore in einem Spiel: %s" % (fest["gh"] + fest["ga"], satz_sieg(fest, d))})
+    # Ueberraschung der Woche: das Resultat mit der kleinsten Chance laut Rechenmodell
+    try:
+        import highlights
+        beginn, ende = (int(dt.datetime.combine(x, dt.time(), ZH).timestamp()) for x in (von, bis + dt.timedelta(days=1)))
+        wow = highlights.ueberraschungen(d, lesen(os.path.join(SAMMLUNG, "modell-tipps.json"), []), beginn, ende, 1)
+    except Exception as e:  # die Zeitung erscheint auch ohne
+        print("Zeitung: Ueberraschung fehlt (%r)." % e)
+        wow = []
+    if wow:
+        artikel.append({"art": "ueberraschung", "titel": "Überraschung der Woche", "spiel": wow[0]})
     # Torjaeger der Woche (nur erfasste Torschuetzen)
     zaehler = {}
     for sp in sammlung["spiele"].values():
@@ -224,6 +234,10 @@ def sprechtext(z):
             satz = __import__("re").sub(r"(\d+):(\d+)", lambda m: ergebnis_wort(int(m.group(1)), int(m.group(2))), satz)
             satz = __import__("re").sub(r"\b(\d+) Tore\b", lambda m: zahl(int(m.group(1))) + " Tore", satz)
             t.append(("Die Schlagzeile der Woche: " if a["art"] == "schlagzeile" else "Und ein echtes Torfestival: ") + satz.replace(" (", ", in der ").replace(").", "."))
+        elif a["art"] == "ueberraschung":
+            s = a["spiel"]
+            t.append("Die Überraschung der Woche: %s gegen %s, %s. Der Computer gab diesem Ausgang nur %s Prozent." % (
+                n(s[2]), n(s[3]), ergebnis_wort(s[4], s[5]), zahl(round(s[9]))))
         elif a["art"] == "torjaeger":
             l = a["liste"]
             t.append("Der Torjäger der Woche heisst %s von %s mit %s %s." % (l[0]["name"], n(l[0]["team"]), zahl(l[0]["tore"]), "Tor" if l[0]["tore"] == 1 else "Toren"))

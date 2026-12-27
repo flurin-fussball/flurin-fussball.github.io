@@ -509,6 +509,80 @@ footer p{margin:0 0 8px}
 .blatt .podest em{display:block;font-style:normal;font-size:22px}
 .blatt .podest b{display:block;font-size:13px}.blatt .podest small{color:var(--muted);font-size:11px}
 
+/* ---------- Spannungs-Anzeige und Überraschung der Woche ---------- */
+.flammen{display:block;margin:5px auto 0;border:0;background:none;padding:3px 2px;font-size:13px;line-height:1;letter-spacing:-1px;cursor:pointer;white-space:nowrap}
+.flammen i{font-style:normal;filter:grayscale(1);opacity:.25}
+.flammen.gross{font-size:34px;margin:4px 0;cursor:default;letter-spacing:0}
+.zutat{margin:12px 0}
+.zutat div{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}
+.zutat small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.zutat .bk{display:block;height:8px;background:#1a2348;margin-top:5px}
+.zutat .bk i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff5a2e)}
+.zeitung-karte.wow{background:linear-gradient(90deg,#4a1440,var(--panel))}
+.zeitung-karte.wow .ic{background:var(--pink)}
+.wow-karte{border:1px solid var(--line);background:var(--bg);padding:12px;margin:8px 0}
+.wow-karte.eins{border-color:var(--pink);box-shadow:0 0 18px rgba(255,46,136,.3)}
+.wow-erg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:800;margin:6px 0}
+.wow-erg>:last-child{text-align:right}
+.wow-erg b{font-size:26px;font-style:italic;font-weight:900}
+.wow-karte p{margin:4px 0 0;font-size:14px;color:#d6dcf5}
+
+/* ---------- Was wäre, wenn? ---------- */
+.wenn h2,.fenster-titel{font-style:italic;text-transform:uppercase;margin:0 40px 6px 0}
+.wenn-spitze{position:sticky;top:-18px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#121b3d;border:1px solid var(--line);padding:8px 6px;margin:10px 0}
+.wenn-spitze div{min-width:0;text-align:center;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wenn-spitze b{display:block;font-size:17px;font-style:italic;color:var(--lime)}
+.wenn-wahl{display:flex;gap:6px;align-items:center;margin:8px 0}
+.wenn-wahl button{flex:none;width:44px;height:42px;border:1px solid var(--line);background:var(--panel2);color:var(--cyan);font-size:22px;font-weight:900}
+.wenn-wahl button:disabled{opacity:.3;cursor:default}
+.wenn-wahl span{flex:1;text-align:center;font-weight:800;font-size:14px}
+.wenn select{width:100%;background:var(--bg);border:2px solid var(--line);color:#fff;font:inherit;font-size:16px;padding:9px 10px}
+.wenn-spiel{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #1a2348;font-weight:800;font-size:13px}
+.wenn-spiel>:last-child{text-align:right}
+.wenn-spiel>span{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.wenn-spiel>span.sieg{color:var(--lime)}
+.wenn-knoepfe{display:flex;gap:3px}
+.wenn-knoepfe button{width:42px;height:40px;border:1px solid var(--line);background:var(--bg);font-weight:900;color:var(--muted);font-size:15px;padding:0}
+.wenn-knoepfe button.an{background:var(--lime);color:#0a0f1f;border-color:var(--lime)}
+.wenn-spiel small{grid-column:1/-1;text-align:center!important;color:var(--muted);font-weight:500;font-size:11px;margin-top:-2px}
+.wenn .hoch{color:#7dffa8;font-size:11px;font-weight:900}.wenn .runter{color:#ff8fb3;font-size:11px;font-weight:900}
+.wenn-meister{border:2px solid var(--gold);background:rgba(255,210,63,.1);padding:12px;margin:10px 0;text-align:center;font-weight:900;font-size:18px}
+.wenn-start{display:block;width:100%;margin:12px 0 0;padding:13px 12px;border:1px solid var(--cyan);background:rgba(0,229,255,.08);text-align:left;font-size:15px;font-weight:800}
+
+/* ---------- Team-Quartett ---------- */
+.qu-stand{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;margin-bottom:10px}
+.qu-stand b{color:var(--lime);font-size:20px}
+.qu-karten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qu-karte{border:2px solid var(--lime);background:linear-gradient(180deg,#22306b,var(--bg));padding:12px 6px;text-align:center;min-height:132px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.qu-karte.computer{border-color:var(--pink)}
+.qu-karte.zu{background:repeating-linear-gradient(135deg,#3a1548 0 10px,#2a1038 10px 20px);font-size:44px}
+.qu-karte .wappen{width:52px;height:52px;font-size:14px}
+.qu-karte b{font-size:14px;font-style:italic;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
+.qu-karte small{color:var(--muted);font-size:11px}
+.qu-reihen{display:grid;gap:5px;margin-top:10px}
+.qu-reihen button{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;border:1px solid var(--line);background:var(--bg);padding:9px 6px;font-weight:900;font-size:17px;color:#fff}
+.qu-reihen button:disabled{cursor:default}
+.qu-reihen button:not(:disabled):hover{border-color:var(--cyan)}
+.qu-reihen button span{font-size:13px;font-weight:700}
+.qu-reihen button small{display:block;color:var(--muted);font-size:10px;font-weight:500}
+.qu-reihen button.gewaehlt{border-color:var(--gold);background:rgba(255,210,63,.1)}
+.qu-reihen .gut{color:var(--lime)}.qu-reihen .schlecht{color:#ff8fb3}
+.qu-meldung{text-align:center;font-weight:900;font-size:17px;margin:12px 0 0;min-height:24px}
+.qu-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.qu-deck button{border:2px solid var(--line);background:var(--bg);padding:13px 10px;font-weight:800;text-align:left}
+.qu-deck button:hover{border-color:var(--cyan)}
+
+/* ---------- Wer bin ich? ---------- */
+.wb-tipps{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}
+.wb-tipps li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);padding:10px;font-weight:700;font-size:15px;line-height:1.35}
+.wb-tipps li.zu{opacity:.35}
+.wb-tipps li>i{flex:none;font-style:normal;font-size:20px}
+.wb-farbe{display:inline-block;width:34px;height:22px;border:1px solid rgba(255,255,255,.5);margin-right:5px;vertical-align:middle}
+.wb-unscharf{display:inline-block;filter:blur(5px);vertical-align:middle}
+.wb-falsch{color:#ff8fb3;font-size:14px;font-weight:700}
+.wb-loesung{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase;margin:10px 0}
+.wb-loesung .wappen{width:54px;height:54px;font-size:14px}
+
 /* ---------- App aufs Handy ---------- */
 .app-karte{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);padding:8px 10px;margin:-4px 0 14px;font-size:13px;color:var(--muted)}
 .app-karte img{width:34px;height:34px;border-radius:8px}
@@ -765,7 +839,7 @@ function karte(s){
   return `<div class="spiel${istFav(s) ? " fav" : ""}${offen.has(s.id) ? " offen" : ""}" data-id="${s.id}">
     <div class="zeile" ${hatDetails ? 'role="button" tabindex="0"' : ""}>
       <div class="team ${hS}">${sternKnopf(s.hi, s.h)}${wappen(s.h)}<button class="name link" data-team="${esc(s.h)}" data-lid="${s.l}">${esc(anzeigeName(s.h))}</button></div>
-      <div class="resultat">${mitte}<div>${statusHtml(s)}</div>${!gespielt && !LIVE.has(s.s) && tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<button class="duell-knopf" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}">⚔️ Duell</button>` : ""}</div>
+      <div class="resultat">${mitte}<div>${statusHtml(s)}</div>${gespielt || LIVE.has(s.s) ? "" : flammenKnopf(s)}${!gespielt && !LIVE.has(s.s) && tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<button class="duell-knopf" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}">⚔️ Duell</button>` : ""}</div>
       <div class="team gast ${aS}">${sternKnopf(s.ai, s.a)}${wappen(s.a)}<button class="name link" data-team="${esc(s.a)}" data-lid="${s.l}">${esc(anzeigeName(s.a))}</button></div>
     </div>
     ${hatDetails ? `<div class="tore">${det}</div><span class="mehr">${offen.has(s.id) ? "▲" : "▼ TORE"}</span>` : ""}
@@ -921,7 +995,7 @@ function resultate(){
   const top = spiele.filter(s => istTop(s.l) || istFav(s) || ligaGepinnt(s.l));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
-  let html = radioKarte() + zeitungKarte() + appKarte() + zeitstrahl() + `<div class="leiste">
+  let html = radioKarte() + zeitungKarte() + ueberraschungKarte() + appKarte() + zeitstrahl() + `<div class="leiste">
       <button class="chip${ansicht === "top" ? " aktiv" : ""}" data-ansicht="top"><span>Top-Ligen</span></button>
       <button class="chip${ansicht === "alle" ? " aktiv" : ""}" data-ansicht="alle"><span>Alle Länder (${spiele.length})</span></button>
       <input class="suche" id="suche" type="search" placeholder="Team oder Land suchen" value="${esc(sucheFeld)}">
@@ -1021,6 +1095,7 @@ function tabellen(){
       <table class="tab-l torj"><tr><th>#</th><th class="t">Spieler</th><th class="t">Team</th><th>Tore</th></tr>
       ${T.torjaeger.slice(0, 10).map(r => `<tr><td><span class="rang">${r.rang ?? ""}</span></td><td class="t">${esc(r.name)}</td><td class="t"><button class="tab-team link" data-team="${esc(r.team)}" data-lid="${tabWahl}">${wappen(r.team)}${esc(r.team)}</button></td><td class="p">${r.tore}</td></tr>`).join("")}
       </table>` : ""}
+    <div id="wenn-start"></div>
     <div id="prognose"></div>
     <div id="bilanz-link"></div>
     ${T.quelle === "Wikipedia" ? `<p class="quelle">Quelle: <a href="${esc(T.url)}" target="_blank" rel="noopener">Wikipedia, «${esc(T.artikel)}»</a>, Lizenz CC BY-SA 4.0. Von Freiwilligen gepflegt, ohne Gewähr.</p>` : ""}
@@ -1053,7 +1128,7 @@ function zeichne(){
   el.innerHTML = {resultate, spielplan, tabellen, meine, arena}[tab]();
   zeitstrahlRuecken(zsLinks);
   if (tab === "arena") arenaFuellen();
-  if (tab === "tabellen"){ prognoseFuellen(); lade("bilanz.json").then(B => { const b = document.getElementById("bilanz-link"); if (b) b.innerHTML = bilanzKnopf(B); }); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
+  if (tab === "tabellen"){ wennKnopf(); prognoseFuellen(); lade("bilanz.json").then(B => { const b = document.getElementById("bilanz-link"); if (b) b.innerHTML = bilanzKnopf(B); }); document.querySelectorAll(".leiste.scroll .chip.aktiv").forEach(c => { const p = c.parentElement, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(); p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2; }); }
   if (fokus){ const s = document.getElementById("suche"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === tab));
 }
@@ -1197,6 +1272,12 @@ const ABZEICHEN = [
   {id:"elf1",   emo:"⚽", titel:"Erster Treffer",   text:"Den ersten Elfmeter verwandelt", ok: x => x.e.tore >= 1},
   {id:"elf5",   emo:"🎯", titel:"Scharfschütze",    text:"5 Elfmeter in Folge getroffen", ok: x => x.e.best >= 5},
   {id:"elf15",  emo:"🚀", titel:"Elfer-König",      text:"15 Elfmeter in Folge getroffen", ok: x => x.e.best >= 15},
+  {id:"wer1",   emo:"🕵️", titel:"Detektiv",         text:"Ein geheimes Team erraten", ok: x => (x.st.raetsel || 0) >= 1},
+  {id:"wer10",  emo:"🔎", titel:"Meisterdetektiv",  text:"10 geheime Teams erraten", ok: x => (x.st.raetsel || 0) >= 10},
+  {id:"werB",   emo:"⚡", titel:"Blitzmerker",      text:"Ein geheimes Team mit höchstens 2 Hinweisen erraten", ok: x => (x.st.raetselB || 0) >= 1},
+  {id:"quart1", emo:"🃏", titel:"Kartenhai",        text:"Ein Team-Quartett gegen den Computer gewonnen", ok: x => (x.st.quartettS || 0) >= 1},
+  {id:"quart10",emo:"🎩", titel:"Quartett-Meister", text:"10 Team-Quartette gewonnen", ok: x => (x.st.quartettS || 0) >= 10},
+  {id:"wenn1",  emo:"🧮", titel:"Orakel",           text:"Bei «Was wäre, wenn?» alle Spiele einer Liga ausgefüllt", ok: x => (x.st.wenn || 0) >= 1},
   {id:"elf100", emo:"💪", titel:"Trainingsfleiss",  text:"100 Elfmeter geschossen", ok: x => x.e.schuesse >= 100},
 ];
 function abzeichenDaten(){
@@ -1316,6 +1397,8 @@ function arena(){
     : `<div class="konto-leiste lokal"><span>⚠️ Dein Stand ist nur auf diesem Gerät gespeichert.</span><a href="${TIPP}/#arena-verbinden">Mit Tippspiel-Konto verbinden</a></div>`;
   return leiste + `<div class="leiste">
     <button class="chip${arenaWahl === "quiz" ? " aktiv" : ""}" data-arena="quiz"><span>🧠 Quiz des Tages</span></button>
+    <button class="chip${arenaWahl === "wer" ? " aktiv" : ""}" data-arena="wer"><span>🕵️ Wer bin ich?</span></button>
+    <button class="chip${arenaWahl === "quartett" ? " aktiv" : ""}" data-arena="quartett"><span>🃏 Quartett</span></button>
     <button class="chip${arenaWahl === "elfer" ? " aktiv" : ""}" data-arena="elfer"><span>⚽ Elfmeter</span></button>
     <button class="chip${arenaWahl === "abz" ? " aktiv" : ""}" data-arena="abz"><span>🏅 Abzeichen ${Object.keys(hat).length}/${ABZEICHEN.length}</span></button>
   </div><div id="arena"></div>`;
@@ -1324,6 +1407,8 @@ function arenaFuellen(){
   const el = document.getElementById("arena");
   if (!el) return;
   if (arenaWahl === "quiz") quizZeigen(el);
+  else if (arenaWahl === "wer") werBinIch(el);
+  else if (arenaWahl === "quartett") quartettZeigen(el);
   else if (arenaWahl === "elfer") elferZeigen(el);
   else abzeichenZeigen(el);
 }
@@ -1464,8 +1549,332 @@ function abzeichenZeigen(el){
   const hat = lies(KEY_ABZ, {});
   const datum = d => new Intl.DateTimeFormat("de-CH",{day:"numeric",month:"numeric",year:"numeric"}).format(new Date(d + "T12:00:00"));
   el.innerHTML = `<div class="abz-kopf"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🏅 ${Object.keys(hat).length} von ${ABZEICHEN.length} Abzeichen</b>
-    <div class="quiz-info">Abzeichen bekommst du fürs Vorbeischauen, fürs Quiz, im Elfmeter-Spiel und fürs Entdecken von Teams und Tabellen. ${lies(KEY_KONTO, null) ? "Sie sind in deinem Tippspiel-Konto gespeichert und auf jedem verbundenen Gerät gleich." : "Ohne Verbindung zum Tippspiel-Konto liegen sie nur in diesem Browser."} Weitere Abzeichen gibt es im Tippspiel.</div></div>
+    <div class="quiz-info">Abzeichen bekommst du fürs Vorbeischauen, für die Spiele in der Arena und fürs Entdecken von Teams und Tabellen. ${lies(KEY_KONTO, null) ? "Sie sind in deinem Tippspiel-Konto gespeichert und auf jedem verbundenen Gerät gleich." : "Ohne Verbindung zum Tippspiel-Konto liegen sie nur in diesem Browser."} Weitere Abzeichen gibt es im Tippspiel.</div></div>
     <div class="abz-gitter">${ABZEICHEN.map(a => `<div class="abz${hat[a.id] ? (hat[a.id] === heute() ? " neu" : "") : " zu"}"><div class="emo">${hat[a.id] ? a.emo : "🔒"}</div><b>${esc(a.titel)}</b><small>${esc(a.text)}${hat[a.id] ? `<br>✓ ${datum(hat[a.id])}` : ""}</small></div>`).join("")}</div>`;
+}
+
+/* ---- Spannungs-Anzeige und Überraschung der Woche (highlights.json, skript/highlights.py) ---- */
+var HL = null;
+async function holeHighlights(){
+  const h = await lade("highlights.json");
+  if (!h || !h.flammen) return;
+  HL = h;
+  if (["resultate", "spielplan", "meine"].includes(tab) && !document.querySelector(".brief-hg")) zeichne();
+}
+const FLAMMEN_WORT = ["", "Eher gemütlich", "Ganz nett", "Lohnt sich", "Richtig spannend", "Unbedingt schauen!"];
+const flammenBild = n => "🔥".repeat(n) + (n < 5 ? `<i>${"🔥".repeat(5 - n)}</i>` : "");
+function flammenKnopf(s){
+  const x = HL && HL.flammen[s.id];
+  return x ? `<button class="flammen" data-flammen="${esc(s.id)}" aria-label="Spannung: ${x[0]} von 5 Flammen, Erklärung öffnen" title="${FLAMMEN_WORT[x[0]]}">${flammenBild(x[0])}</button>` : "";
+}
+function flammenZeigen(id){
+  const x = HL && HL.flammen[id], s = D.spiele.find(s => String(s.id) === id);
+  if (!x || !s) return;
+  const f = fenster("Wie spannend wird das Spiel?");
+  const zutat = (titel, wert, text) => wert == null ? "" : `<div class="zutat"><div><span>${titel}</span><span>${wert}</span></div><span class="bk"><i style="width:${wert}%"></i></span><small>${text}</small></div>`;
+  f.inhalt.innerHTML = `<h2 class="fenster-titel">${esc(anzeigeName(s.h))} gegen ${esc(anzeigeName(s.a))}</h2>
+    <div class="flammen gross">${flammenBild(x[0])}</div><b style="font-size:19px">${FLAMMEN_WORT[x[0]]}</b>
+    ${zutat("⚖️ Offenes Spiel", x[1], "Hoch heisst: Beide Teams haben fast gleich gute Chancen.")}
+    ${zutat("💪 Starke Teams", x[2], "Hoch heisst: Beide Teams gehören zu den stärksten ihrer Liga.")}
+    ${zutat("⚽ Viele Tore", x[3], "Hoch heisst: Der Computer erwartet viele Tore.")}
+    ${zutat("🏆 Wichtiges Spiel", x[4], "Hoch heisst: Für die Teams ist in der Tabelle noch viel offen.")}
+    ${tabellenZeile(teamKey(s.h), s.l) && tabellenZeile(teamKey(s.a), s.l) ? `<div class="bknoepfe"><button class="haupt" data-duell-h="${esc(s.h)}" data-duell-a="${esc(s.a)}" data-lid="${s.l}"><span>⚔️ Zum Duell</span></button></div>` : ""}
+    <p class="quelle" style="margin-top:12px">Jede Zutat geht von 0 bis 100. Daraus rechnet der Computer jede Nacht 1 bis 5 Flammen. Ob ein Spiel wirklich spannend wird, weiss niemand vorher.</p>`;
+}
+const wowDatum = t => new Intl.DateTimeFormat("de-CH", {timeZone:TZ, day:"numeric", month:"long"}).format(new Date(t * 1000));
+function wowKarte(z, eins){   // [Liga, Zeit, Heim, Gast, Tore, Tore, Heimsieg %, Unentschieden %, Auswärtssieg %, Chance]
+  const T = (D.tabellen || {})[z[0]] || {}, was = z[4] > z[5] ? `einem Sieg von ${z[2]}` : z[4] < z[5] ? `einem Sieg von ${z[3]}` : "einem Unentschieden";
+  return `<div class="wow-karte${eins ? " eins" : ""}"><small class="quelle">${flagge(T.f || (D.ligen[z[0]] || {}).f)} ${esc(T.name || ligaName(z[0]))} · ${wowDatum(z[1])}</small>
+    <div class="wow-erg"><button class="tab-team link" data-team="${esc(z[2])}" data-lid="${z[0]}">${wappen(z[2])}<span>${esc(anzeigeName(z[2]))}</span></button><b>${z[4]}:${z[5]}</b><button class="tab-team link" style="justify-content:flex-end" data-team="${esc(z[3])}" data-lid="${z[0]}"><span>${esc(anzeigeName(z[3]))}</span>${wappen(z[3])}</button></div>
+    <p>Der Computer gab ${esc(was)} nur <b>${Math.round(z[9])}%</b>.</p>
+    <div class="tipp3"><i class="a" style="width:${z[6]}%">${z[6] >= 12 ? Math.round(z[6]) + "%" : ""}</i><i class="x" style="width:${z[7]}%">${z[7] >= 12 ? Math.round(z[7]) + "%" : ""}</i><i class="b" style="width:${z[8]}%">${z[8] >= 12 ? Math.round(z[8]) + "%" : ""}</i></div></div>`;
+}
+function ueberraschungKarte(){
+  const z = HL && (HL.woche || [])[0];
+  if (!z || tagWahl && tagWahl !== heute()) return "";
+  return `<button class="zeitung-karte wow" data-ueberraschung><span class="ic">😲</span><span><b>Überraschung der Woche</b>
+    <small>${esc(anzeigeName(z[2]))} gegen ${esc(anzeigeName(z[3]))} ${z[4]}:${z[5]} · Chance nur ${Math.round(z[9])}%</small></span></button>`;
+}
+function ueberraschungZeigen(){
+  const f = fenster("Überraschung der Woche");
+  f.inhalt.innerHTML = `<h2 class="fenster-titel">😲 Überraschung der Woche</h2>
+    <p class="quelle">${wowDatum(HL.von)} bis ${wowDatum(HL.bis)} · Mit diesen Resultaten hat der Computer am wenigsten gerechnet.</p>
+    ${HL.woche.map((z, i) => wowKarte(z, !i)).join("")}
+    ${(HL.saison || []).length ? `<h3>Grösste Überraschungen der Saison</h3>${HL.saison.map(z => wowKarte(z, false)).join("")}` : ""}
+    <p class="quelle">Die Balken zeigen: Sieg Heimteam, Unentschieden, Sieg Gastteam. Gerechnet mit dem Wissen von vor dem Spiel. Resultate: football-data.co.uk, API-Football, OpenLigaDB. Ohne Gewähr.</p>`;
+}
+
+/* ---- Was wäre, wenn? Restliche Spiele selbst tippen (nur in diesem Browser gespeichert) ---- */
+const KEY_WENN = "ff_wenn";
+// Erwartete Tore aus den Teamwerten einer Liga, wie skript/statistik.py; null, wenn ein Team fehlt
+function erwarteteTore(m, teams, h, a){
+  const x = teams && teams[h], y = teams && teams[a], grenze = v => Math.min(6, Math.max(0.15, v));
+  return m && x && y ? [grenze(m.mh * Math.exp(x.a - y.d)), grenze(m.ma * Math.exp(y.a - x.d))] : null;
+}
+function wuerfleTore(l){ let k = 0, p = Math.random(), g = Math.exp(-l); while (p > g && k < 9){ p -= g; k++; g *= l / k; } return k; }
+function restSpiele(kal, lid){
+  const T = (D.tabellen || {})[lid];
+  if (!T || T.national || !T.gruppen || T.gruppen.length !== 1) return [];
+  const drin = new Set(T.gruppen[0].map(r => norm(r.team))), jetzt = Date.now() / 1000;
+  return (kal.spiele || []).filter(z => z[1] === +lid && z[2] > jetzt && drin.has(z[5]) && drin.has(z[6])).sort((a, b) => a[2] - b[2]);
+}
+async function wennKnopf(){
+  const lid = tabWahl, spiele = restSpiele(await lade("kalender.json"), lid), el = document.getElementById("wenn-start");
+  if (!el || tabWahl !== lid || !spiele.length) return;
+  el.innerHTML = `<button class="wenn-start" data-wenn="${lid}">🧮 Was wäre, wenn? <span style="color:var(--muted);font-weight:500">Tippe die restlichen Spiele und schau, wie sich die Tabelle ändert.</span></button>`;
+}
+async function wasWaereWenn(lid){
+  const f = fenster("Was wäre, wenn?"), T = D.tabellen[lid], zeilen = T.gruppen[0], cl = lid === "2";
+  const [kal, ix, S, prog] = await Promise.all([lade("kalender.json"), lade("statistik/index.json"), lade(`statistik/${lid}.json`), lade("prognose.json")]);
+  const spiele = restSpiele(kal, lid), m = (ix.ligen || {})[lid];
+  const luecke = (((prog.ligen || {})[lid]) || {}).luecke || 0;
+  const alle = lies(KEY_WENN, {}), da = new Set(spiele.map(z => z[0]));
+  const tipps = Object.fromEntries(Object.entries(alle[lid] || {}).filter(([k]) => da.has(k)));   // gespielte Spiele fallen weg
+  // Spielrunden: neue Runde, wenn zwei Tage Pause sind oder ein Team schon dran war
+  const runden = [];
+  let dran = new Set(), letzte = 0;
+  for (const z of spiele){
+    if (!runden.length || z[2] - letzte > 2 * 86400 || dran.has(z[5]) || dran.has(z[6])){ runden.push([]); dran = new Set(); }
+    runden[runden.length - 1].push(z); dran.add(z[5]); dran.add(z[6]); letzte = z[2];
+  }
+  let runde = Math.max(0, runden.findIndex(r => r.some(z => !tipps[z[0]]))), team = "";
+  const kurz = t => new Intl.DateTimeFormat("de-CH", {timeZone:TZ, day:"numeric", month:"numeric"}).format(new Date(t * 1000));
+  const nameVon = Object.fromEntries(zeilen.map(r => [norm(r.team), r.team]));
+  const tabelle = () => {
+    const t = zeilen.map((r, i) => ({key: norm(r.team), team: r.team, pkt: +r.pkt || 0, td: +r.td || 0, sp: +r.sp || 0, alt: i}));
+    const nach = Object.fromEntries(t.map(x => [x.key, x]));
+    let n = 0;
+    for (const z of spiele){
+      const e = tipps[z[0]]; if (!e) continue;
+      const h = nach[z[5]], a = nach[z[6]], d = e[0] - e[1];
+      n++; h.sp++; a.sp++; h.td += d; a.td -= d;
+      if (d > 0) h.pkt += 3; else if (d < 0) a.pkt += 3; else { h.pkt++; a.pkt++; }
+    }
+    if (n) t.sort((x, y) => y.pkt - x.pkt || y.td - x.td || x.alt - y.alt);
+    return {t, n};
+  };
+  f.inhalt.innerHTML = `<div class="wenn"><h2>🧮 Was wäre, wenn?</h2>
+    <p class="quelle" style="margin:0">${flagge(T.f)} ${esc(T.name)} · Tippe auf 1 (Heimsieg), X (Unentschieden) oder 2 (Auswärtssieg). Nochmals tippen löscht.</p>
+    <div class="wenn-spitze" id="wenn-spitze"></div>
+    <div id="wenn-meister"></div>
+    <select id="wenn-team" aria-label="Nur Spiele eines Teams zeigen"><option value="">Alle Teams, Runde für Runde</option>${zeilen.map(r => [norm(r.team), r.team]).sort((a, b) => a[1].localeCompare(b[1], "de")).map(([k, n]) => `<option value="${esc(k)}">Nur ${esc(n)}</option>`).join("")}</select>
+    <div id="wenn-spiele"></div>
+    <div class="bknoepfe"><button class="haupt" id="wenn-fuellen"><span>🎲 Computer füllt den Rest</span></button><button id="wenn-leeren"><span>Alles löschen</span></button></div>
+    <h3>Deine Tabelle</h3><div id="wenn-tabelle"></div>
+    <p class="quelle">Ein Sieg mit 1 oder 2 zählt als 1:0. Bei gleich vielen Punkten entscheidet hier die Tordifferenz; einige Ligen schauen zuerst auf die direkten Duelle.
+      ${lid === "207" ? `Bekannt sind erst die Spiele bis ${kurz(spiele[spiele.length - 1][2])}, der Rest des Spielplans fehlt noch.` : luecke > 0 ? "Einzelne Spiele fehlen noch im Spielplan." : ""} Deine Tipps bleiben nur in diesem Browser.</p></div>`;
+  const $ = id => f.inhalt.querySelector("#" + id);
+  const zeigeSpiele = () => {
+    const liste = team ? spiele.filter(z => z[5] === team || z[6] === team) : runden[runde] || [];
+    const a = liste[0], b = liste[liste.length - 1];
+    $("wenn-spiele").innerHTML = (team ? "" : `<div class="wenn-wahl"><button data-w-runde="-1" aria-label="Runde davor"${runde ? "" : " disabled"}>‹</button><span>${a ? kurz(a[2]) + (kurz(a[2]) === kurz(b[2]) ? "" : " bis " + kurz(b[2])) : ""}<br><small style="color:var(--muted)">Runde ${runde + 1} von ${runden.length}</small></span><button data-w-runde="1" aria-label="Nächste Runde"${runde < runden.length - 1 ? "" : " disabled"}>›</button></div>`)
+      + liste.map(z => { const e = tipps[z[0]], w = e ? (e[0] > e[1] ? "1" : e[0] < e[1] ? "2" : "X") : "";
+        return `<div class="wenn-spiel"><span class="${w === "1" ? "sieg" : ""}">${esc(nameVon[z[5]])}</span><div class="wenn-knoepfe" data-tk="${esc(z[0])}">${["1", "X", "2"].map(k => `<button data-w="${k}" class="${k === w ? "an" : ""}" aria-pressed="${k === w}" aria-label="${k === "1" ? "Sieg " + esc(nameVon[z[5]]) : k === "2" ? "Sieg " + esc(nameVon[z[6]]) : "Unentschieden"}">${k}</button>`).join("")}</div><span class="${w === "2" ? "sieg" : ""}">${esc(nameVon[z[6]])}</span>${e && e[2] ? `<small>Computer: ${e[0]}:${e[1]}</small>` : team ? `<small>${kurz(z[2])}</small>` : ""}</div>`; }).join("");
+  };
+  const zeigeTabelle = () => {
+    const {t, n} = tabelle(), fertig = n === spiele.length;
+    $("wenn-spitze").innerHTML = t.slice(0, 3).map((x, i) => `<div>${i + 1}. ${esc(x.team)}<b>${x.pkt}</b></div>`).join("");
+    $("wenn-meister").innerHTML = fertig ? `<div class="wenn-meister">🏆 ${lid === "207" ? "Nach den bekannten Spielen vorne" : cl ? "Erster der Ligaphase" : "Dein Meister"}: ${esc(t[0].team)}</div>` : "";
+    $("wenn-tabelle").innerHTML = `<table class="tab-l"><tr><th>#</th><th class="t">Team</th><th>Sp</th><th>TD</th><th>Pkt</th></tr>${t.map((x, i) => { const d = x.alt - i;
+      return `<tr${istFavTeam(null, x.team) ? ' class="fav"' : ""}><td><span class="rang">${i + 1}</span></td><td class="t">${esc(x.team)} ${d > 0 ? `<span class="hoch">▲${d}</span>` : d < 0 ? `<span class="runter">▼${-d}</span>` : ""}</td><td>${x.sp}</td><td>${x.td > 0 ? "+" : ""}${x.td}</td><td class="p">${x.pkt}</td></tr>`; }).join("")}</table>
+      <p class="quelle">${n} von ${spiele.length} Spielen getippt. Die Pfeile zeigen den Unterschied zur echten Tabelle.</p>`;
+    return fertig;
+  };
+  let warFertig = false;
+  const neu = () => {
+    alle[lid] = tipps; schreib(KEY_WENN, alle);
+    zeigeSpiele();
+    const fertig = zeigeTabelle();
+    if (fertig && !warFertig){ konfetti(); statistik(st => st.wenn = (st.wenn || 0) + 1); }
+    warFertig = fertig;
+  };
+  zeigeSpiele(); warFertig = zeigeTabelle();
+  $("wenn-team").onchange = e => { team = e.target.value; zeigeSpiele(); };
+  $("wenn-fuellen").onclick = () => {
+    for (const z of spiele) if (!tipps[z[0]]){
+      const l = erwarteteTore(m, S.teams, z[5], z[6]) || [1.5, 1.2];
+      tipps[z[0]] = [wuerfleTore(l[0]), wuerfleTore(l[1]), 1];
+    }
+    neu(); $("wenn-spitze").scrollIntoView({block: "nearest"});
+  };
+  $("wenn-leeren").onclick = () => { for (const k of Object.keys(tipps)) delete tipps[k]; runde = 0; neu(); };
+  $("wenn-spiele").addEventListener("click", e => {
+    const r = e.target.closest("[data-w-runde]");
+    if (r){ runde = Math.max(0, Math.min(runden.length - 1, runde + +r.dataset.wRunde)); zeigeSpiele(); return; }
+    const b = e.target.closest("[data-w]"); if (!b) return;
+    const tk = b.parentElement.dataset.tk;
+    if (b.classList.contains("an")) delete tipps[tk];
+    else tipps[tk] = {"1": [1, 0], X: [1, 1], "2": [0, 1]}[b.dataset.w];
+    neu();
+  });
+}
+
+/* ---- Team-Quartett gegen den Computer ---- */
+const staerkeNote = x => Math.max(1, Math.min(99, Math.round(50 + 45 * x)));   // Angriff und Abwehr als Note von 1 bis 99
+const QU_WERTE = [   // [Feld, Bild, Name, Zusatz, hoher Wert gewinnt, Nachkommastellen]
+  ["a", "⚔️", "Angriff", "Note 1 bis 99", true, 0], ["d", "🛡️", "Abwehr", "Note 1 bis 99", true, 0],
+  ["tf", "⚽", "Tore", "pro Spiel", true, 2], ["tg", "🥅", "Gegentore", "pro Spiel, wenig gewinnt", false, 2],
+  ["ph", "🏟️", "Daheim", "Punkte pro Spiel", true, 2], ["pa", "🚌", "Auswärts", "Punkte pro Spiel", true, 2]];
+const QU_DECKS = [["stars", "🌟 Europas Stars"], ["207", "🇨🇭 Super League"], ["78", "🇩🇪 Bundesliga"], ["39", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League"], ["140", "🇪🇸 La Liga"], ["135", "🇮🇹 Serie A"], ["61", "🇫🇷 Ligue 1"]];
+const QU_STARS = {39: 6, 140: 4, 135: 4, 78: 4, 61: 3, 207: 3};
+let qu = null;
+const mische = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const quWert = (k, w) => w[5] ? k.x[w[0]].toFixed(w[5]).replace(".", ",") : String(k.x[w[0]]);
+function quVergleich(w, a, b){ const x = +a.x[w[0]].toFixed(w[5]), y = +b.x[w[0]].toFixed(w[5]); return x === y ? 0 : (x > y) === w[4] ? 1 : -1; }
+async function quTeams(lid){
+  const S = await lade(`statistik/${lid}.json`), T = D.tabellen[lid], aus = [];
+  if (!S.teams || !T) return aus;
+  for (const g of T.gruppen) for (const r of g){
+    const x = S.teams[norm(r.team)];
+    if (x && QU_WERTE.every(w => x[w[0]] != null)) aus.push({team: r.team, lid: +lid, liga: T.name, kraft: x.a + x.d, x: {...x, a: staerkeNote(x.a), d: staerkeNote(x.d)}});
+  }
+  return aus.sort((a, b) => b.kraft - a.kraft);
+}
+async function quStart(deck){
+  let k;
+  if (deck === "stars") k = (await Promise.all(Object.entries(QU_STARS).map(async ([l, n]) => (await quTeams(l)).slice(0, n)))).flat();
+  else k = await quTeams(deck);
+  k = mische(k).slice(0, 16);
+  if (k.length % 2) k.pop();
+  if (k.length < 6) return false;
+  const h = k.length / 2;
+  qu = {deck, alle: k, ich: k.slice(0, h), er: k.slice(h), runde: 0, runden: h, meine: 0, seine: 0, topf: 0, dran: Math.random() < 0.5 ? "ich" : "er", wahl: null, offen: false};
+  if (qu.dran === "er") quComputerWaehlt();
+  statistik(st => st.quartett = (st.quartett || 0) + 1);
+  return true;
+}
+function quComputerWaehlt(){   // schaut nur auf seine eigene Karte: meistens der Wert, der im Stapel am besten dasteht
+  const k = qu.er[qu.runde], gut = QU_WERTE.map((w, i) => ({i, n: qu.alle.filter(x => x !== k && quVergleich(w, k, x) > 0).length})).sort((a, b) => b.n - a.n);
+  qu.wahl = Math.random() < 0.65 ? gut[0].i : gut[1 + Math.floor(Math.random() * 2)].i;
+}
+function quAufdecken(){
+  const v = quVergleich(QU_WERTE[qu.wahl], qu.ich[qu.runde], qu.er[qu.runde]);
+  qu.offen = true; qu.ergebnis = v; qu.topf += 2;
+  if (v > 0){ qu.meine += qu.topf; qu.gewonnen = qu.topf; qu.topf = 0; qu.dran = "ich"; }
+  else if (v < 0){ qu.seine += qu.topf; qu.gewonnen = qu.topf; qu.topf = 0; qu.dran = "er"; }
+}
+function quartettZeigen(el){
+  if (!qu){
+    const st = lies(KEY_STAT, {});
+    el.innerHTML = `<div class="quiz-karte"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🃏 Team-Quartett</b>
+      <p class="quiz-info">Du und der Computer habt je einen Stapel Teams. Wer dran ist, wählt einen Wert. Der bessere Wert gewinnt beide Karten und darf wieder wählen. Am Schluss zählt, wer mehr Karten hat.</p>
+      <div class="qu-deck">${QU_DECKS.map(([id, n]) => `<button data-qu-deck="${id}">${n}</button>`).join("")}</div>
+      ${st.quartett ? `<p class="quiz-info">Bis jetzt: <b>${st.quartettS || 0}</b> von ${st.quartett} Quartetten gewonnen.</p>` : ""}</div>
+      <p class="quelle">Die Werte sind echt und ändern sich mit jedem Spieltag. Angriff und Abwehr sind die Noten, mit denen auch der Computer-Tipp rechnet. Quellen: football-data.co.uk, Wikipedia.</p>`;
+    el.querySelectorAll("[data-qu-deck]").forEach(b => b.onclick = async () => {
+      el.querySelectorAll("[data-qu-deck]").forEach(x => x.disabled = true);
+      if (await quStart(b.dataset.quDeck)){ if (arenaWahl === "quartett" && el.isConnected) quartettZeigen(el); }
+      else { qu = null; quartettZeigen(el); toast({kopf: "🃏 Gerade nicht möglich", text: "Die Karten konnten nicht geladen werden. Versuch es später nochmals."}); }
+    });
+    return;
+  }
+  if (qu.runde >= qu.runden){
+    const s = qu.meine > qu.seine ? 1 : qu.meine < qu.seine ? -1 : 0;
+    el.innerHTML = `<div class="quiz-karte quiz-ende"><div class="punkte">${qu.meine}:${qu.seine}</div>
+      <p style="font-size:18px;font-weight:800">${s > 0 ? "Gewonnen! Du schlägst den Computer! 🏆" : s < 0 ? "Der Computer gewinnt. Revanche?" : "Unentschieden!"}</p>
+      <button class="gross-knopf" id="qu-nochmals"><span>Nochmals ▶</span></button> <button class="gross-knopf" id="qu-stapel" style="background:#26336a;color:#fff"><span>Anderer Stapel</span></button></div>`;
+    const deck = qu.deck;
+    document.getElementById("qu-stapel").onclick = () => { qu = null; quartettZeigen(el); };
+    document.getElementById("qu-nochmals").onclick = async () => { qu = null; await quStart(deck); quartettZeigen(el); };
+    return;
+  }
+  const a = qu.ich[qu.runde], b = qu.er[qu.runde], ichDran = !qu.offen && qu.dran === "ich", w = qu.wahl != null ? QU_WERTE[qu.wahl] : null;
+  const karteHtml = (k, wer) => `<div class="qu-karte ${wer}">${wappen(k.team)}<b>${esc(k.team)}</b><small>${esc(k.liga)}</small></div>`;
+  const meldung = qu.offen
+    ? (qu.ergebnis > 0 ? `✅ Gewonnen! ${qu.gewonnen} Karten für dich.` : qu.ergebnis < 0 ? `❌ Der Computer holt ${qu.gewonnen} Karten.` : `🤝 Gleich! Wer als Nächstes gewinnt, bekommt ${qu.topf} Karten dazu.`)
+    : ichDran ? "Du bist dran: Wähle einen Wert!" : `Der Computer wählt: ${w[1]} ${w[2]}`;
+  el.innerHTML = `<div class="quiz-karte"><div class="qu-stand"><span>Du <b>${qu.meine}</b></span><span style="color:var(--muted)">Runde ${qu.runde + 1} von ${qu.runden}</span><span><b style="color:var(--pink)">${qu.seine}</b> Computer</span></div>
+    <div class="qu-karten">${karteHtml(a, "")}${qu.offen ? karteHtml(b, "computer") : `<div class="qu-karte computer zu" aria-label="Verdeckte Karte des Computers">🤖</div>`}</div>
+    <p class="qu-meldung" role="status">${meldung}</p>
+    <div class="qu-reihen">${QU_WERTE.map((x, i) => { const v = qu.offen ? quVergleich(x, a, b) : 0, an = i === qu.wahl;
+      return `<button data-qu="${i}" class="${an ? "gewaehlt" : ""}"${ichDran ? "" : " disabled"}><b class="${v > 0 ? "gut" : v < 0 ? "schlecht" : ""}">${quWert(a, x)}</b><span>${x[1]} ${x[2]}<small>${x[3]}</small></span><b class="${v < 0 ? "gut" : v > 0 ? "schlecht" : ""}">${qu.offen ? quWert(b, x) : "?"}</b></button>`; }).join("")}</div>
+    ${qu.offen || !ichDran ? `<button class="gross-knopf" id="qu-weiter"><span>${!qu.offen ? "Karten vergleichen" : qu.runde + 1 < qu.runden ? "Nächste Karte" : "Zum Ergebnis"} ▶</span></button>` : ""}
+    <p style="margin:14px 0 0"><button class="link-knopf" id="qu-ende" style="font-size:13px">Spiel abbrechen</button></p></div>`;
+  el.querySelectorAll("[data-qu]").forEach(k => k.onclick = () => { qu.wahl = +k.dataset.qu; quAufdecken(); if (qu.ergebnis > 0) konfetti(k); quartettZeigen(el); });
+  document.getElementById("qu-ende").onclick = () => { qu = null; quartettZeigen(el); };
+  const weiter = document.getElementById("qu-weiter");
+  if (weiter) weiter.onclick = () => {
+    if (!qu.offen){ quAufdecken(); if (qu.ergebnis > 0) konfetti(weiter); }
+    else {
+      qu.runde++; qu.offen = false; qu.wahl = null;
+      if (qu.runde < qu.runden){ if (qu.dran === "er") quComputerWaehlt(); }
+      else {
+        const sieg = qu.meine > qu.seine;
+        if (sieg){ konfetti(); statistik(st => st.quartettS = (st.quartettS || 0) + 1); }
+      }
+    }
+    quartettZeigen(el);
+  };
+}
+
+/* ---- Wer bin ich? Jeden Tag ein geheimes Team, für alle das gleiche ---- */
+const KEY_WER = "ff_werbinich", WER_LIGEN = ["207", "78", "39", "140", "135", "61"], WER_VERSUCHE = 6;
+function werTeams(){
+  const aus = [];
+  for (const lid of WER_LIGEN){ const T = (D.tabellen || {})[lid]; if (T) for (const r of T.gruppen[0]) aus.push({key: norm(r.team), team: r.team, lid, T, r, n: T.gruppen[0].length}); }
+  return aus;
+}
+function werVonHeute(teams){   // feste Reihenfolge: jedes Team kommt einmal dran, bevor sich eines wiederholt
+  const tag = Math.round((Date.parse(heute() + "T12:00:00Z") - Date.parse("2026-12-27T12:00:00Z")) / 86400e3), n = teams.length;
+  const zyklus = Math.floor(tag / n), wert = Object.fromEntries(teams.map(t => [t.key, hash(`${t.key}#${zyklus}#${t.key.length * 7919}`) % 1000003]));
+  return [...teams].sort((a, b) => wert[a.key] - wert[b.key] || (a.key < b.key ? -1 : 1))[((tag % n) + n) % n];
+}
+async function werBinIch(el){
+  el.innerHTML = `<div class="quiz-karte">Lade das Rätsel …</div>`;
+  const teams = werTeams();
+  if (teams.length < 20){ el.innerHTML = `<div class="quiz-karte">Heute gibt es noch kein Rätsel. Schau später wieder vorbei!</div>`; return; }
+  const g = werVonHeute(teams), S = await lade(`statistik/${g.lid}.json`), x = (S.teams || {})[g.key] || {};
+  if (!el.isConnected || arenaWahl !== "wer") return;
+  let z = lies(KEY_WER, {});
+  if (z.datum !== heute()) z = {datum: heute(), versuche: [], geloest: false};
+  const komma = v => v.toFixed(1).replace(".", ","), sp = g.r.sp || 0;
+  const letztes = (S.spiele || []).filter(y => y[0] && y[5] === S.saison && (S.keys[y[1]] === g.key || S.keys[y[2]] === g.key)).sort((a, b) => b[0] - a[0])[0];
+  let spielText = `Ich habe diese Saison ${g.r.s} Mal gewonnen und ${g.r.n} Mal verloren.`;
+  if (letztes){
+    const heim = S.keys[letztes[1]] === g.key, gegner = teams.find(t => t.key === S.keys[letztes[heim ? 2 : 1]]), fu = letztes[heim ? 3 : 4], ge = letztes[heim ? 4 : 3];
+    if (gegner) spielText = `Mein letztes Spiel in der Liga: ${heim ? "daheim gegen" : "auswärts bei"} ${gegner.team} ${fu}:${ge}.`;
+  }
+  const farben = ((D.farben || {})[g.key] || []).filter(c => /^[0-9A-Fa-f]{6}$/.test(c));
+  const torj = (g.T.torjaeger || []).find(t => teamKey(t.team) === g.key);
+  const lang = g.team.replace(/[^\p{L}\p{N}]/gu, "").length;
+  const hinweise = [
+    ["🌍", `Ich spiele in der ${esc(g.T.name)} ${flagge(g.T.f)}`],
+    ["📊", `Ich stehe in der ${g.r.rang <= g.n / 2 ? "oberen" : "unteren"} Hälfte der Tabelle${x.tf != null ? ` und schiesse ${komma(x.tf)} Tore pro Spiel` : ""}.`],
+    ["⚽", esc(spielText)],
+    ["🎨", farben.length ? `Meine Farben: ${farben.map(c => `<span class="wb-farbe" style="background:#${c}"></span>`).join("")}` : `Mein Wappen, etwas unscharf: <span class="wb-unscharf">${wappen(g.team)}</span>`],
+    ["🔢", `Ich stehe auf Platz ${g.r.rang}${sp ? ` mit ${g.r.pkt} Punkten` : ""}.${torj ? ` Mein bester Torjäger heisst ${esc(torj.name)}.` : ""}`],
+    ["🔤", `Mein Name beginnt mit «${esc(g.team.slice(0, 2))}» und hat ${lang} ${/\d/.test(g.team) ? "Zeichen" : "Buchstaben"}.`],
+  ];
+  const vorbei = z.geloest || z.versuche.length >= WER_VERSUCHE, offenBis = vorbei ? hinweise.length : z.versuche.length + 1;
+  const falsche = z.versuche.filter(k => k !== g.key).map(k => (teams.find(t => t.key === k) || {}).team).filter(Boolean);
+  const n = z.versuche.length;
+  el.innerHTML = `<div class="quiz-karte"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🕵️ Wer bin ich?</b>
+    ${vorbei ? `<div class="wb-loesung">${wappen(g.team)}<button class="tab-team link" data-team="${esc(g.team)}" data-lid="${g.lid}">${esc(g.team)}</button></div>
+      <p style="text-align:center;font-weight:800;font-size:17px">${z.geloest ? (n === 1 ? "Mit einem einzigen Hinweis erraten! Unglaublich! 🏆" : `Erraten mit ${n} Hinweisen! ${n <= 3 ? "Stark! 💪" : "Gut gemacht!"}`) : "Diesmal nicht erraten. Morgen gibt es ein neues Team!"}</p>`
+      : `<p class="quiz-info">Jeden Tag ist ein anderes Team gesucht. Rate falsch, dann kommt der nächste Hinweis. Du hast noch <b>${WER_VERSUCHE - n} ${WER_VERSUCHE - n === 1 ? "Versuch" : "Versuche"}</b>.</p>`}
+    <ul class="wb-tipps">${hinweise.map(([i, h], k) => k < offenBis ? `<li><i>${i}</i><span>${h}</span></li>` : `<li class="zu"><i>🔒</i><span>Hinweis ${k + 1}</span></li>`).join("")}</ul>
+    ${falsche.length ? `<p class="wb-falsch">❌ ${falsche.map(esc).join(" · ")}</p>` : ""}
+    ${vorbei ? `<p class="quiz-info">Morgen wartet ein neues geheimes Team.</p>` : `<input class="suche team-suche" id="wb-eingabe" type="search" autocomplete="off" placeholder="Team eintippen" aria-label="Team eintippen"><div class="team-liste" id="wb-liste"></div>
+      <p style="margin:10px 0 0"><button class="link-knopf" id="wb-weiter" style="font-size:13px">Keine Ahnung, nächster Hinweis</button></p>`}</div>
+    <p class="quelle">Gesucht sind Teams aus der Super League, Bundesliga, Premier League, La Liga, Serie A und Ligue 1. Daten wie bei den Tabellen und Resultaten.</p>`;
+  if (vorbei) return;
+  const rate = k => {
+    z.versuche.push(k);
+    if (k === g.key){
+      z.geloest = true; konfetti();
+      schreib(KEY_WER, z);
+      statistik(st => { st.raetsel = (st.raetsel || 0) + 1; if (z.versuche.length <= 2) st.raetselB = (st.raetselB || 0) + 1; });
+    } else schreib(KEY_WER, z);
+    werBinIch(el);
+  };
+  const inp = document.getElementById("wb-eingabe"), box = document.getElementById("wb-liste");
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim();
+    const treffer = q.length < 2 ? [] : teams.filter(t => !z.versuche.includes(t.key) && passt(t.team, q)).slice(0, 8);
+    box.innerHTML = q.length < 2 ? "" : treffer.length ? treffer.map(t => `<button data-rate="${esc(t.key)}">${wappen(t.team)}<span>${esc(t.team)}</span></button>`).join("") : `<p class="quelle">Kein passendes Team in diesen Ligen.</p>`;
+  });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-rate]"); if (b) rate(b.dataset.rate); });
+  document.getElementById("wb-weiter").onclick = () => rate("?");
 }
 
 /* ---- App aufs Handy ---- */
@@ -1531,6 +1940,7 @@ function zeitungZeigen(){
     else if (a.art === "meister") h += `<article><h3>🔮 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.liga)}: ${mannschaft(x.team)}</span><b>${prozent(x.p1)}</b></div>`).join("")}
       ${a.beweger ? `<p>Grösste Bewegung der Woche: <b>${esc(a.beweger.team)}</b> (${esc(a.beweger.liga)}) von ${prozent(a.beweger.vor)} auf ${prozent(a.beweger.jetzt)}.</p>` : ""}
       <p class="quelle">Chance auf Platz 1 laut Meister-Rechner (Tabellen-Seite).</p></article>`;
+    else if (a.art === "ueberraschung") h += `<article><h3>😲 ${esc(a.titel)}</h3>${wowKarte(a.spiel, false)}</article>`;
     else if (a.art === "vorschau") h += `<article><h3>📅 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.h)} (${x.rh}.) gegen ${esc(x.a)} (${x.ra}.)</span><span class="d">${datum(x.t)}, ${zeitVon(x.t)}</span></div>`).join("")}</article>`;
   }
   if (TIPPWOCHE && TIPPWOCHE.liste && TIPPWOCHE.liste.length){
@@ -1563,6 +1973,8 @@ const HILFE = [
     "<b>Top-Ligen</b> zeigt die wichtigsten Ligen. <b>Alle Länder</b> zeigt alle Spiele des Tages, nach Ländern sortiert. Tippe auf ein Land, um es aufzuklappen.",
     "Tippe auf ein Spiel mit <b>▼ TORE</b>: Dann siehst du die Torschützen mit Minute, oft auch die Vorlage.",
     "Steht 🔊 neben einem Tor, sagt der Stadionsprecher das Tor an.",
+    "<b>🔥 Flammen</b>: Bei kommenden Spielen zeigen 1 bis 5 Flammen, wie spannend es werden könnte. Tippe darauf, dann siehst du, warum: offenes Spiel, starke Teams, viele Tore, wichtig für die Tabelle. Bei Nationalteams und kleinen Ligen gibt es keine Flammen.",
+    "<b>😲 Überraschung der Woche</b>: Das Resultat, mit dem der Computer am wenigsten gerechnet hat. Tippe auf den Kasten, dann siehst du auch die grössten Überraschungen der Saison.",
     "Läuft ein Spiel gerade, steht dort <b>Live</b> mit der Minute. Der Computer holt die Live-Resultate etwa alle 15 Minuten."]],
   ["🔍", "Suche", [
     "Das Suchfeld findest du bei Resultate und Spielplan. Tippe einen Verein, ein Land oder eine Liga ein, zum Beispiel «FC Basel», «Schweiz» oder «Premier League».",
@@ -1590,10 +2002,13 @@ const HILFE = [
   ["📊", "Tabellen", [
     "Oben stehen die Ligen der Vereine. Darunter in der Reihe <b>🌍 Nationalteams</b>: Nations League der Herren und Frauen, EM-Qualifikation 2028 und Frauen-WM 2027.",
     "<b>🔮 Wer wird Meister?</b> Unter der Tabelle von 12 Ligen spielt der Computer jede Nacht den Rest der Saison 5000 Mal durch. Er zeigt, wie gross die Chance jedes Teams auf Platz 1 ist. Kleine Pfeile zeigen, wie sich die Chance seit der Vorwoche verändert hat. Das ist eine Rechnung, keine sichere Vorhersage.",
+    "<b>🧮 Was wäre, wenn?</b> Unter der Tabelle kannst du die restlichen Spiele selbst tippen: 1 (Heimsieg), X (Unentschieden) oder 2 (Auswärtssieg). Die Tabelle rechnet sofort mit. 🎲 füllt den Rest nach den Chancen des Computers aus, jedes Mal anders. Den Knopf gibt es nur bei Ligen, deren Spielplan wir kennen. In der Super League sind erst die nächsten Runden bekannt.",
     "<b>🏆 Weg zum Final</b>: In der Nations League A siehst du die Viertelfinals, Halbfinals und den Final.",
     "Ein graues Feld mit <b>?</b> heisst: Dieser Platz ist noch offen, zum Beispiel «Sieger NL-Viertelfinal 1»."]],
   ["🎮", "Arena", [
     "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen.",
+    "<b>🕵️ Wer bin ich?</b> Jeden Tag ist ein geheimes Team gesucht, für alle das gleiche. Du hast 6 Versuche. Nach jedem falschen Versuch kommt ein neuer Hinweis.",
+    "<b>🃏 Team-Quartett</b>: Wähle einen Stapel und spiele gegen den Computer. Der bessere Wert gewinnt beide Karten. Bei den Gegentoren gewinnt der kleinere Wert. Bei Gleichstand bekommt die Karten, wer als Nächstes gewinnt.",
     "<b>⚽ Elfmeter</b>: Tippe auf eine Ecke im Tor. Drücke dann «Schiessen», wenn der Zeiger im grünen Feld ist.",
     "<b>🏅 Abzeichen</b>: Für viele Dinge auf der Seite gibt es Abzeichen. Schau in der Arena nach, welche dir noch fehlen.",
     "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
@@ -1601,12 +2016,13 @@ const HILFE = [
     "<b>Mitmachen</b>: Der Admin richtet dir ein Konto mit Spitzname und Startpasswort ein. Beim ersten Anmelden wählst du ein eigenes Passwort.",
     "Du tippst Resultate bis zum Anpfiff. Bis dahin kannst du deinen Tipp noch ändern.",
     "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger.",
+    "<b>🃏 Joker</b>: Pro Woche (Montag bis Sonntag) kannst du bei einem getippten Spiel den Joker setzen. Dann zählen die Punkte doppelt, höchstens 8. Verschieben geht, bis das Joker-Spiel beginnt. Die anderen sehen deinen Joker erst ab dem Anpfiff.",
     "Im Tippspiel findest du auch <b>Meine Punkte</b>, die <b>Rangliste</b>, eigene <b>Abzeichen</b> und unter <b>Konto</b> den Passwortwechsel.",
     "Wie die anderen getippt haben, siehst du erst ab dem Anpfiff.",
     "Welche Ligen und Turniere dabei sind, wählt der Admin. Die Liste steht im Tippspiel unter den Spielen."]],
   ["📻", "Morgen-Radio und Wochen-Zeitung", [
     "<b>📻 Morgen-Radio</b>: Jeden Morgen erzählt eine Radiostimme die Resultate, Tabellen und die Spiele des Tages. Drücke ▶ zum Anhören.",
-    "<b>📰 Wochen-Zeitung</b>: Jeden Montag gibt es eine neue Ausgabe mit Schlagzeilen, Torjägern und Meister-Chancen, dazu ein Wochen-Radio.",
+    "<b>📰 Wochen-Zeitung</b>: Jeden Montag gibt es eine neue Ausgabe mit Schlagzeilen, der Überraschung der Woche, Torjägern und Meister-Chancen, dazu ein Wochen-Radio.",
     "Die Stimmen sind künstlich und gehören keinem echten Menschen."]],
   ["🔥", "Tage in Folge und Neuigkeiten", [
     "Oben rechts steht, an wie vielen Tagen in Folge du schon vorbeigeschaut hast.",
@@ -1616,13 +2032,13 @@ const HILFE = [
     "Auf dem Handy steht bei den Resultaten ein Kasten mit <b>Installieren</b>. Tippe darauf, dann erklärt die Seite die Schritte für dein Handy.",
     "iPhone: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm»."]],
   ["🔒", "Was wird gespeichert?", [
-    "<b>Ohne Konto</b>: Lieblingsteams, angepinnte Ligen und der Arena-Stand bleiben nur in deinem Browser. Was du schon gesehen hast, bleibt immer nur dort, auch mit Konto. Die Seite setzt keine Cookies und wertet Besucher nicht aus.",
-    "<b>Mit Tippspiel-Konto</b> speichert ein privater Rechner in der Schweiz: deinen Spitznamen, das Passwort (nur als unlesbaren Code), wann das Konto angelegt wurde und deine Tipps mit dem Zeitpunkt.",
+    "<b>Ohne Konto</b>: Lieblingsteams, angepinnte Ligen und der Arena-Stand bleiben nur in deinem Browser. Was du schon gesehen hast, bleibt immer nur dort, auch mit Konto. Das gilt auch für deine Tipps bei «Was wäre, wenn?» und deine Versuche bei «Wer bin ich?». Die Seite setzt keine Cookies und wertet Besucher nicht aus.",
+    "<b>Mit Tippspiel-Konto</b> speichert ein privater Rechner in der Schweiz: deinen Spitznamen, das Passwort (nur als unlesbaren Code), wann das Konto angelegt wurde und deine Tipps und Joker mit dem Zeitpunkt.",
     "<b>Angemeldet bleiben</b>: Dafür setzt das Tippspiel ein technisch nötiges Cookie, das 30 Tage gilt.",
-    "<b>Konto mit der Seite verbunden</b>: Dann kommen dazu Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie, Lieblingsteams, angepinnte Ligen und Zähler, zum Beispiel wie viele Duelle du angeschaut hast. Für jedes verbundene Gerät merkt sich der Rechner einen Schlüssel und wann es zuletzt da war.",
+    "<b>Konto mit der Seite verbunden</b>: Dann kommen dazu Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie, Lieblingsteams, angepinnte Ligen und Zähler, zum Beispiel wie viele Duelle du angeschaut oder wie viele Quartette du gewonnen hast. Für jedes verbundene Gerät merkt sich der Rechner einen Schlüssel und wann es zuletzt da war.",
     "<b>Falsches Passwort</b>: Dann merkt sich der Rechner den Spitznamen und die Internet-Adresse, damit niemand Passwörter durchprobieren kann. Das wird eine Stunde nach dem letzten falschen Versuch automatisch gelöscht, bei einer richtigen Anmeldung sofort.",
     "<b>Wer sieht was?</b> Alle Angemeldeten sehen Spitznamen und Punkte in der Rangliste, die Tipps der anderen erst ab Anpfiff. Die Wochen-Zeitung zeigt auf verbundenen Geräten die Rangliste der Woche. Der Admin sieht die Konten und wie viele Tipps jedes hat.",
-    "<b>Löschen</b>: Sag es dem Admin. Mit dem Konto verschwinden auch die Tipps und der gespeicherte Arena-Stand."]],
+    "<b>Löschen</b>: Sag es dem Admin. Mit dem Konto verschwinden auch die Tipps, die Joker und der gespeicherte Arena-Stand."]],
 ];
 function hilfe(){
   const f = fenster("Hilfe");
@@ -1919,6 +2335,9 @@ document.addEventListener("click", e => {
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
   if (e.target.closest("[data-arena-trennen]")){ arenaTrennen(); return; }
   if (e.target.closest("[data-zeitung]")){ zeitungZeigen(); return; }
+  if (e.target.closest("[data-ueberraschung]")){ ueberraschungZeigen(); return; }
+  const fl = e.target.closest("[data-flammen]"); if (fl){ e.stopPropagation(); flammenZeigen(fl.dataset.flammen); return; }
+  const wn = e.target.closest("[data-wenn]"); if (wn){ wasWaereWenn(wn.dataset.wenn); return; }
   if (e.target.closest("[data-app-install]")){ appInstallieren(); return; }
   if (e.target.closest("[data-app-weg]")){ try { localStorage.setItem("ff_app_weg", "true"); } catch {} zeichne(); return; }
   const au = e.target.closest("[data-ansage],[data-radio]");
@@ -2133,7 +2552,7 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   abgleichen();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
   setTimeout(pruefeAbzeichen, 4000);
-  holeLive(); holeAudio(); holeZeitung();
+  holeLive(); holeAudio(); holeZeitung(); holeHighlights();
   // Während Spielen jede Minute holen, sonst alle 4 Minuten; die Ampel rechnet jede Minute neu
   setInterval(() => { if (liveMoeglich() || Date.now() - liveGeholt >= 4 * 60e3) holeLive(); ampel(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") holeLive(); });

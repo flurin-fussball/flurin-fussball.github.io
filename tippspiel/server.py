@@ -91,6 +91,9 @@ def schema():
             erstellt INTEGER, benutzt INTEGER);
         CREATE TABLE IF NOT EXISTS arena(
             benutzer_id INTEGER PRIMARY KEY REFERENCES benutzer(id) ON DELETE CASCADE, daten TEXT, zeit INTEGER);
+        CREATE TABLE IF NOT EXISTS joker(
+            benutzer_id INTEGER NOT NULL REFERENCES benutzer(id) ON DELETE CASCADE,
+            tk TEXT NOT NULL, zeit INTEGER, PRIMARY KEY(benutzer_id, tk));
         CREATE TABLE IF NOT EXISTS ligawahl(id INTEGER PRIMARY KEY, zeit INTEGER NOT NULL, aus TEXT NOT NULL);
         """)
     os.chmod(DB, 0o600)
@@ -167,6 +170,15 @@ def punkte(th, ta, gh, ga):
     return 0
 
 
+def joker_alle(c):
+    """{(Konto, Spiel)} mit Joker: Die Punkte dieses Tipps zaehlen doppelt."""
+    return {(r["benutzer_id"], r["tk"]) for r in c.execute("SELECT benutzer_id, tk FROM joker")}
+
+
+def mal(p, joker):
+    return p * 2 if p and joker else p
+
+
 # ---------------------------------------------------------------- Ligen im Tippspiel (waehlt der Admin)
 TIPP_LIGEN = [
     ("Schweiz", [(207, "Super League"), (208, "Challenge League")]),
@@ -207,7 +219,8 @@ def zaehler():
 
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
 _DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
-STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app")
+STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app",
+               "quartett", "quartettS", "raetsel", "raetselB", "wenn")
 
 
 def _zahl(x, hoch=10 ** 6):
@@ -331,13 +344,14 @@ def tippwoche(ich):
     letzte = woche(time.time() - 7 * 86400)
     with db() as c:
         leute = {p["id"]: p["name"] for p in c.execute("SELECT id, name FROM benutzer")}
-        rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
+        rows = c.execute("""SELECT t.benutzer_id, t.tk, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
                             WHERE s.fertig=1 AND s.t>=?""", (int(time.time()) - 16 * 86400,)).fetchall()
+        joker = joker_alle(c)
     w, zaehlt = {}, zaehler()
     for r in rows:
         if not zaehlt(r["liga"], r["t"]):
             continue
-        p = punkte(r["h"], r["a"], r["gh"], r["ga"])
+        p = mal(punkte(r["h"], r["a"], r["gh"], r["ga"]), (r["benutzer_id"], r["tk"]) in joker)
         if p is None or woche(r["t"]) != letzte or r["benutzer_id"] not in leute:
             continue
         w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
@@ -706,15 +720,20 @@ class Handler(BaseHTTPRequestHandler):
                      and s.get("s") not in ("PST", "CANC", "ABD")]
             seit = jetzt - 10 * 86400
             vorbei = c.execute("SELECT * FROM spiel WHERE t<=? AND t>? ORDER BY t DESC", (jetzt, seit)).fetchall()
+            joker = joker_alle(c)
+            # Wochen, in denen der Joker schon gespielt ist: {Woche: Spiel}
+            fest = {woche(r["t"]): "%s gegen %s" % (r["heim"], r["gast"]) for r in self.joker_spiele(c, u["id"])
+                    if self.joker_fest(r, jetzt)}
             alle_tipps = {}
-            for r in c.execute("""SELECT t.tk, t.h, t.a, b.name FROM tipp t JOIN benutzer b ON b.id=t.benutzer_id
+            for r in c.execute("""SELECT t.benutzer_id, t.tk, t.h, t.a, b.name FROM tipp t JOIN benutzer b ON b.id=t.benutzer_id
                                   JOIN spiel s ON s.tk=t.tk WHERE s.t<=? AND s.t>?""", (jetzt, seit)):
                 alle_tipps.setdefault(r["tk"], []).append(r)
         ligen = d.get("ligen", {})
         def liga(lid):
             return (ligen.get(str(lid)) or {}).get("n") or LIGA_NAME.get(lid, "")
         out_offen = [{"tk": s["tk"], "liga": liga(s["l"]), "l": s["l"], "t": s["t"], "h": s["h"], "a": s["a"],
-                      "tipp": [meine[s["tk"]]["h"], meine[s["tk"]]["a"]] if s["tk"] in meine else None}
+                      "tipp": [meine[s["tk"]]["h"], meine[s["tk"]]["a"]] if s["tk"] in meine else None,
+                      "woche": woche(s["t"]), "joker": (u["id"], s["tk"]) in joker}
                      for s in sorted(offen, key=lambda s: s["t"])]
         out_vorbei = []
         for s in vorbei:
@@ -728,12 +747,14 @@ class Handler(BaseHTTPRequestHandler):
                 "tk": s["tk"], "liga": liga(s["liga"]), "t": s["t"], "h": s["heim"], "a": s["gast"],
                 "gh": s["gh"], "ga": s["ga"], "fertig": bool(s["fertig"]), "status": s["status"],
                 "tipp": [m["h"], m["a"]] if m else None,
-                "punkte": punkte(m["h"], m["a"], s["gh"], s["ga"]) if m and s["fertig"] else None,
+                "punkte": mal(punkte(m["h"], m["a"], s["gh"], s["ga"]), (u["id"], s["tk"]) in joker) if m and s["fertig"] else None,
+                "joker": (u["id"], s["tk"]) in joker,
                 "andere": sorted([{"name": r["name"], "tipp": [r["h"], r["a"]],
-                                   "punkte": punkte(r["h"], r["a"], s["gh"], s["ga"]) if s["fertig"] else None}
+                                   "joker": (r["benutzer_id"], s["tk"]) in joker,
+                                   "punkte": mal(punkte(r["h"], r["a"], s["gh"], s["ga"]), (r["benutzer_id"], s["tk"]) in joker) if s["fertig"] else None}
                                   for r in tipps], key=lambda x: x["name"].lower()),
             })
-        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "wappen": d.get("wappen", {}),
+        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "joker_fest": fest, "wappen": d.get("wappen", {}),
                           "ligen": [n for lid, n in LIGA_NAME.items() if lid in top]})
 
     def api_POST_tipp(self):
@@ -765,13 +786,52 @@ class Handler(BaseHTTPRequestHandler):
                       (u["id"], tk, h, a, int(time.time())))
         self.senden(200, {"ok": True})
 
+    @staticmethod
+    def joker_spiele(c, bid):
+        return c.execute("SELECT s.* FROM joker j JOIN spiel s ON s.tk=j.tk WHERE j.benutzer_id=?", (bid,)).fetchall()
+
+    @staticmethod
+    def joker_fest(r, jetzt):
+        """Der Joker laesst sich nicht mehr verschieben, sobald sein Spiel begonnen hat (ausser es faellt aus)."""
+        return r["t"] <= jetzt and r["status"] not in ("PST", "CANC", "ABD")
+
+    def api_POST_joker(self):
+        """Joker setzen oder wegnehmen: ein Spiel pro Kalenderwoche (Montag bis Sonntag) zaehlt doppelt."""
+        u = self.benutzer()
+        if u["muss_wechseln"]:
+            raise Fehler(403, "Bitte zuerst ein eigenes Passwort wählen.")
+        b = self.json_body()
+        tk, an, jetzt = str(b.get("tk", "")), b.get("an") is True, int(time.time())
+        daten()
+        with _lock, db() as c:
+            s = c.execute("SELECT * FROM spiel WHERE tk=?", (tk,)).fetchone()
+            if not s:
+                raise Fehler(404, "Spiel nicht gefunden.")
+            if jetzt >= s["t"] or s["fertig"]:
+                raise Fehler(409, "Zu spät: Das Spiel hat schon begonnen.")
+            if s["liga"] not in LIGA_NAME:
+                raise Fehler(409, "Diese Liga ist im Tippspiel nicht dabei.")
+            if not c.execute("SELECT 1 FROM tipp WHERE benutzer_id=? AND tk=?", (u["id"], tk)).fetchone():
+                raise Fehler(409, "Tippe zuerst das Resultat, dann setze den Joker.")
+            andere = [r for r in self.joker_spiele(c, u["id"]) if r["tk"] != tk and woche(r["t"]) == woche(s["t"])] if an else []
+            if any(self.joker_fest(r, jetzt) for r in andere):
+                raise Fehler(409, "Dein Joker dieser Woche ist schon gespielt.")
+            for r in andere:
+                c.execute("DELETE FROM joker WHERE benutzer_id=? AND tk=?", (u["id"], r["tk"]))
+            if an:
+                c.execute("INSERT OR IGNORE INTO joker VALUES(?,?,?)", (u["id"], tk, jetzt))
+            else:
+                c.execute("DELETE FROM joker WHERE benutzer_id=? AND tk=?", (u["id"], tk))
+        self.senden(200, {"ok": True, "joker": an})
+
     def api_GET_rangliste(self):
         self.benutzer()
         daten()
         with db() as c:
             leute = c.execute("SELECT id, name FROM benutzer ORDER BY name COLLATE NOCASE").fetchall()
-            rows = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
+            rows = c.execute("""SELECT t.benutzer_id, t.tk, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
                                 JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
+            joker = joker_alle(c)
         gesamt = {p["id"]: {"name": p["name"], "pkt": 0, "exakt": 0, "tipps": 0} for p in leute}
         wochen, zaehlt = {}, zaehler()
         for r in rows:
@@ -781,9 +841,10 @@ class Handler(BaseHTTPRequestHandler):
             g = gesamt.get(r["benutzer_id"])
             if g is None or p is None:
                 continue
-            g["pkt"] += p
             g["tipps"] += 1
             g["exakt"] += p == 4
+            p = mal(p, (r["benutzer_id"], r["tk"]) in joker)
+            g["pkt"] += p
             w = wochen.setdefault(woche(r["t"]), {})
             w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
         liste = sorted(gesamt.values(), key=lambda x: (-x["pkt"], -x["exakt"], x["name"].lower()))
@@ -812,23 +873,25 @@ class Handler(BaseHTTPRequestHandler):
         daten()
         with db() as c:
             alle = c.execute("SELECT COUNT(*) FROM tipp WHERE benutzer_id=?", (ich["id"],)).fetchone()[0]
-            rows = c.execute("""SELECT t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
+            rows = c.execute("""SELECT t.tk, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t JOIN spiel s ON s.tk=t.tk
                                 WHERE s.fertig=1 AND t.benutzer_id=? ORDER BY s.t""", (ich["id"],)).fetchall()
-            andere = c.execute("""SELECT t.benutzer_id, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
+            andere = c.execute("""SELECT t.benutzer_id, t.tk, t.h, t.a, s.gh, s.ga, s.t, s.liga FROM tipp t
                                   JOIN spiel s ON s.tk=t.tk WHERE s.fertig=1""").fetchall()
+            joker = joker_alle(c)
         zaehlt = zaehler()
         rows = [r for r in rows if zaehlt(r["liga"], r["t"])]
         andere = [r for r in andere if zaehlt(r["liga"], r["t"])]
-        pkt = exakt = serie = beste_serie = 0
+        pkt = exakt = serie = beste_serie = joker_exakt = 0
         for r in rows:
             p = punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0
-            pkt += p
             exakt += p == 4
+            joker_exakt += p == 4 and (ich["id"], r["tk"]) in joker
+            pkt += mal(p, (ich["id"], r["tk"]) in joker)
             serie = serie + 1 if p >= 2 else 0
             beste_serie = max(beste_serie, serie)
         summe, wochen = {}, {}
         for r in andere:
-            p = punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0
+            p = mal(punkte(r["h"], r["a"], r["gh"], r["ga"]) or 0, (r["benutzer_id"], r["tk"]) in joker)
             summe[r["benutzer_id"]] = summe.get(r["benutzer_id"], 0) + p
             w = wochen.setdefault(woche(r["t"]), {})
             w[r["benutzer_id"]] = w.get(r["benutzer_id"], 0) + p
@@ -848,6 +911,7 @@ class Handler(BaseHTTPRequestHandler):
             ("pkt100", "💰", "Punkte-Millionär", "100 Punkte gesammelt", pkt >= 100),
             ("woche", "🏆", "Wochensieger", "Eine Woche gewonnen", siege >= 1),
             ("woche3", "👑", "Seriensieger", "3 Wochen gewonnen", siege >= 3),
+            ("joker", "🃏", "Joker-Held", "Mit dem Joker ein Resultat ganz genau getroffen", joker_exakt >= 1),
             ("leader", "🥇", "Tabellenführer", "Auf Platz 1 der Gesamtwertung", fuehrt),
         ]
         self.senden(200, {"abzeichen": [{"id": i, "emo": e, "titel": t, "text": x, "hat": bool(h)} for i, e, t, x, h in liste],
