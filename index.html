@@ -1802,8 +1802,8 @@ const QU_WERTE = [   // [Feld, Bild, Name, Zusatz, hoher Wert gewinnt, Nachkomma
   ["a", "⚔️", "Angriff", "Note 1 bis 99", true, 0], ["d", "🛡️", "Abwehr", "Note 1 bis 99", true, 0],
   ["tf", "⚽", "Tore", "pro Spiel", true, 2], ["tg", "🥅", "Gegentore", "pro Spiel, wenig gewinnt", false, 2],
   ["ph", "🏟️", "Daheim", "Punkte pro Spiel", true, 2], ["pa", "🚌", "Auswärts", "Punkte pro Spiel", true, 2]];
-const QU_DECKS = [["stars", "🌟 Europas Stars"], ["207", "🇨🇭 Super League"], ["78", "🇩🇪 Bundesliga"], ["39", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League"], ["140", "🇪🇸 La Liga"], ["135", "🇮🇹 Serie A"], ["61", "🇫🇷 Ligue 1"]];
-const QU_STARS = {39: 6, 140: 4, 135: 4, 78: 4, 61: 3, 207: 3};
+const QU_DECKS = [["stars", "🌟 Europas Stars"], ["207", "🇨🇭 Super League"], ["78", "🇩🇪 Bundesliga"], ["39", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League"], ["140", "🇪🇸 La Liga"], ["135", "🇮🇹 Serie A"], ["61", "🇫🇷 Ligue 1"], ["94", "🇵🇹 Primeira Liga"]];
+const QU_STARS = {39: 6, 140: 4, 135: 4, 78: 4, 61: 3, 94: 3, 207: 3};
 let qu = null;
 const mische = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const quWert = (k, w) => w[5] ? k.x[w[0]].toFixed(w[5]).replace(".", ",") : String(k.x[w[0]]);
@@ -1896,9 +1896,10 @@ function quartettZeigen(el){
 
 /* ---- Wer bin ich? Jeden Tag ein geheimes Team, für alle das gleiche ---- */
 const KEY_WER = "ff_werbinich", WER_LIGEN = ["207", "78", "39", "140", "135", "61"], WER_VERSUCHE = 6;
+const werLigen = () => heute() > "2026-12-27" ? [...WER_LIGEN, "94"] : WER_LIGEN;   // Portugal ab 28.12.2026, damit das Team vom 27. gleich bleibt
 function werTeams(){
   const aus = [];
-  for (const lid of WER_LIGEN){ const T = (D.tabellen || {})[lid]; if (T) for (const r of T.gruppen[0]) aus.push({key: norm(r.team), team: r.team, lid, T, r, n: T.gruppen[0].length}); }
+  for (const lid of werLigen()){ const T = (D.tabellen || {})[lid]; if (T) for (const r of T.gruppen[0]) aus.push({key: norm(r.team), team: r.team, lid, T, r, n: T.gruppen[0].length}); }
   return aus;
 }
 function werVonHeute(teams){   // feste Reihenfolge: jedes Team kommt einmal dran, bevor sich eines wiederholt
@@ -1944,7 +1945,7 @@ async function werBinIch(el){
     ${falsche.length ? `<p class="wb-falsch">❌ ${falsche.map(esc).join(" · ")}</p>` : ""}
     ${vorbei ? `<p class="quiz-info">Morgen wartet ein neues geheimes Team.</p>` : `<input class="suche team-suche" id="wb-eingabe" type="search" autocomplete="off" placeholder="Team eintippen" aria-label="Team eintippen"><div class="team-liste" id="wb-liste"></div>
       <p style="margin:10px 0 0"><button class="link-knopf" id="wb-weiter" style="font-size:13px">Keine Ahnung, nächster Hinweis</button></p>`}</div>
-    <p class="quelle">Gesucht sind Teams aus der Super League, Bundesliga, Premier League, La Liga, Serie A und Ligue 1. Daten wie bei den Tabellen und Resultaten.</p>`;
+    <p class="quelle">Gesucht sind Teams aus der Super League, Bundesliga, Premier League, La Liga, Serie A, Ligue 1 und Primeira Liga. Daten wie bei den Tabellen und Resultaten.</p>`;
   if (vorbei) return;
   const rate = k => {
     z.versuche.push(k); werText = "";

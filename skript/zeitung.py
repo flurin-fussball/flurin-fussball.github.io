@@ -25,7 +25,7 @@ SAMMLUNG = os.environ.get("FF_SAMMLUNG", os.path.expanduser("~/.local/share/flur
 TORE = os.path.join(SAMMLUNG, "tore-sammlung.json")
 FERTIG = {"FT", "AET", "PEN"}
 LIGEN = [207, 208, 2, 78, 39, 140, 135, 61, 88, 94]       # was in die Zeitung kommt
-SPITZE = [78, 39, 140, 135, 61]
+SPITZE = [78, 39, 140, 135, 61, 94]
 MONAT = radio.MONAT
 ZH = radio.ZH
 
