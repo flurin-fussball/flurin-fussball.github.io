@@ -20,6 +20,7 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
+import auswahl  # noqa: E402
 import quellen  # noqa: E402
 import statistik  # noqa: E402
 from statistik import lesen, schreiben  # noqa: E402
@@ -103,7 +104,12 @@ def main():
     tipps = lesen(os.path.join(statistik.SAMMLUNG, "modell-tipps.json"), [])
     jetzt = time.time()
     aus = {"stand": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "flammen": flammen(d, prog, jetzt)}
-    if tipps:
+    ohne = auswahl.abgewaehlt("ueberraschung")
+    dabei = [z for z in tipps if z[0] not in ohne]
+    if tipps and not dabei:
+        aus.update(von=int(jetzt - 7 * 86400), bis=int(jetzt), woche=[], saison=[])
+    elif tipps:
+        tipps = dabei
         letzte = max(z[1] for z in tipps)
         bis = letzte + 1 if letzte < jetzt - 7 * 86400 else jetzt    # Winterpause: die letzten 7 Tage mit Spielen
         aus.update(von=int(bis - 7 * 86400), bis=int(bis), woche=ueberraschungen(d, tipps, bis - 7 * 86400, bis),

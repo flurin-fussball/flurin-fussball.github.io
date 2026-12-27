@@ -94,6 +94,12 @@ tr.ich td{background:rgba(255,46,136,.12)}
 .benutzer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #1a2348;flex-wrap:wrap}
 .benutzer .nm{flex:1;font-weight:800}
 .ligen-gruppe{margin:14px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+.wahl summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;min-height:30px}
+.wahl summary::-webkit-details-marker{display:none}
+.wahl summary h2{flex:1;margin:0}.wahl summary small{color:var(--muted);text-align:right}
+.wahl summary::after{content:"▾";color:var(--cyan);font-size:20px}.wahl[open] summary::after{transform:rotate(180deg)}
+.wahl summary:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.wahl .alle{display:flex;gap:8px;margin:10px 0 0}
 .liga-wahl{display:flex;align-items:center;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid #1a2348;font-size:15px;letter-spacing:0;text-transform:none;color:var(--text);cursor:pointer}
 .liga-wahl input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:13px;background:#26336a;position:relative;cursor:pointer;transition:background .15s}
 .liga-wahl input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
@@ -398,8 +404,33 @@ async function abzeichen(el){
 }
 
 /* ---- Admin ---- */
+// Aufklappbare Liste mit Ligen zum An- und Abwählen: Tippspiel, Quiz des Tages, Überraschung der Woche
+function ligaListe(id, titel, text, gruppen){
+  const alle = gruppen.flatMap(g => g.ligen);
+  return `<details class="karte wahl" id="${id}"><summary><h2>${titel}</h2><small>${alle.filter(l => l.an).length} von ${alle.length} dabei</small></summary>
+    <p class="hinweis">${text}</p>
+    <div class="alle"><button type="button" class="knopf klein" data-alle="1">Alle an</button><button type="button" class="knopf klein" data-alle="0">Alle aus</button></div>
+    <form>${gruppen.map(g => `<div class="ligen-gruppe">${esc(g.gruppe)}</div>${g.ligen.map(l => `<label class="liga-wahl"><input type="checkbox" value="${l.id}"${l.an ? " checked" : ""}><span>${esc(l.name)}</span>${l.spiele == null ? "" : `<small>${l.spiele ? `${l.spiele} ${l.spiele === 1 ? "Spiel" : "Spiele"} offen` : "zurzeit keine Spiele"}</small>`}</label>`).join("")}`).join("")}
+    <button class="knopf"><span>Auswahl speichern</span></button><div class="meldung" role="status"></div></form></details>`;
+}
+function ligaListeAktiv(id, gruppen, speichern, okText){
+  const el = $("#" + id), alle = gruppen.flatMap(g => g.ligen), m = el.querySelector(".meldung"), form = el.querySelector("form");
+  const offen = () => { m.className = "meldung"; m.textContent = "Noch nicht gespeichert."; };
+  form.onchange = offen;
+  el.querySelectorAll("[data-alle]").forEach(b => b.onclick = () => { form.querySelectorAll("input").forEach(x => x.checked = b.dataset.alle === "1"); offen(); });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const an = [...form.querySelectorAll("input:checked")].map(x => +x.value);
+    try {
+      const r = await speichern(an, alle); if (!r) return;
+      alle.forEach(l => l.an = an.includes(l.id));
+      el.querySelector("summary small").textContent = `${r.anzahl} von ${alle.length} dabei`;
+      m.className = "meldung ok"; m.textContent = `✓ Gespeichert: ${r.anzahl} von ${alle.length} dabei.${okText}`;
+    } catch (x) { m.className = "meldung f"; m.textContent = x.message; }
+  };
+}
 async function admin(el, info){
-  const [liste, gruppen] = await Promise.all([api("admin/benutzer"), api("admin/ligen")]);
+  const [liste, gruppen, auswahl] = await Promise.all([api("admin/benutzer"), api("admin/ligen"), api("admin/auswahl")]);
   el.innerHTML = `<div class="karte"><h2>Neues Konto</h2>
       <p class="hinweis">Nur Spitznamen, keine Nachnamen. Das Startpasswort gibst du dem Kind (am besten persönlich). Beim ersten Login wählt es ein eigenes.</p>
       <form id="neu"><label for="nn">Spitzname</label><input type="text" id="nn" maxlength="20" required autocomplete="off">
@@ -413,21 +444,17 @@ async function admin(el, info){
         <button class="knopf klein" data-reset="${b.id}" data-name="${esc(b.name)}">Passwort neu</button>
         ${b.admin ? "" : `<button class="knopf klein rot" data-del="${b.id}" data-name="${esc(b.name)}">Löschen</button>`}</div>`).join("")}
     </div>
-    <div class="karte"><h2>Ligen im Tippspiel</h2>
-      <p class="hinweis">Wähle, welche Ligen und Turniere alle tippen können. Punkte aus schon gespielten Spielen bleiben immer erhalten. Schweizer Spiele und Länderspiele erscheinen erst am Vortag.</p>
-      <form id="ligen">${gruppen.map(g => `<div class="ligen-gruppe">${esc(g.gruppe)}</div>${g.ligen.map(l => `<label class="liga-wahl"><input type="checkbox" value="${l.id}"${l.an ? " checked" : ""}><span>${esc(l.name)}</span><small>${l.spiele ? `${l.spiele} ${l.spiele === 1 ? "Spiel" : "Spiele"} offen` : "zurzeit keine Spiele"}</small></label>`).join("")}`).join("")}
-      <button class="knopf"><span>Auswahl speichern</span></button><div class="meldung" id="lm" role="status"></div></form>
-    </div>`;
-  const alleLigen = gruppen.flatMap(g => g.ligen);
-  $("#ligen").onchange = () => { $("#lm").className = "meldung"; $("#lm").textContent = "Noch nicht gespeichert."; };
-  $("#ligen").onsubmit = async e => {
-    e.preventDefault();
-    const an = [...el.querySelectorAll("#ligen input:checked")].map(x => +x.value), m = $("#lm");
-    const weg = alleLigen.filter(l => l.an && l.tipps && !an.includes(l.id));
-    if (weg.length && !confirm(`Für diese Ligen gibt es schon Tipps auf kommende Spiele: ${weg.map(l => `${l.name} (${l.tipps})`).join(", ")}. Diese Tipps zählen dann nicht. Wählst du die Liga vor dem Anpfiff wieder, gelten sie wieder. Trotzdem speichern?`)) return;
-    try { const r = await api("admin/ligen", {an}); alleLigen.forEach(l => l.an = an.includes(l.id)); m.className = "meldung ok"; m.textContent = `✓ Gespeichert: ${r.anzahl} von ${alleLigen.length} dabei.`; }
-    catch (x) { m.className = "meldung f"; m.textContent = x.message; }
-  };
+    ${ligaListe("w-tipp", "Ligen im Tippspiel", "Wähle, welche Ligen und Turniere alle tippen können. Punkte aus schon gespielten Spielen bleiben immer erhalten. Schweizer Spiele und Länderspiele erscheinen erst am Vortag.", gruppen)}
+    ${ligaListe("w-quiz", "Ligen im Quiz des Tages", "Wähle, zu welchen Ligen das Quiz Fragen stellt. Das neue Quiz entsteht jede Nacht um 01:30 Uhr, eine Änderung gilt ab dann. Zu Nationalteams gibt es nur Fragen, wenn sie gerade gespielt haben.", auswahl.quiz)}
+    ${ligaListe("w-wow", "Ligen bei der Überraschung der Woche", "Wähle, aus welchen Ligen die Überraschung kommt: für die Seite, die Wochen-Zeitung und das Wochen-Radio. Eine Änderung gilt ab der nächsten Nacht. Die Challenge League fehlt, weil uns dort das Datum der Spiele fehlt.", auswahl.ueberraschung)}
+    `;
+  ligaListeAktiv("w-tipp", gruppen, (an, alle) => {
+    const weg = alle.filter(l => l.an && l.tipps && !an.includes(l.id));
+    if (weg.length && !confirm(`Für diese Ligen gibt es schon Tipps auf kommende Spiele: ${weg.map(l => `${l.name} (${l.tipps})`).join(", ")}. Diese Tipps zählen dann nicht. Wählst du die Liga vor dem Anpfiff wieder, gelten sie wieder. Trotzdem speichern?`)) return null;
+    return api("admin/ligen", {an});
+  }, "");
+  ligaListeAktiv("w-quiz", auswahl.quiz, an => api("admin/auswahl", {bereich: "quiz", an}), " Gilt ab dem nächsten neuen Quiz.");
+  ligaListeAktiv("w-wow", auswahl.ueberraschung, an => api("admin/auswahl", {bereich: "ueberraschung", an}), " Gilt ab der nächsten Nacht.");
   $("#neu").onsubmit = async e => {
     e.preventDefault();
     try { const r = await api("admin/anlegen", {name:$("#nn").value.trim()}); admin(el, `Spitzname: ${r.name}\nStartpasswort: ${r.startpasswort}`); }

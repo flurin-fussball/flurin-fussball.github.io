@@ -12,6 +12,8 @@ import random
 import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+import auswahl  # noqa: E402
 REPO = os.path.dirname(HIER)
 DATEN = os.path.join(REPO, "daten.json")
 ZIEL = os.path.join(REPO, "quiz.json")
@@ -29,12 +31,14 @@ def heute():
 
 
 class Quiz:
-    def __init__(self, d, tag):
+    def __init__(self, d, tag, ohne=()):
+        """ohne: Liga-Nummern, die der Admin abgewaehlt hat"""
         self.d, self.tag = d, tag
         self.rnd = random.Random(tag.isoformat())
         self.ligen = d.get("ligen", {})
-        self.tab = d.get("tabellen", {})
-        top = set(d.get("top", []))
+        self.alle_tab = d.get("tabellen", {})
+        self.tab = {k: v for k, v in self.alle_tab.items() if int(k) not in ohne}
+        top = set(d.get("top", [])) - set(ohne)
         grenze = int(dt.datetime.combine(tag - dt.timedelta(days=3), dt.time(), ZH).timestamp())
         self.spiele = [s for s in d.get("spiele", []) if s["l"] in top and s.get("s") in FERTIG
                        and s.get("gh") is not None and s["t"] >= grenze]
@@ -47,9 +51,9 @@ class Quiz:
             "eg": "Ägypten", "gb-sct": "Schottland", "za": "Südafrika", "es": "Spanien", "br": "Brasilien", "it": "Italien"}
 
     def liga(self, lid):
-        t = self.tab.get(str(lid)) or {}
+        t = self.alle_tab.get(str(lid)) or {}
         name = t.get("name") or (self.ligen.get(str(lid)) or {}).get("n", "")
-        doppelt = sum(1 for v in self.tab.values() if v.get("name") == name) > 1
+        doppelt = sum(1 for v in self.alle_tab.values() if v.get("name") == name) > 1
         if doppelt and t.get("f") in self.LAND:
             return "%s (%s)" % (name, self.LAND[t["f"]])
         return name
@@ -193,7 +197,7 @@ def main():
         pass
     with open(DATEN) as f:
         d = json.load(f)
-    fragen = Quiz(d, tag).bauen()
+    fragen = Quiz(d, tag, auswahl.abgewaehlt("quiz")).bauen()
     if len(fragen) < 3:
         print("Quiz: zu wenig Daten fuer Fragen.")
         return

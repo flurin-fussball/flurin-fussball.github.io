@@ -125,9 +125,11 @@ def ausgabe(d, archiv, kal, prog, sammlung, heute):
                         "text": "%d Tore in einem Spiel: %s" % (fest["gh"] + fest["ga"], satz_sieg(fest, d))})
     # Ueberraschung der Woche: das Resultat mit der kleinsten Chance laut Rechenmodell
     try:
+        import auswahl
         import highlights
+        ohne = auswahl.abgewaehlt("ueberraschung")
         beginn, ende = (int(dt.datetime.combine(x, dt.time(), ZH).timestamp()) for x in (von, bis + dt.timedelta(days=1)))
-        wow = highlights.ueberraschungen(d, lesen(os.path.join(SAMMLUNG, "modell-tipps.json"), []), beginn, ende, 1)
+        wow = highlights.ueberraschungen(d, [z for z in lesen(os.path.join(SAMMLUNG, "modell-tipps.json"), []) if z[0] not in ohne], beginn, ende, 1)
     except Exception as e:  # die Zeitung erscheint auch ohne
         print("Zeitung: Ueberraschung fehlt (%r)." % e)
         wow = []

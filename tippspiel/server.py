@@ -24,6 +24,8 @@ from urllib.parse import unquote, urlparse
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
+sys.path.insert(0, os.path.join(REPO, "skript"))
+import auswahl  # noqa: E402
 DATEN = os.environ.get("FF_DATEN", os.path.join(REPO, "daten.json"))
 DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel/tipps.db"))
 PORT = int(os.environ.get("FF_PORT", "8090"))
@@ -94,6 +96,7 @@ def schema():
         CREATE TABLE IF NOT EXISTS joker(
             benutzer_id INTEGER NOT NULL REFERENCES benutzer(id) ON DELETE CASCADE,
             tk TEXT NOT NULL, zeit INTEGER, PRIMARY KEY(benutzer_id, tk));
+        CREATE TABLE IF NOT EXISTS auswahl(bereich TEXT PRIMARY KEY, aus TEXT NOT NULL, zeit INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS ligawahl(id INTEGER PRIMARY KEY, zeit INTEGER NOT NULL, aus TEXT NOT NULL);
         """)
     os.chmod(DB, 0o600)
@@ -959,6 +962,43 @@ class Handler(BaseHTTPRequestHandler):
                 with db() as c:
                     c.execute("INSERT INTO ligawahl(zeit, aus) VALUES(?,?)",
                               (int(time.time()), json.dumps(sorted(set(LIGA_NAME) - set(an)))))
+        self.senden(200, {"ok": True, "anzahl": len(set(an))})
+
+    @staticmethod
+    def auswahl_gruppen(bereich):
+        try:
+            with open(os.path.join(REPO, "statistik", "index.json"), encoding="utf-8") as f:
+                stat = json.load(f).get("ligen", {})
+        except (OSError, ValueError):
+            stat = {}
+        return auswahl.gruppen(bereich, daten(), stat)
+
+    def api_GET_admin_auswahl(self):
+        """Ligen fuer das Quiz des Tages und die Überraschung der Woche (skript/auswahl.py)"""
+        self.admin()
+        aus = {}
+        for b in auswahl.BEREICHE:
+            weg = auswahl.abgewaehlt(b, DB)
+            aus[b] = [{"gruppe": g, "ligen": [{"id": lid, "name": n, "an": lid not in weg} for lid, n in ligen]}
+                      for g, ligen in self.auswahl_gruppen(b)]
+        self.senden(200, aus)
+
+    def api_POST_admin_auswahl(self):
+        self.admin()
+        b = self.json_body()
+        bereich, an = b.get("bereich"), b.get("an")
+        if not isinstance(bereich, str) or bereich not in auswahl.BEREICHE:
+            raise Fehler(400, "Ungültige Auswahl.")
+        alle = {lid for _, ligen in self.auswahl_gruppen(bereich) for lid, _ in ligen}
+        if not isinstance(an, list) or any(isinstance(x, bool) or not isinstance(x, int) or x not in alle for x in an):
+            raise Fehler(400, "Ungültige Auswahl.")
+        if not an:
+            raise Fehler(400, "Mindestens eine Liga muss dabei sein.")
+        if bereich == "quiz" and not set(an) & auswahl.mit_tabelle(daten()):
+            raise Fehler(400, "Für das Quiz braucht es mindestens eine Landesliga, sonst gibt es zu wenig Fragen.")
+        with _lock, db() as c:
+            c.execute("INSERT INTO auswahl VALUES(?,?,?) ON CONFLICT(bereich) DO UPDATE SET aus=excluded.aus, zeit=excluded.zeit",
+                      (bereich, json.dumps(sorted(alle - set(an))), int(time.time())))
         self.senden(200, {"ok": True, "anzahl": len(set(an))})
 
     def api_POST_admin_anlegen(self):
