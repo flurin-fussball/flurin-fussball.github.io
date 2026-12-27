@@ -142,7 +142,7 @@ def main():
             return
         hat = {r["tk"] for r in c.execute("SELECT tk FROM tipp WHERE benutzer_id=?", (u["id"],))}
     top = server.aktive_ligen()  # nur Ligen, die der Admin im Tippspiel gewaehlt hat
-    offen = sorted((s for s in d.get("spiele", []) if s.get("tk") and s["l"] in top and s["tk"] not in hat
+    offen = sorted((s for s in d.get("spiele", []) if s.get("tk") and not s.get("zo") and s["l"] in top and s["tk"] not in hat
                     and s.get("s") not in server.FERTIG and s.get("s") not in ("PST", "CANC", "ABD")
                     and jetzt + 600 < s["t"] < jetzt + 8 * 86400), key=lambda s: s["t"])
     letzter_tag = dt.datetime.fromtimestamp(jetzt, server.ZH).date() + dt.timedelta(days=TAGE_VORAUS)

@@ -210,8 +210,15 @@ def main():
     fehler += vf
     if vf:  # Quelle ausgefallen: alte Vorschau behalten
         bekannt = {v["id"] for v in vorschau}
+        for v in alte_vorschau:
+            if v.get("zo"):
+                v["t"] = max(v["t"], quellen.spaet(heute + dt.timedelta(days=2)))
         vorschau += [v for v in alte_vorschau if v["id"] not in bekannt and v["t"] > time.time() - 86400]
     saison_jahr = quellen.saison_str(heute)[1]
+    def abstand(v, t):
+        """Sekunden zwischen Vorschau-Termin und t; bei offenem Termin zaehlt der Tag laut Quelle."""
+        return abs((quellen.spaet(dt.date.fromisoformat(v["zo"])) - 12 * 3600 if v.get("zo") else v["t"]) - t)
+
     # Tipp-Schluessel: verbindet Vorschau-Spiele mit den spaeteren API-Football-Spielen.
     for s in spiele.values():
         if s["l"] not in TOP_LIGEN:
@@ -219,10 +226,28 @@ def main():
         if s["id"] in tkmap:
             s["tk"] = tkmap[s["id"]]
             continue
-        treffer = [v for v in vorschau + alte_vorschau if v["l"] == s["l"] and abs(v["t"] - s["t"]) < 5 * 86400
-                   and quellen.gleich(v["h"], s["h"]) and quellen.gleich(v["a"], s["a"])]
+        treffer = [v for v in vorschau + alte_vorschau if v["l"] == s["l"]
+                   and abstand(v, s["t"]) < (15 if v.get("zo") else 5) * 86400 and quellen.gleiches_spiel(v, s["h"], s["a"])]
+        treffer.sort(key=lambda v: abstand(v, s["t"]))
         s["tk"] = treffer[0]["tk"] if treffer else quellen.tipp_schluessel(s["l"], saison_jahr, s["h"], s["a"])
         tkmap[s["id"]] = s["tk"]
+    # Spiele mit offenem Termin, die schon gespielt oder bei API-Football bekannt sind, fallen weg
+    try:
+        with open(ARCHIV) as f:
+            gespielt = [(z[0], z[1], z[2], z[3]) for z in json.load(f).get("spiele") or []]
+    except (OSError, ValueError):
+        gespielt = []
+    bekannte = [(s["l"], s["t"], s["h"], s["a"]) for s in spiele.values() if s["l"] in TOP_LIGEN] + gespielt
+    def erledigt(v):
+        return bool(v.get("zo")) and any(l == v["l"] and abstand(v, t) < 15 * 86400 and quellen.gleiches_spiel(v, h, a_)
+                                         for l, t, h, a_ in bekannte)
+    grenze_zo = (heute + dt.timedelta(days=16)).isoformat()
+    # Verstrichene Runden nur weiterfuehren, wenn das Spiel schon beim letzten Lauf noch offen war
+    vorher = {v["tk"] for v in alte_vorschau}
+    weg = {v["tk"] for v in saisonplan + vorschau if v.get("zo") and v["zo"] <= grenze_zo
+           and (erledigt(v) or (v["zo"] < heute.isoformat() and v["tk"] not in vorher))}
+    saisonplan = [v for v in saisonplan if v["tk"] not in weg]
+    vorschau = [v for v in vorschau if v["tk"] not in weg]
     vergeben = {s.get("tk") for s in spiele.values()}
     for v in vorschau:
         if v["tk"] not in vergeben and v["t"] > time.time() - 3 * 3600:
@@ -352,10 +377,7 @@ def main():
             for r in g:
                 tab_nach_liga.setdefault(int(lid), []).append(quellen.norm(r["team"]))
     alle_tab = {k for v in tab_nach_liga.values() for k in v}
-    # Namen, die sich automatisch nicht zuordnen lassen (openfootball schreibt sie ganz anders)
-    alias = {"clube portugal": "sporting cp", "olympique lyonnais": "lyon", "stade rennais": "rennes",
-             "stade brestois": "brest"}
-    alias = {k: v for k, v in alias.items() if v in alle_tab}
+    alias = {k: v for k, v in quellen.ALIAS.items() if v in alle_tab}
 
     def schluessel_von(name, lid):
         k = quellen.norm(name)
@@ -412,9 +434,15 @@ def main():
         if s.get("tk") and s["l"] in wichtig and s["t"] > jetzt_ - 3 * 3600 and s["s"] not in FERTIG \
                 and s["s"] not in ("PST", "CANC", "ABD"):
             kal[s["tk"]] = [s["tk"], s["l"], s["t"], s["h"], s["a"]]
+    offen_ = {v["tk"]: v["zo"] for v in saisonplan + [s for s in spiele.values() if isinstance(s["id"], str)] if v.get("zo")}
+    for s in spiele.values():
+        if isinstance(s["id"], int):
+            offen_.pop(s.get("tk"), None)
     kalender = {"spiele": sorted(kal.values(), key=lambda z: z[2])}
     for z in kalender["spiele"]:
         z += [schluessel_von(z[3], z[1]), schluessel_von(z[4], z[1])]
+        if z[0] in offen_:                 # Termin noch offen: Feld 8 nennt den ungefaehren Tag laut Quelle
+            z += ["", offen_[z[0]]]
 
     for pfad, inhalt in ((ARCHIV, archiv), (KALENDER, kalender)):
         with open(pfad + ".tmp", "w") as f:

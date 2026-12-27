@@ -24,7 +24,15 @@ import urllib.request
 from html.parser import HTMLParser
 
 UA = "FlurinFussball/1.0 (private, nicht kommerzielle Fan-Seite; https://flurin-fussball.github.io/)"
-ZH = dt.timezone(dt.timedelta(hours=1))  # nur fuer Datumsgrenzen grob genug
+try:
+    from zoneinfo import ZoneInfo
+    ZH = ZoneInfo("Europe/Zurich")
+except Exception:  # aeltere Python-Version
+    ZH = dt.timezone(dt.timedelta(hours=1))
+
+
+def zuerich(t):
+    return dt.datetime.fromtimestamp(t, ZH)
 
 
 def _get(url, pause=1.5, als_json=True, versuche=3):
@@ -82,6 +90,24 @@ def gleich(a, b):
     return difflib.SequenceMatcher(None, na, nb).ratio() >= 0.82
 
 
+# Namen, die sich automatisch nicht zuordnen lassen (openfootball schreibt sie ganz anders als API-Football/Wikipedia)
+ALIAS = {"clube portugal": "sporting cp", "olympique lyonnais": "lyon", "stade rennais": "rennes", "stade brestois": "brest",
+         "queens park rangers": "qpr", "west bromwich albion": "west brom"}
+
+
+def gleiches_spiel(v, h, a):
+    """Ist das Vorschau-Spiel v die Partie h gegen a?"""
+    def team(x, y):
+        x, y = (ALIAS.get(norm(n), norm(n)) for n in (x, y))
+        return gleich(x, y)
+    return team(v["h"], h) and team(v["a"], a)
+
+
+def spaet(tag):
+    """Zeitstempel 23:59 Uhr (Schweiz) an diesem Tag"""
+    return int(dt.datetime.combine(tag, dt.time(23, 59), ZH).timestamp())
+
+
 # ------------------------------------------------------------------ Vorschau
 OPENFOOTBALL = {  # Datei -> API-Football-Liga-ID
     "en.1": 39, "en.2": 40, "es.1": 140, "it.1": 135, "fr.1": 61, "nl.1": 88, "pt.1": 94,
@@ -99,6 +125,10 @@ def saison_str(heute):
 def vorschau(heute, tage=7, resultate=None):
     """Kommende Spiele aus freien Quellen. Rueckgabe: Liste von Spiel-Dicts (Format wie spiel_kurz).
 
+    Nennt openfootball keine Uhrzeit, ist auch der Tag nur der ungefaehre Spieltag der Runde. Solche Spiele bekommen
+    "zo" (Zeit offen) = Tag laut Quelle, und "t" liegt fruehestens uebermorgen: API-Football nennt den echten Termin
+    immer mindestens am Vortag. Verstrichene Runden bleiben noch 14 Tage drin, der Aufrufer nimmt gespielte heraus.
+
     resultate: optionale Liste; bekommt fertige Spiele von OpenLigaDB (zuverlaessige Resultate mit Datum).
     """
     bis = heute + dt.timedelta(days=tage)
@@ -114,9 +144,14 @@ def vorschau(heute, tage=7, resultate=None):
                 tag = dt.date.fromisoformat(m["date"])
             except Exception:
                 continue
-            if not (heute <= tag <= bis) or m.get("score"):
+            offen = not m.get("time")
+            if not (heute - dt.timedelta(days=14 if offen else 0) <= tag <= bis) or m.get("score"):
                 continue
-            hh, mm = (m.get("time") or "15:00").split(":")[:2]
+            if offen:
+                t = dt.datetime.fromtimestamp(spaet(max(tag, heute + dt.timedelta(days=2))), dt.timezone.utc)
+                out.append(dict(_vorschau_spiel("of", lid, t, m["team1"], m["team2"], m.get("round", ""), s_jahr), zo=tag.isoformat()))
+                continue
+            hh, mm = m["time"].split(":")[:2]
             off = OF_UTC_OFFSET.get(datei, 1)
             t = dt.datetime(tag.year, tag.month, tag.day, int(hh), int(mm), tzinfo=dt.timezone.utc) - dt.timedelta(hours=off)
             out.append(_vorschau_spiel("of", lid, t, m["team1"], m["team2"], m.get("round", ""), s_jahr))

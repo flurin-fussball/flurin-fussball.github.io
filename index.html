@@ -722,6 +722,7 @@ let fav = new Set(lies(KEY_FAV, []));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tagVon = t => new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t*1000));
+const ungefaehr = iso => `${+iso.slice(8)}.${+iso.slice(5, 7)}.`;   // ungefährer Tag bei Spielen ohne festen Termin
 const zeitVon = t => new Intl.DateTimeFormat("de-CH",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date(t*1000));
 const heute = () => tagVon(Date.now()/1000);
 function tagName(iso){
@@ -876,13 +877,14 @@ function statusHtml(s){
   if (FERTIG.has(s.s)) return `<span class="status schluss">${s.s === "PEN" ? "n. Penaltys" : s.s === "AET" ? "n. Verl." : "Schluss"}</span>`;
   if (LIVE.has(s.s)) return `<span class="status live">${s.s === "HT" ? "Pause" : "Live " + (s.m ?? "") + "'"}</span>`;
   const map = {PST:"Verschoben",CANC:"Abgesagt",ABD:"Abgebrochen",AWD:"Am grünen Tisch",WO:"Forfait",TBD:"Zeit offen"};
+  if (s.zo) return `<span class="status">Runde um den ${ungefaehr(s.zo)}</span>`;
   return `<span class="status">${map[s.s] || (tagVon(s.t) === heute() ? "Anpfiff" : tagName(tagVon(s.t)))}</span>`;
 }
 function karte(s){
   const gespielt = s.gh !== null && s.gh !== undefined;
   const mitte = gespielt
     ? `<div class="zahl">${s.gh}:${s.ga}</div>${s.ph != null ? `<div class="elfer">Penaltys ${s.ph}:${s.pa}</div>` : ""}`
-    : `<div class="zeit">${zeitVon(s.t)}</div>`;
+    : s.zo ? `<div class="zeit" style="font-size:15px;line-height:1.15">Termin<br>offen</div>` : `<div class="zeit">${zeitVon(s.t)}</div>`;
   const hS = gespielt && FERTIG.has(s.s) ? (s.gh > s.ga || (s.ph ?? 0) > (s.pa ?? 0) ? "sieger" : s.gh < s.ga || (s.ph ?? 0) < (s.pa ?? 0) ? "verlierer" : "") : "";
   const aS = hS === "sieger" ? "verlierer" : hS === "verlierer" ? "sieger" : "";
   const tore = D.tore[s.id];
@@ -1031,7 +1033,7 @@ const zeitstrahlTage = () => Array.from({length: 15}, (_, i) => tagPlus(heute(),
 const tagText = (iso, opt) => new Intl.DateTimeFormat("de-CH", {timeZone:"UTC", ...opt}).format(new Date(iso + "T12:00:00Z"));
 function zeitstrahl(){
   const tage = zeitstrahlTage(), zahl = {};
-  for (const s of D.spiele) if (ansicht === "alle" || istTop(s.l) || istFav(s) || ligaGepinnt(s.l)){ const t = tagVon(s.t); zahl[t] = (zahl[t] || 0) + 1; }
+  for (const s of D.spiele) if (!s.zo) if (ansicht === "alle" || istTop(s.l) || istFav(s) || ligaGepinnt(s.l)){ const t = tagVon(s.t); zahl[t] = (zahl[t] || 0) + 1; }
   return `<div class="zeitstrahl"><button class="zs-pfeil" data-tag-schritt="-1" aria-label="Ein Tag zurück"${tagWahl === tage[0] ? " disabled" : ""}>‹</button>
     <div class="zs-tage" id="zeitstrahl">${tage.map(t => `<button class="zs-tag${t === tagWahl ? " aktiv" : ""}${t === heute() ? " heute" : ""}${zahl[t] ? "" : " ohne"}" data-tag="${t}"${t === tagWahl ? ' aria-current="date"' : ""} aria-label="${tagText(t, {weekday:"long", day:"numeric", month:"long"})}, ${zahl[t] || "keine"} ${zahl[t] === 1 ? "Spiel" : "Spiele"}"><small>${t === heute() ? "Heute" : tagText(t, {weekday:"short"}).replace(".", "")}</small><b>${+t.slice(8)}</b><i>${zahl[t] ? "⚽ " + zahl[t] : "–"}</i></button>`).join("")}</div>
     <button class="zs-pfeil" data-tag-schritt="1" aria-label="Ein Tag vor"${tagWahl === tage[14] ? " disabled" : ""}>›</button></div>
@@ -1054,7 +1056,7 @@ function zeitstrahlRuecken(alt){
 function resultate(){
   if (!D.spiele.length) return `<div class="leer">Noch keine Spiele geladen.</div>`;
   if (!tagWahl || !zeitstrahlTage().includes(tagWahl)) tagWahl = heute();
-  const spiele = D.spiele.filter(s => tagVon(s.t) === tagWahl && passtSuche(s));
+  const spiele = D.spiele.filter(s => !s.zo && tagVon(s.t) === tagWahl && passtSuche(s));
   const top = spiele.filter(s => istTop(s.l) || istFav(s) || ligaGepinnt(s.l));
   const liste = suche ? spiele : ansicht === "top" ? top : spiele;
   const g = gruppiere(liste);
@@ -1065,6 +1067,8 @@ function resultate(){
     </div>`;
   const treffer = suchTreffer();
   html += treffer;
+  const ohneTermin = tagWahl < heute() || suche ? 0 : D.spiele.filter(s => s.zo === tagWahl && (istTop(s.l) || istFav(s) || ligaGepinnt(s.l))).length;
+  if (ohneTermin) html += `<button class="wenn-start" data-ohne-termin>📅 ${ohneTermin} ${ohneTermin === 1 ? "Spiel" : "Spiele"} dieser Runde <span style="color:var(--muted);font-weight:500">Tag und Uhrzeit noch offen</span></button>`;
   if (!liste.length) return html + `<div class="leer">${suche ? (treffer ? "An diesem Tag spielt keines dieser Teams. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : spiele.length ? "An diesem Tag spielen die Top-Ligen nicht. Tippe auf «Alle Länder»!" : tagWahl > heute() ? "Für diesen Tag sind noch keine Spiele bekannt." : "Für diesen Tag sind keine Spiele gespeichert."}</div>`;
   if (suche) html += `<div class="st-kopf" style="margin-top:14px">⚽ Spiele am ${esc(tagName(tagWahl))}</div>`;
   const ids = sortiereLigen(g.keys());
@@ -1085,10 +1089,17 @@ function spielplan(){
   html += treffer;
   if (!kommend.length) html += `<div class="leer">${suche ? (treffer ? "Keines dieser Teams hat ein Spiel im geladenen Spielplan. Tippe auf einen Verein für seinen Steckbrief." : "Nichts gefunden.") : "Gerade sind keine kommenden Spiele der Top-Ligen geladen."}</div>`;
   const proTag = new Map();
-  for (const s of kommend){ const t = tagVon(s.t); if (!proTag.has(t)) proTag.set(t, []); proTag.get(t).push(s); }
+  const offene = kommend.filter(s => s.zo);
+  for (const s of kommend) if (!s.zo){ const t = tagVon(s.t); if (!proTag.has(t)) proTag.set(t, []); proTag.get(t).push(s); }
   for (const [t, liste] of [...proTag].sort()){
     html += `<h2 style="font-style:italic;text-transform:uppercase;margin:22px 0 4px;color:var(--cyan)">${tagName(t)}</h2>`;
     const g = gruppiere(liste);
+    html += sortiereLigen(g.keys()).map(i => ligaBlock(i, g.get(i))).join("");
+  }
+  if (offene.length){
+    html += `<h2 id="ohne-termin" style="scroll-margin-top:120px;font-style:italic;text-transform:uppercase;margin:22px 0 4px;color:var(--cyan)">Termin noch offen</h2>
+      <p class="quelle" style="margin-top:0">Von diesen Spielen kennen wir erst die Runde. Tag und Uhrzeit erscheinen spätestens am Vortag.</p>`;
+    const g = gruppiere(offene);
     html += sortiereLigen(g.keys()).map(i => ligaBlock(i, g.get(i))).join("");
   }
   html += `<p class="quelle">Spielplan: API-Football, OpenLigaDB und openfootball. Anstosszeiten können sich noch ändern.</p>`;
@@ -1262,7 +1273,7 @@ async function steckbrief(name, lid){
     h += letzte.map(z => { const e = erg(z); return `<div class="bzeile"><span>${e.heim ? "gegen" : "bei"} ${esc(e.gegner)}</span><span><b>${e.f}:${e.g}</b> <span class="d">${datum(z[1])}</span></span></div>`; }).join("");
   }
   if (naechste.length){
-    h += `<h3>Nächste Spiele</h3>` + naechste.map(z => { const heim = z[5] === key; return `<div class="bzeile"><span>${heim ? "gegen" : "bei"} ${esc(anzeigeName(heim ? z[4] : z[3]))}${z[7] ? ` <span class="d">(${esc(z[7].replace(/s$/, ""))})</span>` : ""}</span><span class="d">${datum(z[2])}, ${zeitVon(z[2])}</span></div>`; }).join("");
+    h += `<h3>Nächste Spiele</h3>` + naechste.map(z => { const heim = z[5] === key; return `<div class="bzeile"><span>${heim ? "gegen" : "bei"} ${esc(anzeigeName(heim ? z[4] : z[3]))}${z[7] ? ` <span class="d">(${esc(z[7].replace(/s$/, ""))})</span>` : ""}</span><span class="d">${z[8] ? `um den ${ungefaehr(z[8])}` : `${datum(z[2])}, ${zeitVon(z[2])}`}</span></div>`; }).join("");
   }
   if (torj.length){
     h += `<h3>Torjäger</h3>` + torj.map(r => `<div class="bzeile"><span>⚽ ${esc(r.name)}</span><span><b>${r.tore}</b> <span class="d">Tore, ${esc(r.liga)}</span></span></div>`).join("");
@@ -1309,6 +1320,14 @@ async function holeLive(){
     if (l.ph != null){ s.ph = l.ph; s.pa = l.pa; }
     if (l.tore) D.tore[id] = l.tore;
     if (vorher !== [s.s, s.m, s.gh, s.ga, (D.tore[id] || []).length].join()) geaendert = true;
+  }
+  if (d.andere){   // Resultate der übrigen Ligen, etwa stündlich
+    const nach = new Map(D.spiele.map(s => [String(s.id), s]));
+    for (const [id, [st, m, gh, ga, z, ph, pa]] of Object.entries(d.andere)){
+      const s = nach.get(id);
+      if (!s || d.spiele[id] || z < basis || [s.s, s.m, s.gh, s.ga].join() === [st, m, gh, ga].join()) continue;
+      Object.assign(s, {s: st, m, gh, ga}, ph != null ? {ph, pa} : {}); geaendert = true;
+    }
   }
   ampel();
   if (D.spiele.some(s => LIVE.has(s.s) && istTop(s.l))) statistik(st => st.live = 1);
@@ -1408,7 +1427,7 @@ async function abgleichen(){
       konfetti();
     }
     pruefeAbzeichen();
-    if ((tab === "arena" && (warNeu || arenaWahl === "abz")) || teamsNeu || (warNeu && tab === "meine")) zeichne();
+    if ((tab === "arena" && (warNeu || arenaWahl === "abz")) || (teamsNeu && !(tab === "arena" && arenaWahl !== "abz")) || (warNeu && tab === "meine")) zeichne();
   } catch {} finally {
     abgleichLaeuft = false;
     if (abgleichNochmals){ abgleichNochmals = false; abgleichPlanen(); }
@@ -1887,6 +1906,7 @@ function werVonHeute(teams){   // feste Reihenfolge: jedes Team kommt einmal dra
   const zyklus = Math.floor(tag / n), wert = Object.fromEntries(teams.map(t => [t.key, hash(`${t.key}#${zyklus}#${t.key.length * 7919}`) % 1000003]));
   return [...teams].sort((a, b) => wert[a.key] - wert[b.key] || (a.key < b.key ? -1 : 1))[((tag % n) + n) % n];
 }
+let werText = "";
 async function werBinIch(el){
   el.innerHTML = `<div class="quiz-karte">Lade das Rätsel …</div>`;
   const teams = werTeams();
@@ -1927,7 +1947,7 @@ async function werBinIch(el){
     <p class="quelle">Gesucht sind Teams aus der Super League, Bundesliga, Premier League, La Liga, Serie A und Ligue 1. Daten wie bei den Tabellen und Resultaten.</p>`;
   if (vorbei) return;
   const rate = k => {
-    z.versuche.push(k);
+    z.versuche.push(k); werText = "";
     if (k === g.key){
       z.geloest = true; konfetti();
       schreib(KEY_WER, z);
@@ -1937,11 +1957,12 @@ async function werBinIch(el){
   };
   const inp = document.getElementById("wb-eingabe"), box = document.getElementById("wb-liste");
   inp.addEventListener("input", () => {
-    const q = inp.value.trim();
+    const q = inp.value.trim(); werText = inp.value;
     const treffer = q.length < 2 ? [] : teams.filter(t => !z.versuche.includes(t.key) && passt(t.team, q)).slice(0, 8);
     box.innerHTML = q.length < 2 ? "" : treffer.length ? treffer.map(t => `<button data-rate="${esc(t.key)}">${wappen(t.team)}<span>${esc(t.team)}</span></button>`).join("") : `<p class="quelle">Kein passendes Team in diesen Ligen.</p>`;
   });
   box.addEventListener("click", e => { const b = e.target.closest("[data-rate]"); if (b) rate(b.dataset.rate); });
+  if (werText){ inp.value = werText; inp.dispatchEvent(new Event("input")); }
   document.getElementById("wb-weiter").onclick = () => rate("?");
 }
 
@@ -2191,7 +2212,7 @@ async function weltkarte(teamKeyStart, ligaStart){
       <div class="wk-kopf">${wappen(x.team)}<div><b>${esc(x.team)}</b><small>${flagge(x.T.f)} ${esc(x.T.name)}</small></div></div>
       <div class="wk-stadion">🏟️ ${esc(x.stadion)}</div>
       <div class="wk-daten">${x.ort ? `<span>📍 ${esc(x.ort)}</span>` : ""}${x.platz ? `<span>👥 ${tausend(x.platz)} Plätze</span>` : ""}</div>
-      ${sp ? `<div class="wk-zeile">📅 Nächstes Heimspiel: ${new Intl.DateTimeFormat("de-CH", {timeZone:TZ, weekday:"short", day:"numeric", month:"numeric"}).format(new Date(sp[2] * 1000))} gegen ${esc(sp[4])}</div>` : ""}
+      ${sp ? `<div class="wk-zeile">📅 Nächstes Heimspiel: ${sp[8] ? `um den ${ungefaehr(sp[8])}` : new Intl.DateTimeFormat("de-CH", {timeZone:TZ, weekday:"short", day:"numeric", month:"numeric"}).format(new Date(sp[2] * 1000))} gegen ${esc(sp[4])}</div>` : ""}
       ${mit.length ? `<div class="wk-zeile wk-mit">🤝 Teilt das Stadion mit ${mit.map(clubKnopf).join("")}</div>` : nah ? `<div class="wk-zeile wk-mit">👋 Nächster Nachbar: ${clubKnopf(nah)} (${kmVon(w)} km)</div>` : ""}
       ${x.ungefaehr ? `<div class="wk-zeile">Der Punkt ist nur ungefähr, der genaue Standort fehlt uns.</div>` : ""}
       <div class="bknoepfe"><button class="haupt" data-team="${esc(x.team)}" data-lid="${x.lid}"><span>Steckbrief</span></button><a href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=${x.ungefaehr ? 13 : 16}/${x.lat}/${x.lon}" target="_blank" rel="noopener noreferrer"><span>Strassenkarte ↗</span></a></div></div>`;
@@ -2362,7 +2383,7 @@ function zeitungZeigen(){
       ${a.beweger ? `<p>Grösste Bewegung der Woche: <b>${esc(a.beweger.team)}</b> (${esc(a.beweger.liga)}) von ${prozent(a.beweger.vor)} auf ${prozent(a.beweger.jetzt)}.</p>` : ""}
       <p class="quelle">Chance auf Platz 1 laut Meister-Rechner (Tabellen-Seite).</p></article>`;
     else if (a.art === "ueberraschung") h += `<article><h3>😲 ${esc(a.titel)}</h3>${wowKarte(a.spiel, false)}</article>`;
-    else if (a.art === "vorschau") h += `<article><h3>📅 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.h)} (${x.rh}.) gegen ${esc(x.a)} (${x.ra}.)</span><span class="d">${datum(x.t)}, ${zeitVon(x.t)}</span></div>`).join("")}</article>`;
+    else if (a.art === "vorschau") h += `<article><h3>📅 ${esc(a.titel)}</h3>${a.liste.map(x => `<div class="bzeile"><span>${esc(x.h)} (${x.rh}.) gegen ${esc(x.a)} (${x.ra}.)</span><span class="d">${x.zo ? "Termin offen" : `${datum(x.t)}, ${zeitVon(x.t)}`}</span></div>`).join("")}</article>`;
   }
   if (TIPPWOCHE && TIPPWOCHE.liste && TIPPWOCHE.liste.length){
     h += `<article><h3>🎯 Tippspiel der Woche</h3>${TIPPWOCHE.liste.map((x, i) => `<div class="bzeile"><span>${i === 0 || x.pkt === TIPPWOCHE.liste[0].pkt ? "🏆 " : ""}${x.ich ? "<b>" : ""}${esc(x.name)}${x.ich ? " (du)</b>" : ""}</span><b>${x.pkt} Pkt</b></div>`).join("")}
@@ -2396,7 +2417,8 @@ const HILFE = [
     "Steht 🔊 neben einem Tor, sagt der Stadionsprecher das Tor an.",
     "<b>🔥 Flammen</b>: Bei kommenden Spielen zeigen 1 bis 5 Flammen, wie spannend es werden könnte. Tippe darauf, dann siehst du, warum: offenes Spiel, starke Teams, viele Tore, wichtig für die Tabelle. Bei Nationalteams und kleinen Ligen gibt es keine Flammen.",
     "<b>😲 Überraschung der Woche</b>: Das Resultat, mit dem der Computer am wenigsten gerechnet hat. Tippe auf den Kasten, dann siehst du auch die grössten Überraschungen der Saison. Welche Ligen dabei sind, wählt der Admin.",
-    "Läuft ein Spiel gerade, steht dort <b>Live</b> mit der Minute. Der Computer holt die Live-Resultate etwa alle 15 Minuten."]],
+    "Läuft ein Spiel gerade, steht dort <b>Live</b> mit der Minute. Der Computer holt die Live-Resultate der Top-Ligen etwa alle 15 Minuten. Bei allen anderen Ligen kommen die Resultate etwa jede Stunde.",
+    "<b>Termin offen</b>: Bei manchen Ligen steht zuerst nur die Runde fest. Diese Spiele findest du im Spielplan ganz unten. Tag und Uhrzeit erscheinen spätestens am Vortag."]],
   ["🔍", "Suche", [
     "Das Suchfeld findest du bei Resultate und Spielplan. Tippe einen Verein, ein Land oder eine Liga ein, zum Beispiel «FC Basel», «Schweiz» oder «Premier League».",
     "Die Suche findet alle Vereine und Nationalteams, auch wenn sie gerade nicht spielen. Tippe auf einen Treffer für seinen Steckbrief."]],
@@ -2443,7 +2465,7 @@ const HILFE = [
     "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
   ["🎯", "Tippspiel", [
     "<b>Mitmachen</b>: Der Admin richtet dir ein Konto mit Spitzname und Startpasswort ein. Beim ersten Anmelden wählst du ein eigenes Passwort.",
-    "Du tippst Resultate bis zum Anpfiff. Bis dahin kannst du deinen Tipp noch ändern.",
+    "Du tippst Resultate bis zum Anpfiff. Bis dahin kannst du deinen Tipp noch ändern. Spiele ohne festen Termin kannst du auch schon tippen, den Joker aber erst, wenn der Termin bekannt ist.",
     "Punkte: genau richtig 4, richtige Tordifferenz 3, richtiger Sieger 2. Es gibt eine Gesamtrangliste und einen Wochensieger.",
     "<b>🃏 Joker</b>: Pro Woche (Montag bis Sonntag) kannst du bei einem getippten Spiel den Joker setzen. Dann zählen die Punkte doppelt, höchstens 8. Verschieben geht, bis das Joker-Spiel beginnt. Die anderen sehen deinen Joker erst ab dem Anpfiff.",
     "Im Tippspiel findest du auch <b>Meine Punkte</b>, die <b>Rangliste</b>, eigene <b>Abzeichen</b> und unter <b>Konto</b> den Passwortwechsel.",
@@ -2632,7 +2654,7 @@ async function duell(nameA, lidA, nameB, lidB){
       c = chancenAusToren(la, lb, m.rho); tore = [la, lb];
     } else c = siegchancen(A.staerke, B.staerke, heimA);
     const grob = !gleicheLiga && !(tore && A.m.vergleich && B.m.vergleich);
-    h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell am ${datum(naechstes[2])}` : " (neutraler Platz)"}</h3>
+    h += `<h3>🔮 Computer-Tipp${naechstes ? ` fürs Duell ${naechstes[8] ? `um den ${ungefaehr(naechstes[8])}` : `am ${datum(naechstes[2])}`}` : " (neutraler Platz)"}</h3>
       <div class="tipp3"><i class="a" style="width:${c.a}%">${Math.round(c.a)}%</i><i class="x" style="width:${c.x}%">${Math.round(c.x)}%</i><i class="b" style="width:${c.b}%">${Math.round(c.b)}%</i></div>
       <div class="bzeile" style="border:0"><span>Sieg ${esc(anzeigeName(A.name))}</span><span class="d">Unentschieden</span><span>Sieg ${esc(anzeigeName(B.name))}</span></div>
       ${tore ? `<div class="bzeile" style="border:0"><span class="d">Erwartete Tore</span><b>${zahl1(tore[0])} : ${zahl1(tore[1])}</b></div>` : ""}
@@ -2759,6 +2781,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest(".tab[data-tab]"); if (t){ tab = t.dataset.tab; zeichne(); window.scrollTo({top:0}); return; }
   const ts = e.target.closest("[data-tag-schritt]"); if (ts){ tagSchritt(+ts.dataset.tagSchritt); return; }
   const tg = e.target.closest("[data-tag]"); if (tg){ tagWahl = tg.dataset.tag; zeichne(); return; }
+  if (e.target.closest("[data-ohne-termin]")){ tab = "spielplan"; zeichne(); const o = document.getElementById("ohne-termin"); if (o) o.scrollIntoView(); return; }
   const zt = e.target.closest("[data-zur-tabelle]"); if (zt){ tab = "tabellen"; tabWahl = zt.dataset.zurTabelle; zeichne(); window.scrollTo({top:0}); return; }
   const tb = e.target.closest("[data-tabelle]"); if (tb){ tabWahl = tb.dataset.tabelle; statistik(st => { st.tabellen = [...new Set([...(st.tabellen || []), tabWahl])]; }); zeichne(); return; }
   const ar = e.target.closest("[data-arena]"); if (ar){ arenaWahl = ar.dataset.arena; zeichne(); return; }
@@ -2795,12 +2818,12 @@ document.addEventListener("touchend", e => {
 }, {passive:true});
 document.addEventListener("touchcancel", () => { wisch = null; }, {passive:true});
 document.addEventListener("keydown", e => {
-  if (e.target.id === "suche") return;
+  if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;   // beim Tippen keine Tastenkürzel
   if (tab === "resultate" && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.metaKey && !e.ctrlKey && !document.querySelector(".brief-hg") && !e.target.closest("input,textarea,select")){ e.preventDefault(); tagSchritt(e.key === "ArrowRight" ? 1 : -1); return; }
   if (e.target.closest && e.target.closest(".elfer-box")) return;
   const reihe = ["resultate","spielplan","tabellen","meine","arena"];
   if (e.key === "?" && !(e.target.closest && e.target.closest("input,textarea"))){ hilfe(); return; }
-  if (e.key === "q" || e.key === "e"){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : reihe.length - 1)) % reihe.length]; zeichne(); }
+  if ((e.key === "q" || e.key === "e") && !e.altKey && !e.metaKey && !e.ctrlKey && !document.querySelector(".brief-hg")){ tab = reihe[(reihe.indexOf(tab) + (e.key === "e" ? 1 : reihe.length - 1)) % reihe.length]; zeichne(); }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".zeile[role=button]")){ e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("input", e => { if (e.target.id === "suche"){ sucheFeld = e.target.value; suche = sucheFeld.trim(); zeichne(); } });
@@ -2863,12 +2886,13 @@ function ampel(){
   const a = liveAntwort, t = Date.now() / 1000;
   const geprueft = a && a.geprueft ? Date.parse(a.geprueft) : null;
   const grund = {pause:"Die Gratis-Abfragen für heute sind aufgebraucht.", fehler:"Der Datendienst hat nicht geantwortet."}[a && a.grund] || "";
-  const naechstes = D.spiele.filter(s => istTop(s.l) && s.s === "NS" && s.t > t).sort((x, y) => x.t - y.t)[0];
+  const naechstes = D.spiele.filter(s => istTop(s.l) && s.s === "NS" && !s.zo && s.t > t).sort((x, y) => x.t - y.t)[0];
   blatt.innerHTML = `<dl style="margin:0">
     <dt>Resultate und Tabellen (Nachtlauf)</dt>
     <dd>${nachtlaufFehlt() ? "⚠" : "✓"} Stand ${esc(tagZeit(Date.parse(D.stand)))}</dd>
     <dt>Live-Abfrage (alle 15 Minuten)</dt>
     <dd>${liveFehlschlaege >= 2 ? "⚠ Live-Rechner nicht erreichbar" : geprueft ? `${Date.now() - geprueft > 40 * 60e3 ? "⚠" : "✓"} zuletzt geprüft ${esc(seit(geprueft))}` : "noch keine Rückmeldung"}${grund ? "<br>" + esc(grund) : ""}</dd>
+    ${a && a.andere_stand ? `<dt>Übrige Ligen (etwa jede Stunde)</dt><dd>✓ zuletzt geholt ${esc(seit(Date.parse(a.andere_stand)))}</dd>` : ""}
     <dt>Nächstes Spiel der Top-Ligen</dt>
     <dd>${naechstes ? `${esc(tagZeit(naechstes.t * 1000))}: ${esc(naechstes.h)} – ${esc(naechstes.a)}` : "noch keines bekannt"}</dd>
     ${(D.fehler || []).length ? `<dt>Nicht aktualisiert</dt><dd>${D.fehler.map(esc).join("<br>")}</dd>` : ""}

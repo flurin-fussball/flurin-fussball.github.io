@@ -273,26 +273,26 @@ async function tippen(el){
   if (!SPIELE.offen.length){ el.innerHTML = `<div class="karte"><h2>Gerade nichts zu tippen</h2><p class="hinweis">Sobald neue Spiele feststehen, erscheinen sie hier. Schau morgen wieder vorbei!</p>${dabei()}</div>`; return; }
   let html = "", letzter = "";
   for (const s of SPIELE.offen){
-    const tg = tagVon(s.t);
-    if (tg !== letzter){ html += `<div class="tag">${tagName(s.t)}</div>`; letzter = tg; }
+    const tg = s.zo ? "offen" : tagVon(s.t);
+    if (tg !== letzter){ html += `<div class="tag">${s.zo ? "Termin noch offen" : tagName(s.t)}</div>${s.zo ? `<p class="hinweis" style="margin:0 0 8px">Diese Spiele gehören zu einer Runde, aber Tag und Uhrzeit kennen wir noch nicht. Tippen kannst du schon jetzt. Den Joker kannst du setzen, sobald der Termin bekannt ist.</p>` : ""}`; letzter = tg; }
     const [h, a] = s.tipp || [null, null];
     const fest = (SPIELE.joker_fest || {})[s.woche];
     html += `<div class="karte${s.joker ? " mit-joker" : ""}" data-tk="${esc(s.tk)}" data-woche="${esc(s.woche)}">
-      <div class="liga">${esc(s.liga)} · ${zeit(s.t)} Uhr</div>
+      <div class="liga">${esc(s.liga)} · ${s.zo ? `Runde um den ${+s.zo.slice(8)}.${+s.zo.slice(5, 7)}.` : `${zeit(s.t)} Uhr`}</div>
       <div class="spiel">
         <div class="team">${wappen(s.h)}<span>${esc(s.h)}</span></div>
         <div class="eingabe">${zahl("h", h)}<span class="dp">:</span>${zahl("a", a)}</div>
         <div class="team">${wappen(s.a)}<span>${esc(s.a)}</span></div>
       </div>
-      <div class="status ${s.tipp ? "gespeichert" : "offen"}">${s.tipp ? "✓ Getippt" : "Noch nicht getippt"} · ${countdown(s.t)}</div>
-      ${fest ? "" : `<button class="joker${s.joker ? " an" : ""}" data-joker aria-pressed="${!!s.joker}"${s.tipp ? "" : " hidden"}>${jokerText(s.joker)}</button>`}
+      <div class="status ${s.tipp ? "gespeichert" : "offen"}">${s.tipp ? "✓ Getippt" : "Noch nicht getippt"}${s.zo ? "" : ` · ${countdown(s.t)}`}</div>
+      ${fest || s.zo && !s.joker ? "" : `<button class="joker${s.joker ? " an" : ""}" data-joker aria-pressed="${!!s.joker}"${s.tipp ? "" : " hidden"}>${jokerText(s.joker)}</button>`}
     </div>`;
   }
   el.innerHTML = jokerInfo() + html + dabei();
 }
 const jokerText = an => an ? "🃏 Joker gesetzt: Punkte zählen doppelt" : "🃏 Joker setzen";
 function jokerInfo(){
-  const wochen = [...new Set(SPIELE.offen.map(s => s.woche))], fest = SPIELE.joker_fest || {};
+  const wochen = [...new Set(SPIELE.offen.filter(s => !s.zo).map(s => s.woche))], fest = SPIELE.joker_fest || {};
   const gespielt = wochen.filter(w => fest[w]).map(w => `<br>KW ${+w.split("-W")[1]}: Dein Joker ist gespielt (${esc(fest[w])}).`).join("");
   return `<div class="karte"><b>🃏 Joker</b><p class="hinweis" style="margin:6px 0 0">Pro Woche (Montag bis Sonntag) hast du einen Joker. Setze ihn bei einem getippten Spiel, dann zählen die Punkte doppelt. Bis das Joker-Spiel beginnt, kannst du ihn noch verschieben.${gespielt}</p></div>`;
 }

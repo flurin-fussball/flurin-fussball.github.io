@@ -516,6 +516,7 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, ValueError):
             status = {}
         body = {"stand": d.get("stand"), "spiele": d.get("spiele") or {},
+                "andere": d.get("andere") or {}, "andere_stand": d.get("andere_stand"),
                 "geprueft": status.get("ok"), "grund": status.get("grund") or ""}
         self.senden(200, body, extra=[("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")])
 
@@ -648,10 +649,16 @@ class Handler(BaseHTTPRequestHandler):
         for z in spiele:
             tk, lid, t, h, a = z[:5]
             liga = (tab.get(str(lid)) or {}).get("name") or (ligen.get(str(lid)) or {}).get("n", "")
+            wann, zusatz, text = ["DTSTART:" + zeit(t), "DTEND:" + zeit(t + 2 * 3600)], "", "Anstosszeit ohne Gewähr."
+            if len(z) > 8:   # Termin noch offen: ganzer Tag statt erfundener Uhrzeit
+                tag = dt.datetime.fromtimestamp(t, ZH).date()
+                wann = ["DTSTART;VALUE=DATE:" + tag.strftime("%Y%m%d"),
+                        "DTEND;VALUE=DATE:" + (tag + dt.timedelta(days=1)).strftime("%Y%m%d")]
+                zusatz, text = " (Termin offen)", "Der genaue Termin steht noch nicht fest."
             z_ += ["BEGIN:VEVENT", "UID:" + hashlib.sha1(tk.encode()).hexdigest() + "@flurin-fussball",
-                   "DTSTAMP:" + jetzt, "DTSTART:" + zeit(t), "DTEND:" + zeit(t + 2 * 3600),
-                   "SUMMARY:" + esc("⚽ %s gegen %s" % (h, a)),
-                   "DESCRIPTION:" + esc("%s. Anstosszeit ohne Gewähr. %s" % (liga, SEITE)),
+                   "DTSTAMP:" + jetzt] + wann + [
+                   "SUMMARY:" + esc("⚽ %s gegen %s%s" % (h, a, zusatz)),
+                   "DESCRIPTION:" + esc("%s. %s %s" % (liga, text, SEITE)),
                    "END:VEVENT"]
         z_.append("END:VCALENDAR")
         self.senden(200, "\r\n".join(z_) + "\r\n", "text/calendar; charset=utf-8",
@@ -736,8 +743,8 @@ class Handler(BaseHTTPRequestHandler):
             return (ligen.get(str(lid)) or {}).get("n") or LIGA_NAME.get(lid, "")
         out_offen = [{"tk": s["tk"], "liga": liga(s["l"]), "l": s["l"], "t": s["t"], "h": s["h"], "a": s["a"],
                       "tipp": [meine[s["tk"]]["h"], meine[s["tk"]]["a"]] if s["tk"] in meine else None,
-                      "woche": woche(s["t"]), "joker": (u["id"], s["tk"]) in joker}
-                     for s in sorted(offen, key=lambda s: s["t"])]
+                      "woche": woche(s["t"]), "joker": (u["id"], s["tk"]) in joker, "zo": s.get("zo")}
+                     for s in sorted(offen, key=lambda s: (bool(s.get("zo")), s["t"]))]
         out_vorbei = []
         for s in vorbei:
             if not zaehlt(s["liga"], s["t"]):
@@ -814,6 +821,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise Fehler(409, "Zu spät: Das Spiel hat schon begonnen.")
             if s["liga"] not in LIGA_NAME:
                 raise Fehler(409, "Diese Liga ist im Tippspiel nicht dabei.")
+            if an and any(x.get("tk") == tk and x.get("zo") for x in daten().get("spiele", [])):
+                raise Fehler(409, "Der Termin steht noch nicht fest. Den Joker kannst du setzen, sobald er bekannt ist.")
             if not c.execute("SELECT 1 FROM tipp WHERE benutzer_id=? AND tk=?", (u["id"], tk)).fetchone():
                 raise Fehler(409, "Tippe zuerst das Resultat, dann setze den Joker.")
             andere = [r for r in self.joker_spiele(c, u["id"]) if r["tk"] != tk and woche(r["t"]) == woche(s["t"])] if an else []

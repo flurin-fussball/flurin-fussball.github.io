@@ -196,7 +196,7 @@ def ausgabe(d, archiv, kal, prog, sammlung, heute):
     for z in sorted(kal.get("spiele", []), key=lambda z: z[2]):
         if start <= z[2] < start + 7 * 86400 and z[1] in top6 and z[5] in top6[z[1]] and z[6] in top6[z[1]]:
             vorschau.append({"t": z[2], "h": z[3], "a": z[4], "liga": liganame(d, z[1]),
-                             "rh": top6[z[1]][z[5]], "ra": top6[z[1]][z[6]]})
+                             "rh": top6[z[1]][z[5]], "ra": top6[z[1]][z[6]], **({"zo": 1} if len(z) > 8 else {})})
     if vorschau:
         artikel.append({"art": "vorschau", "titel": "Topspiele dieser Woche", "liste": vorschau[:6]})
     tore = sum(r["gh"] + r["ga"] for r in res)
