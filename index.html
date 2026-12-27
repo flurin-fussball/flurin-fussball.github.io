@@ -603,6 +603,16 @@ footer p{margin:0 0 8px}
 .wm::after{content:"";position:absolute;left:-20px;top:-20px;width:40px;height:40px}
 .wm>i{position:absolute;top:18px;left:0;transform:translateX(-50%);font:800 11px system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 4px #04060f,0 0 4px #04060f,0 1px 2px #04060f;pointer-events:none}
 .wm.fav .wappen{filter:drop-shadow(0 0 6px var(--gold))}
+.wm.gruppe{pointer-events:none}
+.wm.gruppe.vorn{z-index:3}
+.wm.gruppe::after{content:none}
+.wm.gruppe::before{content:"";position:absolute;left:calc(var(--b)/-2);top:calc(var(--h)/-2);width:var(--b);height:var(--h);box-sizing:border-box;border-radius:21px;background:rgba(8,14,36,.72);border:1.5px solid rgba(198,255,0,.75);box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.wm.gruppe.vorn::before{background:#0b1330}
+.wm.gruppe .wm::after{left:-17px;width:34px}
+.wm.gruppe .wm.an .wappen{left:-19px;top:-19px;width:38px;height:38px;font-size:11px}
+.wm.gruppe .wm.an::before{left:-23px;top:-23px;width:46px;height:46px}
+.wm.gruppe>i{top:calc(var(--h)/2 + 3px);text-align:center;line-height:1.25;color:#d6dcf5}
+.wm.gruppe>i b{color:#fff;font-size:14px}
 .wm.zahl{width:var(--g);height:var(--g);left:calc(var(--g)/-2);top:calc(var(--g)/-2);border-radius:50%;background:rgba(198,255,0,.9);color:#0a0f1f;font-weight:900;font-size:13px;box-shadow:0 0 0 4px rgba(198,255,0,.2),0 2px 14px rgba(0,0,0,.5)}
 .wm.an{z-index:3}
 .wm.an .wappen{left:-23px;top:-23px;width:46px;height:46px;font-size:13px}
@@ -631,6 +641,9 @@ footer p{margin:0 0 8px}
 .wk-daten{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:#d6dcf5}
 .wk-zeile{font-size:13px;color:var(--muted);margin-top:5px}
 .wk-zeile .link-knopf{font-size:13px;padding:0}
+.wk-mit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.wk-mit .link-knopf{display:inline-flex;align-items:center;gap:5px}
+.wk-mit .wappen{width:22px;height:22px;margin:0;font-size:7px;flex:none}
 .welt-karte .bknoepfe{margin-top:12px}
 
 /* ---------- App aufs Handy ---------- */
@@ -2042,7 +2055,7 @@ async function weltkarte(teamKeyStart, ligaStart){
     <p class="welt-tipp">${alle.length} Clubs. Drehe die Kugel und tippe auf eine Zahl oder ein Wappen.</p>
     <div class="welt-unten" aria-live="polite"></div>`;
   const q = s => f.inhalt.querySelector(s), buehne = q(".welt"), cv = q("canvas"), marken = q(".welt-marken"), unten = q(".welt-unten"), ctx = cv.getContext("2d");
-  const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, RMAX = 90000;
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, RMAX = 265000, NACHBAR = 1.2 / 6371;
   let W = 0, H = 0, lon = 9, lat = 44, R = 200, cy = 0, gewaehlt = null, wahl = "", flug = null, geplant = false, schwung = null, gemerkt = {};
   let gefiltert = alle;
   const OBEN = 64;
@@ -2056,29 +2069,48 @@ async function weltkarte(teamKeyStart, ligaStart){
   function gruppen(){
     const stufe = Math.floor(Math.log2(R) * 2), id = stufe + "|" + wahl + "|" + (gewaehlt ? gewaehlt.k : "");
     if (gemerkt.id === id) return gemerkt.g;
+    const mitte = l => { const m = [0, 1, 2].map(i => l.reduce((s, x) => s + x.v[i], 0)), n = Math.hypot(...m); return m.map(v => v / n); };
+    // Clubs im gleichen Stadion oder gleich daneben gehören zusammen: Ihre Wappen stehen immer nebeneinander
+    const heime = [];
+    for (const x of gefiltert){ const y = heime.find(y => winkel(y.l[0].v, x.v) < NACHBAR); if (y) y.l.push(x); else heime.push({l: [x]}); }
+    let vorn = null;
+    for (const y of heime){ y.v = mitte(y.l); y.heim = y.l.length; if (gewaehlt && y.l.includes(gewaehlt)) vorn = y; }
     const grenze = Math.cos(30 / 2 ** (stufe / 2)), g = [];
-    for (const x of gefiltert){
-      if (x === gewaehlt) continue;
+    for (const x of heime){
+      if (x === vorn) continue;
       const y = g.find(y => skalar(y.v, x.v) > grenze);
-      if (y) y.l.push(x); else g.push({v: x.v, l: [x]});
+      if (y){ y.l = y.l.concat(x.l); y.heim = 0; } else g.push({v: x.v, l: x.l, heim: x.heim});
     }
-    for (const y of g) if (y.l.length > 1){ const m = [0, 1, 2].map(i => y.l.reduce((s, x) => s + x.v[i], 0)), l = Math.hypot(...m); y.v = m.map(v => v / l); }
+    for (const y of g) y.v = mitte(y.l);
     // Kreise, die sich noch überdecken würden, weiter zusammenfassen
-    const breit = n => n > 1 ? 15 + 1.6 * Math.log2(n) : 15, r0 = 2 ** (stufe / 2);
+    const breit = y => y.heim > 1 ? y.heim === 4 ? 38 : 4 + 17 * y.heim : y.l.length > 1 ? 15 + 1.6 * Math.log2(y.l.length) : 15,
+      hoch = y => y.heim === 4 ? 39 : y.heim > 1 ? 21 : breit(y), r0 = 2 ** (stufe / 2);
     for (let neu = true; neu;){
       neu = false;
       for (let i = 0; i < g.length; i++) for (let j = g.length - 1; j > i; j--){
         const a = g[i], b = g[j];
-        if (winkel(a.v, b.v) * r0 > (breit(a.l.length) + breit(b.l.length)) * 1.12) continue;
-        const m = [0, 1, 2].map(k => a.v[k] * a.l.length + b.v[k] * b.l.length), l = Math.hypot(...m);
-        g[i] = {v: m.map(v => v / l), l: a.l.concat(b.l)}; g.splice(j, 1); neu = true;
+        const w = winkel(a.v, b.v) * r0;
+        if (w > (breit(a) + breit(b)) * 1.12 + 30) continue;
+        if (a.heim > 1 || b.heim > 1){   // Schilder sind breiter als hoch
+          const dy = Math.abs(Math.asin(a.v[2]) - Math.asin(b.v[2])) * r0, dx = Math.sqrt(Math.max(0, w * w - dy * dy));
+          if (dx > (breit(a) + breit(b)) * 1.05 || dy > (hoch(a) + hoch(b)) * 1.05) continue;
+        } else if (w > (breit(a) + breit(b)) * 1.12) continue;
+        const l = a.l.concat(b.l);
+        g[i] = {v: mitte(l), l, heim: 0}; g.splice(j, 1); neu = true;
       }
     }
-    if (gewaehlt) g.push({v: gewaehlt.v, l: [gewaehlt], an: true});
+    if (gewaehlt) g.push(vorn ? {v: vorn.v, l: vorn.l, heim: vorn.heim, an: true} : {v: gewaehlt.v, l: [gewaehlt], heim: 1, an: true});
     gemerkt = {id, g};
-    marken.innerHTML = g.map((y, i) => y.l.length > 1
-      ? `<button class="wm zahl" data-g="${i}" style="--g:${Math.round(27 + 3.2 * Math.log2(y.l.length))}px" aria-label="${y.l.length} Clubs, näher heran">${y.l.length}</button>`
-      : `<button class="wm${y.an ? " an" : ""}${istFavTeam(null, y.l[0].team) ? " fav" : ""}" data-g="${i}" title="${esc(y.l[0].team)}" aria-label="${esc(y.l[0].team)}">${wappen(y.l[0].team)}${y.an || R > 9000 ? `<i>${esc(y.l[0].team)}</i>` : ""}</button>`).join("");
+    const knopf = (x, i, name, stil) => `<button class="wm${x === gewaehlt ? " an" : ""}${istFavTeam(null, x.team) ? " fav" : ""}" data-g="${i}" data-club="${esc(x.k)}"${stil} title="${esc(x.team)}" aria-label="${esc(x.team)}">${wappen(x.team)}${name ? `<i>${esc(x.team)}</i>` : ""}</button>`;
+    marken.innerHTML = g.map((y, i) => {
+      const n = y.l.length, name = y.an || R > 9000;
+      if (n === 1) return knopf(y.l[0], i, name, "");
+      if (!y.heim || n > 4) return `<button class="wm zahl" data-g="${i}" style="--g:${Math.round(27 + 3.2 * Math.log2(n))}px" aria-label="${n} Clubs, näher heran">${n}</button>`;
+      const sp = n === 4 ? 2 : n, zl = n / sp, dx = y.an ? 46 : 34, dy = y.an ? 46 : 36;   // vier Wappen als Quadrat, sonst in einer Reihe
+      y.b = sp * dx + 8; y.h = zl * dy + 6;
+      const namen = y.l.map(x => x === gewaehlt ? `<b>${esc(x.team)}</b>` : esc(x.team));
+      return `<div class="wm gruppe${y.an ? " vorn" : ""}" role="group" style="--b:${y.b}px;--h:${y.h}px">${y.l.map((x, j) => knopf(x, i, false, ` style="left:${(j % sp - (sp - 1) / 2) * dx}px;top:${(Math.floor(j / sp) - (zl - 1) / 2) * dy}px"`)).join("")}${name ? `<i>${namen.map((x, j) => x + (j === n - 1 ? "" : j % 2 ? "<br>" : " · ")).join("")}</i>` : ""}</div>`;
+    }).join("");
     g.forEach((y, i) => y.el = marken.children[i]);
     return g;
   }
@@ -2106,7 +2138,7 @@ async function weltkarte(teamKeyStart, ligaStart){
     for (const y of gruppen()){
       const p = B.auf(y.v), sichtbar = p.z > .05 && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40;
       y.el.style.display = sichtbar ? "" : "none";
-      if (sichtbar){ y.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; y.el.style.opacity = p.z < .25 ? (p.z * 4).toFixed(2) : ""; belegt.push([p.x - 24, p.y - 22, p.x + 24, p.y + 22]); }
+      if (sichtbar){ y.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; y.el.style.opacity = p.z < .25 ? (p.z * 4).toFixed(2) : ""; const b = (y.b || 48) / 2, h = (y.h || 44) / 2; belegt.push([p.x - b, p.y - h, p.x + b, p.y + h]); }
     }
     // Städte zur Orientierung
     if (R > 1200){
@@ -2139,20 +2171,28 @@ async function weltkarte(teamKeyStart, ligaStart){
     if (!l.length) return;
     const m = [0, 1, 2].map(i => l.reduce((s, x) => s + x.v[i], 0)), n = Math.hypot(...m);
     if (n / l.length < .4) return fliegen(richtung(9, 44), rWelt());
-    const v = m.map(x => x / n), weit = Math.max(...l.map(x => winkel(v, x.v)));
-    fliegen(v, weit > 1.2 ? rWelt() : Math.min(12000, Math.min(W, rand() - OBEN) * .42 / Math.sin(Math.max(weit, .0005))));
+    let v = m.map(x => x / n), r = 12000;
+    if (Math.max(...l.map(x => winkel(v, x.v))) > 1.2) return fliegen(v, rWelt());
+    for (let i = 0; i < 2; i++){   // Mitte und Zoom so, dass alle Clubs gerade ins Bild passen
+      const B = blick(Math.atan2(v[1], v[0]) / GRAD, Math.asin(v[2]) / GRAD, 1, 0, 0), p = l.map(x => B.auf(x.v)), xs = p.map(z => z.x), ys = p.map(z => z.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), x = (x0 + x1) / 2, y = (y0 + y1) / 2, z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+      v = [0, 1, 2].map(k => x * B.e[k] - y * B.n[k] + z * B.u[k]);
+      r = Math.min(12000, (W - 80) / Math.max(1e-6, x1 - x0), (rand() - OBEN - 110) / Math.max(1e-6, y1 - y0));
+    }
+    fliegen(v, r);
   }
   function karteZeigen(x){
     let nah = null, w = 9;
     for (const y of alle) if (y !== x){ const d = winkel(x.v, y.v); if (d < w){ w = d; nah = y; } }
-    const teilt = nah && w * 6371 < .1 && !x.ungefaehr && !nah.ungefaehr;
+    const mit = x.ungefaehr ? [] : alle.filter(y => y !== x && !y.ungefaehr && winkel(x.v, y.v) * 6371 < .1);
+    const clubKnopf = y => `<button class="link-knopf" data-club="${esc(y.k)}">${wappen(y.team)}${esc(y.team)}</button>`;
     const jetzt = Date.now() / 1000, sp = (kal.spiele || []).filter(z => z[5] === x.k && z[2] > jetzt).sort((a, b) => a[2] - b[2])[0];
     unten.innerHTML = `<div class="welt-karte"><button class="weg" aria-label="Karte schliessen">✕</button>
       <div class="wk-kopf">${wappen(x.team)}<div><b>${esc(x.team)}</b><small>${flagge(x.T.f)} ${esc(x.T.name)}</small></div></div>
       <div class="wk-stadion">🏟️ ${esc(x.stadion)}</div>
       <div class="wk-daten">${x.ort ? `<span>📍 ${esc(x.ort)}</span>` : ""}${x.platz ? `<span>👥 ${tausend(x.platz)} Plätze</span>` : ""}</div>
       ${sp ? `<div class="wk-zeile">📅 Nächstes Heimspiel: ${new Intl.DateTimeFormat("de-CH", {timeZone:TZ, weekday:"short", day:"numeric", month:"numeric"}).format(new Date(sp[2] * 1000))} gegen ${esc(sp[4])}</div>` : ""}
-      ${nah ? `<div class="wk-zeile">${teilt ? "🤝 Teilt das Stadion mit" : "👋 Nächster Nachbar:"} <button class="link-knopf" data-club="${esc(nah.k)}">${esc(nah.team)}</button>${teilt ? "" : ` (${kmVon(w)} km)`}</div>` : ""}
+      ${mit.length ? `<div class="wk-zeile wk-mit">🤝 Teilt das Stadion mit ${mit.map(clubKnopf).join("")}</div>` : nah ? `<div class="wk-zeile wk-mit">👋 Nächster Nachbar: ${clubKnopf(nah)} (${kmVon(w)} km)</div>` : ""}
       ${x.ungefaehr ? `<div class="wk-zeile">Der Punkt ist nur ungefähr, der genaue Standort fehlt uns.</div>` : ""}
       <div class="bknoepfe"><button class="haupt" data-team="${esc(x.team)}" data-lid="${x.lid}"><span>Steckbrief</span></button><a href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=${x.ungefaehr ? 13 : 16}/${x.lat}/${x.lon}" target="_blank" rel="noopener noreferrer"><span>Strassenkarte ↗</span></a></div></div>`;
   }
@@ -2225,7 +2265,7 @@ async function weltkarte(teamKeyStart, ligaStart){
     const m = e.target.closest(".wm"); if (!m) return;
     const y = gemerkt.g[+m.dataset.g]; if (!y) return;
     hinweisWeg();
-    if (y.l.length === 1) return waehlen(y.l[0]);
+    if (m.dataset.club) return waehlen(nach.get(m.dataset.club));
     const weit = Math.max(...y.l.map(x => winkel(y.v, x.v)));
     if (weit * RMAX > 45){ einpassenEng(y); return; }
     unten.innerHTML = `<div class="welt-karte"><button class="weg" aria-label="Liste schliessen">✕</button><div class="wk-stadion">${y.l.length} Clubs am gleichen Ort</div><div class="team-liste">${y.l.map(x => `<button data-club="${esc(x.k)}">${wappen(x.team)}<span>${esc(x.team)}</span></button>`).join("")}</div></div>`;
@@ -2391,6 +2431,7 @@ const HILFE = [
     "Drehe die Kugel mit dem Finger oder der Maus. Mit zwei Fingern, dem Mausrad oder <b>+</b> und <b>−</b> kommst du näher heran.",
     "Eine <b>Zahl</b> heisst: So viele Clubs sind hier nahe beieinander. Tippe darauf, dann fliegst du näher hin.",
     "Tippe auf ein Wappen: Dann siehst du Stadion, Ort, Anzahl Plätze, das nächste Heimspiel (wenn bekannt) und den nächsten Nachbarn.",
+    "Stehen mehrere Wappen auf einem <b>gemeinsamen Schild</b>, spielen diese Clubs im gleichen Stadion oder gleich nebenan. Tippe auf das Wappen, das dich interessiert.",
     "Oben kannst du nach Club, Stadion oder Stadt suchen oder nur eine Liga anzeigen.",
     "<b>Strassenkarte</b> öffnet die Webseite OpenStreetMap in einem neuen Fenster."]],
   ["🎮", "Arena", [
