@@ -146,6 +146,9 @@ def main():
     os.makedirs(SAMMLUNG, exist_ok=True)
     schreiben(TIPPS, tipps)
     mspiele, nach, voll = nachgerechnet(d)
+    if not mspiele:   # skript/statistik.py lief hier noch nie: letzte Fassung von bilanz.json behalten
+        print("Bilanz: noch keine Modell-Tipps vorhanden, behalte die letzte Fassung.")
+        return
     # Archiv nur noch fuer Spiele, die statistik.py nicht kennt (z. B. Nationalteams, Challenge League)
     da = {}
     for z in mspiele:
