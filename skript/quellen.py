@@ -631,6 +631,8 @@ def wappen_aktualisieren(teams, repo, max_neu=400):
     Sucht gemeinfreie Logos (Wikidata P154 -> Commons) in Stapeln zu 50 und speichert
     Vorschaubilder unter repo/wappen/. Index: repo/wappen/index.json
     schluessel -> {"f": Pfad, ...} oder {"x": Datum} (gesucht, nichts Freies gefunden).
+    repo/wappen/auswahl.json: von Hand angesehene Commons-Dateien fuer Vereine, bei denen Wikidata kein
+    (brauchbares) Logo nennt. Auch dort wird die Lizenz geprueft, bevor das Bild uebernommen wird.
     """
     ordner = os.path.join(repo, "wappen")
     os.makedirs(ordner, exist_ok=True)
@@ -639,11 +641,17 @@ def wappen_aktualisieren(teams, repo, max_neu=400):
     if os.path.exists(pfad):
         with open(pfad) as f:
             idx = json.load(f)
+    auswahl = {}
+    if os.path.exists(os.path.join(ordner, "auswahl.json")):
+        with open(os.path.join(ordner, "auswahl.json"), encoding="utf-8") as f:
+            auswahl = json.load(f)
     heute = dt.date.today()
     offen = []
     for schluessel, name, titel in teams:
         e = idx.get(schluessel)
-        if e and ("f" in e or (heute - dt.date.fromisoformat(e["x"])).days < 30):
+        if schluessel in auswahl and (e or {}).get("c") != auswahl[schluessel] and (e or {}).get("n") != auswahl[schluessel]:
+            pass                                      # neue Wahl von Hand
+        elif e and ("f" in e or (heute - dt.date.fromisoformat(e["x"])).days < 30):
             continue
         if titel and schluessel not in [o[0] for o in offen]:
             offen.append((schluessel, name, titel))
@@ -683,7 +691,7 @@ def wappen_aktualisieren(teams, repo, max_neu=400):
                     pass
     # 3) Commons: Lizenz pruefen + Vorschaubild
     info = {}
-    dateien = sorted(set(datei_von.values()))
+    dateien = sorted(set(datei_von.values()) | {auswahl[k] for k, _, _ in offen if k in auswahl})
     for st in _stapel(dateien):
         d = _get("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata"
                  "&iiurlwidth=96&titles=" + urllib.parse.quote("|".join("File:" + x for x in st)), pause=1.0)
@@ -698,14 +706,14 @@ def wappen_aktualisieren(teams, repo, max_neu=400):
     gefunden = 0
     for schluessel, name, titel in offen:
         q = q_von.get(titel)
-        datei = datei_von.get(q)
+        datei = auswahl.get(schluessel) or datei_von.get(q)
         url, frei = info.get(datei, (None, False)) if datei else (None, False)
         if not (url and frei):
-            idx[schluessel] = {"x": heute.isoformat()}
+            idx[schluessel] = dict({"x": heute.isoformat()}, **({"n": datei} if schluessel in auswahl else {}))
             continue
         bild = _get(url, pause=0.3, als_json=False)
         if not bild or len(bild) > 200000:
-            idx[schluessel] = {"x": heute.isoformat()}
+            idx[schluessel] = dict({"x": heute.isoformat()}, **({"n": datei} if schluessel in auswahl else {}))
             continue
         ziel = hashlib.sha1(schluessel.encode()).hexdigest()[:12] + ".png"
         with open(os.path.join(ordner, ziel), "wb") as f:
@@ -728,6 +736,18 @@ WEICHER = {"FF0000": "D7263D", "0000FF": "1F4FD1", "FFFF00": "FFD23F", "00FF00":
            "008000": "1E8C45", "000000": "15161C", "800080": "6A2C91", "FFA500": "F28C1E"}
 
 
+# Von Hand nachgetragen, wo Wikipedia und Wikidata keine Farbwerte nennen: Schluessel -> [Farben ..., Muster]
+HAND_FARBEN = {
+    "celta vigo": ["6CACE4", "FFFFFF", "haelfte"],            # Celeste laut Markenhandbuch des Vereins (Pantone 284 C)
+    "fortuna sittard": ["FFD23F", "1E8C45"],
+    "st mirren": ["15161C", "FFFFFF", "streifen"],
+    "dallas": ["D7263D", "1F3F8F", "ringel"],
+    "kashiwa reysol": ["FFD23F", "15161C"],
+    "kaizer chiefs": ["FFB81C", "15161C"],
+    "ir tanger": ["1F4FD1", "FFFFFF"],
+}
+
+
 def farben_aktualisieren(teams, repo):
     """teams: Liste von (schluessel, name, wikipedia_titel_oder_None).
     Speichert repo/wappen/farben.json: schluessel -> {"c": ["RRGGBB", ...]} oder {"x": Datum}."""
@@ -736,6 +756,10 @@ def farben_aktualisieren(teams, repo):
     if os.path.exists(pfad):
         with open(pfad) as f:
             idx = json.load(f)
+    for k, v in HAND_FARBEN.items():
+        idx[k] = {"c": [x for x in v if re.fullmatch(r"[0-9A-F]{6}", x)]}
+        if not re.fullmatch(r"[0-9A-F]{6}", v[-1]):
+            idx[k]["m"] = v[-1]
     heute = dt.date.today()
     offen = []
     for schluessel, name, titel in teams:
