@@ -24,7 +24,7 @@ from urllib.parse import unquote, urlparse
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
-sys.path.insert(0, os.path.join(REPO, "skript"))
+sys.path[:0] = [os.path.join(REPO, "skript"), HIER]   # der Dienst laeuft mit python3 -I, ohne eigenen Ordner im Suchpfad
 import auswahl  # noqa: E402
 import quellen  # noqa: E402
 import quartett  # noqa: E402
