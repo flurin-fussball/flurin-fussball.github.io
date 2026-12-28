@@ -598,8 +598,13 @@ footer p{margin:0 0 8px}
 .wb-tipps li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);padding:10px;font-weight:700;font-size:15px;line-height:1.35}
 .wb-tipps li.zu{opacity:.35}
 .wb-tipps li>i{flex:none;font-style:normal;font-size:20px}
-.wb-farbe{display:inline-block;width:34px;height:22px;border:1px solid rgba(255,255,255,.5);margin-right:5px;vertical-align:middle}
-.wb-unscharf{display:inline-block;filter:blur(5px);vertical-align:middle}
+.wb-unscharf{display:inline-block;filter:blur(6px);vertical-align:middle;margin-left:6px}
+.wb-unscharf .wappen{width:46px;height:46px}
+.wb-runden{display:flex;gap:8px;margin:12px 0}
+.wb-runden button{flex:1;max-width:72px;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--muted);font-weight:900;font-size:17px;cursor:pointer}
+.wb-runden button i{font-style:normal;font-size:14px;margin-left:4px}
+.wb-runden .gut{color:var(--lime)}.wb-runden .schlecht{color:#ff8fb3}
+.wb-runden .an{border-color:var(--cyan);color:#fff}
 .wb-falsch{color:#ff8fb3;font-size:14px;font-weight:700}
 .wb-loesung{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase;margin:10px 0}
 .wb-loesung .wappen{width:54px;height:54px;font-size:14px}
@@ -810,13 +815,19 @@ function anzeigeName(name, kurz){
   de = de || String(name).replace(/ W$/, "");
   return / W$/.test(name) && !kurz ? de + " (Frauen)" : de;
 }
+// Name des Teams in den Tabellen: So sieht das Schild ueberall gleich aus ("FC Porto" im Spielplan wie "Porto" in der Tabelle)
+let TAB_NAMEN = null, tabStand = null;
+function tabName(k){
+  if (tabStand !== D.tabellen){ tabStand = D.tabellen; TAB_NAMEN = {}; for (const T of Object.values(D.tabellen || {})) if (!T.national) for (const g of T.gruppen) for (const r of g) TAB_NAMEN[norm(r.team)] ||= r.team; }
+  return TAB_NAMEN[k];
+}
 function wappen(name){
   const nc = natCode(name);
   if (nc && flagge(nc) !== "🌍") return `<span class="wappen nat" title="Nationalteam"><i>${flagge(nc)}</i></span>`;
   if (nc) return schild(name, null);
-  const f = (D && D.wappen || {})[norm(name)];
+  const k = teamKey(name), n = norm(name), W = D && D.wappen || {}, F = D && D.farben || {}, f = W[k] || W[n];
   if (f && /^wappen\/[0-9a-f]{12}\.png$/.test(f)) return `<span class="wappen bild"><img src="${f}" alt="" loading="lazy"></span>`;
-  return schild(name, (D && D.farben || {})[norm(name)] || (D && D.farben || {})[teamKey(name)]);
+  return schild(tabName(k) || name, F[k] || F[n]);
 }
 // Eigenes Schild in den Vereinsfarben (Trikotfarben von Wikipedia/Wikidata). Kein offizielles Logo.
 const MUSTER = ["haelfte", "band", "schaerpe", "oben", "streifen", "viertel"];
@@ -2086,28 +2097,42 @@ function quTakt(){
 }
 function quartettOeffnen(){ tab = "arena"; arenaWahl = "quartett"; qd = null; zeichne(); window.scrollTo({top: 0}); quLageHolen().then(() => { quNeu(); quTakt(); }); }
 
-/* ---- Wer bin ich? Jeden Tag ein geheimes Team, für alle das gleiche ---- */
-const KEY_WER = "ff_werbinich", WER_LIGEN = ["207", "78", "39", "140", "135", "61"], WER_VERSUCHE = 6;
-const werLigen = () => heute() > "2026-12-27" ? [...WER_LIGEN, "94"] : WER_LIGEN;   // Portugal ab 28.12.2026, damit das Team vom 27. gleich bleibt
+/* ---- Wer bin ich? Jeden Tag fünf geheime Teams, für alle die gleichen ---- */
+const KEY_WER = "ff_werbinich", WER_LIGEN = ["207", "78", "39", "140", "135", "61", "94"], WER_VERSUCHE = 6, WER_PRO_TAG = 5;
 function werTeams(){
   const aus = [];
-  for (const lid of werLigen()){ const T = (D.tabellen || {})[lid]; if (T) for (const r of T.gruppen[0]) aus.push({key: norm(r.team), team: r.team, lid, T, r, n: T.gruppen[0].length}); }
+  for (const lid of WER_LIGEN){ const T = (D.tabellen || {})[lid]; if (T) for (const r of T.gruppen[0]) aus.push({key: norm(r.team), team: r.team, lid, T, r, n: T.gruppen[0].length}); }
   return aus;
 }
 function werVonHeute(teams){   // feste Reihenfolge: jedes Team kommt einmal dran, bevor sich eines wiederholt
-  const tag = Math.round((Date.parse(heute() + "T12:00:00Z") - Date.parse("2026-12-27T12:00:00Z")) / 86400e3), n = teams.length;
-  const zyklus = Math.floor(tag / n), wert = Object.fromEntries(teams.map(t => [t.key, hash(`${t.key}#${zyklus}#${t.key.length * 7919}`) % 1000003]));
-  return [...teams].sort((a, b) => wert[a.key] - wert[b.key] || (a.key < b.key ? -1 : 1))[((tag % n) + n) % n];
+  const tag = Math.max(0, Math.round((Date.parse(heute() + "T12:00:00Z") - Date.parse("2026-12-28T12:00:00Z")) / 86400e3)), n = teams.length;
+  const ab = 1 + tag * WER_PRO_TAG, reihe = [];   // ab 1: so blieb das Team vom 28.12.2026 beim Wechsel auf fünf Rätsel gleich
+  for (let z = 0; reihe.length < ab + WER_PRO_TAG; z++){
+    const wert = Object.fromEntries(teams.map(t => [t.key, hash(`${t.key}#${z}#${t.key.length * 7919}`) % 1000003]));
+    const neu = [...teams].sort((a, b) => wert[a.key] - wert[b.key] || (a.key < b.key ? -1 : 1)), eben = new Set(reihe.slice(-20));
+    reihe.push(...neu.filter(t => !eben.has(t)), ...neu.filter(t => eben.has(t)));   // wer gerade erst dran war, kommt zuletzt
+  }
+  return reihe.slice(ab, ab + WER_PRO_TAG);
 }
-let werText = "";
+function werStand(){   // {datum, runden: [{versuche, geloest}, ...]}
+  let z = lies(KEY_WER, {});
+  if (z.datum !== heute()) z = {datum: heute(), runden: []};
+  if (!Array.isArray(z.runden)) z = {datum: z.datum, runden: [{versuche: z.versuche || [], geloest: !!z.geloest}]};   // Stand aus der Zeit mit einem Rätsel pro Tag
+  while (z.runden.length < WER_PRO_TAG) z.runden.push({versuche: [], geloest: false});
+  return z;
+}
+const werVorbei = r => r.geloest || r.versuche.length >= WER_VERSUCHE;
+let werText = "", werRunde = null, werTag = "";
 async function werBinIch(el){
   el.innerHTML = `<div class="quiz-karte">Lade das Rätsel …</div>`;
   const teams = werTeams();
   if (teams.length < 20){ el.innerHTML = `<div class="quiz-karte">Heute gibt es noch kein Rätsel. Schau später wieder vorbei!</div>`; return; }
-  const g = werVonHeute(teams), S = await lade(`statistik/${g.lid}.json`), x = (S.teams || {})[g.key] || {};
-  if (!el.isConnected || arenaWahl !== "wer") return;
-  let z = lies(KEY_WER, {});
-  if (z.datum !== heute()) z = {datum: heute(), versuche: [], geloest: false};
+  const stand = werStand(), runden = stand.runden;
+  if (werTag !== stand.datum){ werTag = stand.datum; werRunde = null; werText = ""; }
+  if (werRunde == null) werRunde = Math.max(0, runden.findIndex(r => !werVorbei(r)));
+  const nr = werRunde, g = werVonHeute(teams)[nr], S = await lade(`statistik/${g.lid}.json`), x = (S.teams || {})[g.key] || {};
+  if (!el.isConnected || arenaWahl !== "wer" || nr !== werRunde) return;
+  const z = runden[nr];
   const komma = v => v.toFixed(1).replace(".", ","), sp = g.r.sp || 0;
   const letztes = (S.spiele || []).filter(y => y[0] && y[5] === S.saison && (S.keys[y[1]] === g.key || S.keys[y[2]] === g.key)).sort((a, b) => b[0] - a[0])[0];
   let spielText = `Ich habe diese Saison ${g.r.s} Mal gewonnen und ${g.r.n} Mal verloren.`;
@@ -2115,37 +2140,40 @@ async function werBinIch(el){
     const heim = S.keys[letztes[1]] === g.key, gegner = teams.find(t => t.key === S.keys[letztes[heim ? 2 : 1]]), fu = letztes[heim ? 3 : 4], ge = letztes[heim ? 4 : 3];
     if (gegner) spielText = `Mein letztes Spiel in der Liga: ${heim ? "daheim gegen" : "auswärts bei"} ${gegner.team} ${fu}:${ge}.`;
   }
-  const farben = ((D.farben || {})[g.key] || []).filter(c => /^[0-9A-Fa-f]{6}$/.test(c));
   const torj = (g.T.torjaeger || []).find(t => teamKey(t.team) === g.key);
   const lang = g.team.replace(/[^\p{L}\p{N}]/gu, "").length;
   const hinweise = [
     ["🌍", `Ich spiele in der ${esc(g.T.name)} ${flagge(g.T.f)}`],
     ["📊", `Ich stehe in der ${g.r.rang <= g.n / 2 ? "oberen" : "unteren"} Hälfte der Tabelle${x.tf != null ? ` und schiesse ${komma(x.tf)} Tore pro Spiel` : ""}.`],
     ["⚽", esc(spielText)],
-    ["🎨", farben.length ? `Meine Farben: ${farben.map(c => `<span class="wb-farbe" style="background:#${c}"></span>`).join("")}` : `Mein Wappen, etwas unscharf: <span class="wb-unscharf">${wappen(g.team)}</span>`],
+    ["🎨", `Mein Wappen, etwas unscharf: <span class="wb-unscharf">${wappen(g.team)}</span>`],
     ["🔢", `Ich stehe auf Platz ${g.r.rang}${sp ? ` mit ${g.r.pkt} Punkten` : ""}.${torj ? ` Mein bester Torjäger heisst ${esc(torj.name)}.` : ""}`],
     ["🔤", `Mein Name beginnt mit «${esc(g.team.slice(0, 2))}» und hat ${lang} ${/\d/.test(g.team) ? "Zeichen" : "Buchstaben"}.`],
   ];
-  const vorbei = z.geloest || z.versuche.length >= WER_VERSUCHE, offenBis = vorbei ? hinweise.length : z.versuche.length + 1;
+  const naechste = [1, 2, 3, 4].map(i => (nr + i) % WER_PRO_TAG).find(i => !werVorbei(runden[i])), erraten = runden.filter(r => r.geloest).length;
+  const vorbei = werVorbei(z), offenBis = vorbei ? hinweise.length : z.versuche.length + 1;
   const falsche = z.versuche.filter(k => k !== g.key).map(k => (teams.find(t => t.key === k) || {}).team).filter(Boolean);
   const n = z.versuche.length;
   el.innerHTML = `<div class="quiz-karte"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🕵️ Wer bin ich?</b>
+    <div class="wb-runden" role="group" aria-label="Rätsel von heute">${runden.map((r, i) => `<button data-wb-runde="${i}" class="${i === nr ? "an" : ""}${r.geloest ? " gut" : werVorbei(r) ? " schlecht" : ""}"${i === nr ? ' aria-current="true"' : ""} aria-label="Rätsel ${i + 1}${r.geloest ? ", erraten" : werVorbei(r) ? ", nicht erraten" : ""}">${i + 1}${r.geloest ? "<i>✓</i>" : werVorbei(r) ? "<i>✗</i>" : ""}</button>`).join("")}</div>
     ${vorbei ? `<div class="wb-loesung">${wappen(g.team)}<button class="tab-team link" data-team="${esc(g.team)}" data-lid="${g.lid}">${esc(g.team)}</button></div>
-      <p style="text-align:center;font-weight:800;font-size:17px">${z.geloest ? (n === 1 ? "Mit einem einzigen Hinweis erraten! Unglaublich! 🏆" : `Erraten mit ${n} Hinweisen! ${n <= 3 ? "Stark! 💪" : "Gut gemacht!"}`) : "Diesmal nicht erraten. Morgen gibt es ein neues Team!"}</p>`
-      : `<p class="quiz-info">Jeden Tag ist ein anderes Team gesucht. Rate falsch, dann kommt der nächste Hinweis. Du hast noch <b>${WER_VERSUCHE - n} ${WER_VERSUCHE - n === 1 ? "Versuch" : "Versuche"}</b>.</p>`}
+      <p style="text-align:center;font-weight:800;font-size:17px">${z.geloest ? (n === 1 ? "Mit einem einzigen Hinweis erraten! Unglaublich! 🏆" : `Erraten mit ${n} Hinweisen! ${n <= 3 ? "Stark! 💪" : "Gut gemacht!"}`) : "Diesmal nicht erraten."}</p>`
+      : `<p class="quiz-info">Jeden Tag sind 5 geheime Teams gesucht. Das ist Rätsel ${nr + 1}. Rate falsch, dann kommt der nächste Hinweis. Du hast noch <b>${WER_VERSUCHE - n} ${WER_VERSUCHE - n === 1 ? "Versuch" : "Versuche"}</b>.</p>`}
     <ul class="wb-tipps">${hinweise.map(([i, h], k) => k < offenBis ? `<li><i>${i}</i><span>${h}</span></li>` : `<li class="zu"><i>🔒</i><span>Hinweis ${k + 1}</span></li>`).join("")}</ul>
     ${falsche.length ? `<p class="wb-falsch">❌ ${falsche.map(esc).join(" · ")}</p>` : ""}
-    ${vorbei ? `<p class="quiz-info">Morgen wartet ein neues geheimes Team.</p>` : `<input class="suche team-suche" id="wb-eingabe" type="search" autocomplete="off" placeholder="Team eintippen" aria-label="Team eintippen"><div class="team-liste" id="wb-liste"></div>
+    ${vorbei ? naechste != null ? `<button class="gross-knopf" id="wb-naechstes"><span>Nächstes Rätsel ▶</span></button>` : `<p class="quiz-info"><b>${erraten} von ${WER_PRO_TAG}</b> Teams erraten. Morgen warten fünf neue geheime Teams.</p>` : `<input class="suche team-suche" id="wb-eingabe" type="search" autocomplete="off" placeholder="Team eintippen" aria-label="Team eintippen"><div class="team-liste" id="wb-liste"></div>
       <p style="margin:10px 0 0"><button class="link-knopf" id="wb-weiter" style="font-size:13px">Keine Ahnung, nächster Hinweis</button></p>`}</div>
     <p class="quelle">Gesucht sind Teams aus der Super League, Bundesliga, Premier League, La Liga, Serie A, Ligue 1 und Primeira Liga. Daten wie bei den Tabellen und Resultaten.</p>`;
-  if (vorbei) return;
+  const wechsle = i => { werRunde = i; werText = ""; werBinIch(el); };
+  el.querySelectorAll("[data-wb-runde]").forEach(b => b.onclick = () => wechsle(+b.dataset.wbRunde));
+  if (vorbei){ const w = document.getElementById("wb-naechstes"); if (w) w.onclick = () => wechsle(naechste); return; }
   const rate = k => {
     z.versuche.push(k); werText = "";
     if (k === g.key){
       z.geloest = true; konfetti();
-      schreib(KEY_WER, z);
+      schreib(KEY_WER, stand);
       statistik(st => { st.raetsel = (st.raetsel || 0) + 1; if (z.versuche.length <= 2) st.raetselB = (st.raetselB || 0) + 1; });
-    } else schreib(KEY_WER, z);
+    } else schreib(KEY_WER, stand);
     werBinIch(el);
   };
   const inp = document.getElementById("wb-eingabe"), box = document.getElementById("wb-liste");
@@ -2651,7 +2679,7 @@ const HILFE = [
     "<b>Strassenkarte</b> öffnet die Webseite OpenStreetMap in einem neuen Fenster."]],
   ["🎮", "Arena", [
     "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen. Welche Ligen vorkommen, wählt der Admin.",
-    "<b>🕵️ Wer bin ich?</b> Jeden Tag ist ein geheimes Team gesucht, für alle das gleiche. Du hast 6 Versuche. Nach jedem falschen Versuch kommt ein neuer Hinweis.",
+    "<b>🕵️ Wer bin ich?</b> Jeden Tag sind 5 geheime Teams gesucht, für alle die gleichen. Oben bei den Zahlen 1 bis 5 wählst du das Rätsel. Pro Team hast du 6 Versuche. Nach jedem falschen Versuch kommt ein neuer Hinweis.",
     "<b>🃏 Team-Quartett</b>: Wähle Gegner, Länge und Stapel. Der bessere Wert gewinnt beide Karten. Bei den Gegentoren gewinnt der kleinere Wert. Bei Gleichstand bekommt die Karten, wer als Nächstes gewinnt. Grosse Stapel mischen zwei Ligen, zum Beispiel die 1. und die 2. Bundesliga. Der Computer kennt deine Karte nicht.",
     "<b>⚔️ Quartett-Duell</b>: Mit verbundenem Tippspiel-Konto kannst du andere Mitspieler herausfordern. Nimmt der andere an, spielt ihr abwechselnd, auch wenn ihr nicht gleichzeitig da seid. Eine rote Zahl bei der Arena zeigt, dass ein Duell auf dich wartet. Nach 7 Tagen ohne Antwort oder Zug läuft es ab.",
     "<b>⚽ Elfmeter</b>: Tippe auf eine Ecke im Tor. Drücke dann «Schiessen», wenn der Zeiger im grünen Feld ist.",

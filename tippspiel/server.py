@@ -222,6 +222,27 @@ def zaehler():
     return zaehlt
 
 
+NATIONAL = {lid for g, ligen in TIPP_LIGEN if g == "Nationalteams" for lid, _ in ligen}
+
+
+def wappen_fuer(d, teams):
+    """{Name: Wappen} wie in den Tabellen der Hauptseite. teams: [(Liga, Name)]"""
+    tab = {}
+    for t in (d.get("tabellen") or {}).values():
+        if not t.get("national"):
+            for g in t.get("gruppen") or []:
+                for r in g:
+                    tab.setdefault(quellen.norm(r["team"]), r["team"])
+    alias, bilder, farben = (d.get(x) or {} for x in ("alias", "wappen", "farben"))
+    out = {}
+    for lid, name in set(teams):
+        n = quellen.norm(name)
+        k = alias.get(n, n)
+        w = {"nat": 1} if lid in NATIONAL else {"n": tab.get(k), "f": bilder.get(k) or bilder.get(n), "c": farben.get(k) or farben.get(n)}
+        out[name] = {x: y for x, y in w.items() if y}
+    return out
+
+
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
 _DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
 STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app",
@@ -794,7 +815,9 @@ class Handler(BaseHTTPRequestHandler):
                                    "punkte": mal(punkte(r["h"], r["a"], s["gh"], s["ga"]), (r["benutzer_id"], s["tk"]) in joker) if s["fertig"] else None}
                                   for r in tipps], key=lambda x: x["name"].lower()),
             })
-        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "joker_fest": fest, "wappen": d.get("wappen", {}),
+        self.senden(200, {"offen": out_offen, "vorbei": out_vorbei, "joker_fest": fest,
+                          "wappen": wappen_fuer(d, [(s["l"], s[x]) for s in out_offen for x in "ha"]
+                                                + [(s["liga"], s[x]) for s in vorbei for x in ("heim", "gast")]),
                           "ligen": [n for lid, n in LIGA_NAME.items() if lid in top]})
 
     def api_POST_tipp(self):
