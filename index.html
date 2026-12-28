@@ -571,6 +571,27 @@ footer p{margin:0 0 8px}
 .qu-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
 .qu-deck button{border:2px solid var(--line);background:var(--bg);padding:13px 10px;font-weight:800;text-align:left}
 .qu-deck button:hover{border-color:var(--cyan)}
+.qu-deck button small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:3px}
+.qu-titel{font-size:20px;font-style:italic;text-transform:uppercase}
+.qu-schritt{margin:18px 0 8px;font-size:15px}
+.qu-gruppe{margin-top:14px;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.qu-gruppe+.qu-deck{margin-top:6px}
+.qu-chips{margin:0;flex-wrap:wrap}
+.qu-stand .er{text-align:right;min-width:0;overflow-wrap:anywhere}
+.qu-duell{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg);padding:10px;margin-top:8px;font-size:14px}
+.qu-duell.jetzt{border-color:var(--lime)}
+.qu-duell>div{flex:1 1 200px;min-width:0}.qu-duell b{overflow-wrap:anywhere}
+.qu-duell small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.qu-duell span{color:var(--muted);font-weight:700}
+.qu-duell button{border:0;background:var(--lime);color:#0a0f1f;font-weight:900;padding:10px 12px;font-size:13px}
+.qu-duell button.zweit{background:#26336a;color:#fff}
+.qu-verlauf{margin-top:16px;text-align:left;font-size:13px}.qu-verlauf summary{cursor:pointer;font-weight:800;color:var(--cyan)}
+.qu-verlauf div{display:grid;grid-template-columns:18px 1fr 22px 1fr;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.qu-verlauf i,.qu-verlauf em{font-style:normal;color:var(--muted);text-align:center}.qu-verlauf span{min-width:0;overflow-wrap:anywhere}.qu-verlauf .r{text-align:right}
+.qu-verlauf .gut{color:var(--lime)}.qu-verlauf .schlecht{color:#ff8fb3}
+.tab[data-tab],.chip[data-arena]{position:relative}
+.marke{position:absolute;top:-4px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;line-height:20px;text-align:center;font-style:normal;z-index:1}
+@media (max-width:640px){nav.leiste-unten .marke{top:2px;right:calc(50% - 22px)}}
 
 /* ---------- Wer bin ich? ---------- */
 .wb-tipps{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}
@@ -689,7 +710,7 @@ footer p{margin:0 0 8px}
     <h3>Hinweis</h3>
     <p>Dies ist eine private Fan-Seite von Flurin und seinem Vater. Sie ist nur für den privaten Gebrauch gedacht und nicht kommerziell. Alle Angaben ohne Gewähr: Resultate, Torschützen und Tabellen werden automatisch übernommen und können Fehler enthalten oder verspätet sein.</p>
     <p>Daten: Resultate und Torschützen von API-Football (api-sports.io). Spielplan auch von OpenLigaDB und openfootball (gemeinfrei). Frühere Resultate und Statistik von football-data.co.uk. Tabellen von Wikipedia (Lizenz CC BY-SA 4.0, Link bei jeder Tabelle). Diese Seite hat keine Verbindung zu Ligen, Verbänden oder Vereinen. Namen und Wappen von Vereinen und Wettbewerben gehören ihren Inhabern. Gezeigt werden nur Wappen, die auf Wikimedia Commons als gemeinfrei gekennzeichnet sind. Sonst zeigt die Seite ein eigenes Schild in den Vereinsfarben (Trikotfarben laut Wikipedia und Wikidata), das kein offizielles Logo ist. Stadien von Wikipedia (CC BY-SA 4.0) und Wikidata (gemeinfrei), Weltkarte von Natural Earth (gemeinfrei).</p>
-    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Was ein Tippspiel-Konto speichert, steht in der Hilfe («?») unter «Was wird gespeichert?». Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams und angepinnte Ligen werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
+    <p>Datenschutz: Diese Seite setzt keine Cookies und wertet Besucher nicht aus. Deine Lieblingsteams und was du schon gesehen hast, werden nur in deinem eigenen Browser gespeichert. Die Seite liegt bei GitHub Pages; GitHub kann aus technischen Gründen Zugriffe protokollieren. Das Tippspiel läuft auf einem privaten Rechner in der Schweiz und braucht ein Login; dort wird nur ein technisch nötiges Cookie für die Anmeldung gesetzt. Was ein Tippspiel-Konto speichert, steht in der Hilfe («?») unter «Was wird gespeichert?». Live-Resultate, Kalender, Morgen-Radio und Tor-Ansagen kommen vom selben Rechner; er speichert dabei keine IP-Adressen. Wer die Arena mit seinem Tippspiel-Konto verbindet, dessen Arena-Stand (Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie), Lieblingsteams, angepinnte Ligen und Quartett-Duelle werden dort beim Konto gespeichert, sonst bleiben sie nur im Browser.</p>
     <p>Morgen-Radio und Tor-Ansagen: Die Texte entstehen automatisch aus den Resultaten. Die Stimmen sind künstlich (Sprachmodell Qwen3-TTS) und gehören keinem echten Menschen. Namen können dabei falsch ausgesprochen werden.</p>
   </footer>
 </div>
@@ -1362,6 +1383,7 @@ const ABZEICHEN = [
   {id:"werB",   emo:"⚡", titel:"Blitzmerker",      text:"Ein geheimes Team mit höchstens 2 Hinweisen erraten", ok: x => (x.st.raetselB || 0) >= 1},
   {id:"quart1", emo:"🃏", titel:"Kartenhai",        text:"Ein Team-Quartett gegen den Computer gewonnen", ok: x => (x.st.quartettS || 0) >= 1},
   {id:"quart10",emo:"🎩", titel:"Quartett-Meister", text:"10 Team-Quartette gewonnen", ok: x => (x.st.quartettS || 0) >= 10},
+  {id:"freund1",emo:"🤺", titel:"Duell-Sieger",     text:"Ein Quartett-Duell gegen einen Mitspieler gewonnen", ok: x => (x.st.freundS || 0) >= 1},
   {id:"wenn1",  emo:"🧮", titel:"Orakel",           text:"Bei «Was wäre, wenn?» alle Spiele einer Liga ausgefüllt", ok: x => (x.st.wenn || 0) >= 1},
   {id:"welt10", emo:"🌍", titel:"Weltenbummler",    text:"10 Mal ein Stadion auf der Weltkarte besucht", ok: x => (x.st.stadien || 0) >= 10},
   {id:"elf100", emo:"💪", titel:"Trainingsfleiss",  text:"100 Elfmeter geschossen", ok: x => x.e.schuesse >= 100},
@@ -1470,7 +1492,8 @@ function arenaTrennen(){
   if (!konto) return;
   if (!confirm(`Arena auf diesem Gerät vom Konto ${konto.name} trennen?\n\nDein Stand bleibt im Konto gespeichert. Auf diesem Gerät beginnt die Arena danach bei null, bis sich jemand verbindet. Lieblingsteams und angepinnte Ligen bleiben auf diesem Gerät.`)) return;
   clearTimeout(abgleichTimer);
-  for (const k of [KEY_KONTO, ...ARENA_KEYS]) localStorage.removeItem(k);
+  for (const k of [KEY_KONTO, KEY_QU_GESEHEN, ...ARENA_KEYS]) localStorage.removeItem(k);
+  qd = quLage = null; quGegner = 0; quGemeldet.clear();
   serie(); zeichne();
 }
 
@@ -1495,9 +1518,10 @@ function arenaFuellen(){
   if (!el) return;
   if (arenaWahl === "quiz") quizZeigen(el);
   else if (arenaWahl === "wer") werBinIch(el);
-  else if (arenaWahl === "quartett") quartettZeigen(el);
+  else if (arenaWahl === "quartett"){ quartettZeigen(el); if (!qd && !qu) quLageHolen().then(neu => { if (neu && !qd && !qu) quNeu(); quTakt(); }); else quTakt(); }
   else if (arenaWahl === "elfer") elferZeigen(el);
   else abzeichenZeigen(el);
+  quMarke();
 }
 
 /* ---- Quiz des Tages ---- */
@@ -1796,103 +1820,271 @@ async function wasWaereWenn(lid){
   });
 }
 
-/* ---- Team-Quartett gegen den Computer ---- */
+/* ---- Team-Quartett gegen den Computer oder gegen Mitspieler ---- */
 const staerkeNote = x => Math.max(1, Math.min(99, Math.round(50 + 45 * x)));   // Angriff und Abwehr als Note von 1 bis 99
-const QU_WERTE = [   // [Feld, Bild, Name, Zusatz, hoher Wert gewinnt, Nachkommastellen]
+const QU_WERTE = [   // [Feld, Bild, Name, Zusatz, hoher Wert gewinnt, Nachkommastellen], gleiche Reihenfolge wie WERTE in tippspiel/quartett.py
   ["a", "⚔️", "Angriff", "Note 1 bis 99", true, 0], ["d", "🛡️", "Abwehr", "Note 1 bis 99", true, 0],
   ["tf", "⚽", "Tore", "pro Spiel", true, 2], ["tg", "🥅", "Gegentore", "pro Spiel, wenig gewinnt", false, 2],
   ["ph", "🏟️", "Daheim", "Punkte pro Spiel", true, 2], ["pa", "🚌", "Auswärts", "Punkte pro Spiel", true, 2]];
-const QU_DECKS = [["stars", "🌟 Europas Stars"], ["207", "🇨🇭 Super League"], ["78", "🇩🇪 Bundesliga"], ["39", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League"], ["140", "🇪🇸 La Liga"], ["135", "🇮🇹 Serie A"], ["61", "🇫🇷 Ligue 1"], ["94", "🇵🇹 Primeira Liga"]];
-const QU_STARS = {39: 6, 140: 4, 135: 4, 78: 4, 61: 3, 94: 3, 207: 3};
-let qu = null;
+const QU_LAENGEN = [[8, "Kurz"], [12, "Mittel"], [18, "Lang"]], KEY_QU = "ff_quartett", KEY_QU_GESEHEN = "ff_quartett_gesehen";
+let qu = null;                                     // laufendes Spiel gegen den Computer
+let quStapel = [], quLage = null, quGemeldet = new Set(), quTimer = null, quGegner = 0, quMeldung = "";
+let qd = null;                                     // offenes Duell gegen einen Mitspieler (Stand vom Server)
 const mische = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const quWert = (k, w) => w[5] ? k.x[w[0]].toFixed(w[5]).replace(".", ",") : String(k.x[w[0]]);
+const quOffen = () => tab === "arena" && arenaWahl === "quartett";
+let quBild = "menue";
+function quNeu(){
+  const el = document.getElementById("arena"); if (!el || !quOffen()) return;
+  quartettZeigen(el);
+  const bild = qd ? "duell" + qd.id : qu ? "computer" : "menue";   // neues Bild: nach oben, sonst steht man unten beim Fusstext
+  if (bild !== quBild){ quBild = bild; const oben = el.getBoundingClientRect().top; if (oben < 0) window.scrollBy(0, oben - 80); }
+}
+function quMerken(d){   // Stand eines Duells auch in der Übersicht nachführen, damit die rote Zahl stimmt
+  const x = quLage && quLage.duelle.find(y => y.id === d.id);
+  if (x){ for (const k of ["dran", "status", "runde", "meine", "seine"]) x[k] = d[k]; if (d.dran) quGemeldet.add(d.id + ":laeuft"); quMarke(); }
+}
+const quName = id => (quStapel.find(s => s.id === id) || {name: "Quartett"}).name;
 function quVergleich(w, a, b){ const x = +a.x[w[0]].toFixed(w[5]), y = +b.x[w[0]].toFixed(w[5]); return x === y ? 0 : (x > y) === w[4] ? 1 : -1; }
 async function quTeams(lid){
   const S = await lade(`statistik/${lid}.json`), T = D.tabellen[lid], aus = [];
   if (!S.teams || !T) return aus;
   for (const g of T.gruppen) for (const r of g){
     const x = S.teams[norm(r.team)];
-    if (x && QU_WERTE.every(w => x[w[0]] != null)) aus.push({team: r.team, lid: +lid, liga: T.name, kraft: x.a + x.d, x: {...x, a: staerkeNote(x.a), d: staerkeNote(x.d)}});
+    if (x && QU_WERTE.every(w => x[w[0]] != null)) aus.push({team: r.team, liga: T.name, kraft: x.a + x.d, x: {...x, a: staerkeNote(x.a), d: staerkeNote(x.d)}});
   }
   return aus.sort((a, b) => b.kraft - a.kraft);
 }
-async function quStart(deck){
-  let k;
-  if (deck === "stars") k = (await Promise.all(Object.entries(QU_STARS).map(async ([l, n]) => (await quTeams(l)).slice(0, n)))).flat();
-  else k = await quTeams(deck);
-  k = mische(k).slice(0, 16);
-  if (k.length % 2) k.pop();
-  if (k.length < 6) return false;
-  const h = k.length / 2;
-  qu = {deck, alle: k, ich: k.slice(0, h), er: k.slice(h), runde: 0, runden: h, meine: 0, seine: 0, topf: 0, dran: Math.random() < 0.5 ? "ich" : "er", wahl: null, offen: false};
+async function quStart(deck, laenge){
+  const s = quStapel.find(x => x.id === deck);
+  if (!s) return false;
+  const alle = (await Promise.all(Object.entries(s.ligen).map(async ([l, n]) => { const t = await quTeams(l); return n ? t.slice(0, n) : t; }))).flat();
+  const h = Math.min(laenge, Math.floor(alle.length / 2)), k = mische(alle);
+  if (h < 3) return false;
+  qu = {deck, laenge, alle, ich: k.slice(0, h), er: k.slice(h, 2 * h), runde: 0, runden: h, meine: 0, seine: 0, topf: 0, dran: Math.random() < 0.5 ? "ich" : "er", wahl: null, offen: false, log: []};
   if (qu.dran === "er") quComputerWaehlt();
   statistik(st => st.quartett = (st.quartett || 0) + 1);
   return true;
 }
-function quComputerWaehlt(){   // schaut nur auf seine eigene Karte: meistens der Wert, der im Stapel am besten dasteht
+function quComputerWaehlt(){   // kennt nur seine eigene Karte und den ganzen Stapel, nicht die Karten des Spielers
   const k = qu.er[qu.runde], gut = QU_WERTE.map((w, i) => ({i, n: qu.alle.filter(x => x !== k && quVergleich(w, k, x) > 0).length})).sort((a, b) => b.n - a.n);
   qu.wahl = Math.random() < 0.65 ? gut[0].i : gut[1 + Math.floor(Math.random() * 2)].i;
 }
 function quAufdecken(){
   const v = quVergleich(QU_WERTE[qu.wahl], qu.ich[qu.runde], qu.er[qu.runde]);
   qu.offen = true; qu.ergebnis = v; qu.topf += 2;
+  qu.log.push({w: qu.wahl, e: v, ich: qu.ich[qu.runde], er: qu.er[qu.runde]});
   if (v > 0){ qu.meine += qu.topf; qu.gewonnen = qu.topf; qu.topf = 0; qu.dran = "ich"; }
   else if (v < 0){ qu.seine += qu.topf; qu.gewonnen = qu.topf; qu.topf = 0; qu.dran = "er"; }
 }
-function quartettZeigen(el){
-  if (!qu){
-    const st = lies(KEY_STAT, {});
-    el.innerHTML = `<div class="quiz-karte"><b style="font-size:20px;font-style:italic;text-transform:uppercase">🃏 Team-Quartett</b>
-      <p class="quiz-info">Du und der Computer habt je einen Stapel Teams. Wer dran ist, wählt einen Wert. Der bessere Wert gewinnt beide Karten und darf wieder wählen. Am Schluss zählt, wer mehr Karten hat.</p>
-      <div class="qu-deck">${QU_DECKS.map(([id, n]) => `<button data-qu-deck="${id}">${n}</button>`).join("")}</div>
-      ${st.quartett ? `<p class="quiz-info">Bis jetzt: <b>${st.quartettS || 0}</b> von ${st.quartett} Quartetten gewonnen.</p>` : ""}</div>
-      <p class="quelle">Die Werte sind echt und ändern sich mit jedem Spieltag. Angriff und Abwehr sind die Noten, mit denen auch der Computer-Tipp rechnet. Quellen: football-data.co.uk, Wikipedia.</p>`;
-    el.querySelectorAll("[data-qu-deck]").forEach(b => b.onclick = async () => {
-      el.querySelectorAll("[data-qu-deck]").forEach(x => x.disabled = true);
-      if (await quStart(b.dataset.quDeck)){ if (arenaWahl === "quartett" && el.isConnected) quartettZeigen(el); }
-      else { qu = null; quartettZeigen(el); toast({kopf: "🃏 Gerade nicht möglich", text: "Die Karten konnten nicht geladen werden. Versuch es später nochmals."}); }
-    });
-    return;
-  }
+// Spielfeld, gleich für Computer und Mitspieler. b = null: Karte des Gegners noch verdeckt
+function quBrett({a, b, wahl, dran, runde, runden, meine, seine, gegner, bild, meldung, unten}){
+  const karteHtml = (k, wer) => `<div class="qu-karte ${wer}">${wappen(k.team)}<b>${esc(k.team)}</b><small>${esc(k.liga)}</small></div>`;
+  return `<div class="quiz-karte"><div class="qu-stand"><span>Du <b>${meine}</b></span><span style="color:var(--muted)">Runde ${runde + 1} von ${runden}</span><span class="er"><b style="color:var(--pink)">${seine}</b> ${esc(gegner)}</span></div>
+    <div class="qu-karten">${karteHtml(a, "")}${b ? karteHtml(b, "computer") : `<div class="qu-karte computer zu" role="img" aria-label="Verdeckte Karte von ${esc(gegner)}">${bild}</div>`}</div>
+    <p class="qu-meldung" role="status">${meldung}</p>
+    <div class="qu-reihen">${QU_WERTE.map((x, i) => { const v = b ? quVergleich(x, a, b) : 0;
+      return `<button data-qu="${i}" class="${i === wahl ? "gewaehlt" : ""}"${dran ? "" : " disabled"}><b class="${v > 0 ? "gut" : v < 0 ? "schlecht" : ""}">${quWert(a, x)}</b><span>${x[1]} ${x[2]}<small>${x[3]}</small></span><b class="${v < 0 ? "gut" : v > 0 ? "schlecht" : ""}">${b ? quWert(b, x) : "?"}</b></button>`; }).join("")}</div>${unten}</div>`;
+}
+const quVerlauf = l => l.length ? `<details class="qu-verlauf"><summary>Alle Runden ansehen</summary>${l.map((z, i) => { const w = QU_WERTE[z.w];
+  return `<div><i>${i + 1}</i><span class="${z.e > 0 ? "gut" : ""}">${esc(z.ich.team)} <b>${quWert(z.ich, w)}</b></span><em title="${w[2]}">${w[1]}</em><span class="r ${z.e < 0 ? "schlecht" : ""}"><b>${quWert(z.er, w)}</b> ${esc(z.er.team)}</span></div>`; }).join("")}</details>` : "";
+
+async function quartettZeigen(el){
+  if (!quStapel.length){ quStapel = (await lade("quartett.json")).stapel || []; if (!el.isConnected || !quOffen()) return; }
+  if (qd) return quDuellZeigen(el);
+  if (qu) return quComputerZeigen(el);
+  quMenue(el);
+}
+function quMenue(el){
+  const st = lies(KEY_STAT, {}), konto = lies(KEY_KONTO, null), an = !!(konto && konto.schluessel), wahl = lies(KEY_QU, {});
+  const laenge = QU_LAENGEN.some(l => l[0] === wahl.laenge) ? wahl.laenge : 8, spieler = an && quLage ? quLage.spieler : [];
+  if (quGegner > 0 && !spieler.some(p => p.id === quGegner)) quGegner = 0;
+  const g = spieler.find(p => p.id === quGegner), groesse = s => Object.entries(s.ligen).reduce((x, [l, n]) => x + (n || ((D.tabellen[l] || {}).gruppen || []).flat().length), 0);
+  const gruppen = [...new Set(quStapel.map(s => s.gruppe))];
+  const offene = an && quLage ? quLage.duelle : [], alte = an && quLage ? quLage.alte : [];
+  const zeile = d => `<div class="qu-duell${d.dran || (d.status === "offen" && !d.gefordert) ? " jetzt" : ""}"><div><b>${esc(d.gegner)}</b><small>${esc(quName(d.stapel))} · ${d.status === "laeuft" ? `Runde ${d.runde + 1} von ${d.runden} · ${d.meine}:${d.seine}` : `bis ${d.runden} Runden`}</small></div>
+    ${d.status === "laeuft" ? `<button data-qd-auf="${d.id}">${d.dran ? "Du bist dran ▶" : "Ansehen"}</button>`
+      : d.gefordert ? `<span>wartet auf Antwort</span><button class="zweit" data-qd="zurueck" data-id="${d.id}">Zurückziehen</button>`
+      : `<button data-qd="annehmen" data-id="${d.id}">Annehmen</button><button class="zweit" data-qd="ablehnen" data-id="${d.id}">Ablehnen</button>`}</div>`;
+  const ende = d => d.status === "abgelehnt" ? "abgelehnt" : d.status === "abgelaufen" ? "abgelaufen" : (d.sieg > 0 ? "🏆 gewonnen" : d.sieg < 0 ? "verloren" : "unentschieden") + (d.status === "aufgegeben" ? " (aufgegeben)" : ` ${d.meine}:${d.seine}`);
+  el.innerHTML = `${offene.length ? `<div class="quiz-karte qu-liste"><b class="qu-titel">⚔️ Deine Duelle</b>${offene.map(zeile).join("")}</div>` : ""}
+    <div class="quiz-karte"><b class="qu-titel">🃏 Team-Quartett</b>
+      <p class="quiz-info">Beide haben einen Stapel Teams. Wer dran ist, wählt einen Wert. Der bessere Wert gewinnt beide Karten und darf wieder wählen. Am Schluss zählt, wer mehr Karten hat.</p>
+      ${quMeldung ? `<p class="qu-meldung" role="status">${esc(quMeldung)}</p>` : ""}
+      <h3 class="qu-schritt">1. Gegen wen?</h3>
+      <div class="leiste qu-chips"><button class="chip${g || quGegner < 0 ? "" : " aktiv"}" data-qu-gegner="0"><span>🤖 Computer</span></button>${an
+        ? spieler.map(p => `<button class="chip${p.id === quGegner ? " aktiv" : ""}" data-qu-gegner="${p.id}"><span>👤 ${esc(p.name)}</span></button>`).join("")
+        : `<button class="chip${quGegner < 0 ? " aktiv" : ""}" data-qu-gegner="-1"><span>👤 Mitspieler</span></button>`}</div>
+      ${g ? `<p class="quiz-info">Gegen ${esc(g.name)} bis jetzt: <b>${g.bilanz[0]}</b> gewonnen, <b>${g.bilanz[2]}</b> verloren, <b>${g.bilanz[1]}</b> unentschieden.${g.verbunden ? "" : ` ${esc(g.name)} hat die Arena noch nicht verbunden und sieht deine Herausforderung im Tippspiel.`}</p>` : ""}
+      ${an && !quLage ? `<p class="quiz-info">Die Mitspieler werden geladen …</p>` : an && !spieler.length ? `<p class="quiz-info">Im Tippspiel gibt es noch keine Mitspieler.</p>` : ""}
+      ${quGegner < 0 ? `<div class="konto-leiste lokal"><span>Für ein Duell gegen Mitspieler brauchst du ein Tippspiel-Konto.</span><a href="${TIPP}/#arena-verbinden">Mit Tippspiel-Konto verbinden</a></div>` : `
+      <h3 class="qu-schritt">2. Wie lang?</h3>
+      <div class="leiste qu-chips">${QU_LAENGEN.map(([n, t]) => `<button class="chip${n === laenge ? " aktiv" : ""}" data-qu-laenge="${n}"><span>${t}: ${n} Runden</span></button>`).join("")}</div>
+      <h3 class="qu-schritt">3. ${g ? `Stapel wählen und ${esc(g.name)} herausfordern` : "Stapel wählen und los"}</h3>
+      ${gruppen.map(x => `<div class="qu-gruppe">${esc(x)}</div><div class="qu-deck">${quStapel.filter(s => s.gruppe === x).map(s => { const t = groesse(s), r = Math.min(laenge, Math.floor(t / 2));
+        return `<button data-qu-deck="${s.id}">${esc(s.name)}<small>${t} Teams${r < laenge ? ` · nur ${r} Runden` : ""}</small></button>`; }).join("")}</div>`).join("")}`}
+      ${st.quartett ? `<p class="quiz-info">Gegen den Computer bis jetzt: <b>${st.quartettS || 0}</b> von ${st.quartett} Quartetten gewonnen.</p>` : ""}</div>
+    ${alte.length ? `<div class="quiz-karte qu-liste"><b class="qu-titel">Letzte Duelle</b>${alte.map(d => `<div class="qu-duell"><div><b>${esc(d.gegner)}</b><small>${esc(quName(d.stapel))}</small></div><span>${ende(d)}</span>${d.runde ? `<button class="zweit" data-qd-auf="${d.id}">Ansehen</button>` : ""}</div>`).join("")}</div>` : ""}
+    <p class="quelle">Fair gemischt: Der Computer kennt deine Karte nicht. Bei Duellen mischt der Server, und die Karte des Gegners wird erst nach der Wahl aufgedeckt. Die Werte sind echt und ändern sich mit jedem Spieltag. Angriff und Abwehr sind die Noten, mit denen auch der Computer-Tipp rechnet. Quellen: football-data.co.uk, Wikipedia.</p>`;
+  el.querySelectorAll("[data-qu-gegner]").forEach(b => b.onclick = () => { quGegner = +b.dataset.quGegner; quMeldung = ""; quMenue(el); });
+  el.querySelectorAll("[data-qu-laenge]").forEach(b => b.onclick = () => { schreib(KEY_QU, {laenge: +b.dataset.quLaenge}); quMenue(el); });
+  el.querySelectorAll("[data-qu-deck]").forEach(b => b.onclick = async () => {
+    el.querySelectorAll("button").forEach(x => x.disabled = true); quMeldung = "";
+    if (g){
+      try { await quFrage({aktion: "fordern", an: g.id, stapel: b.dataset.quDeck, runden: laenge}); quMeldung = `✅ Herausforderung an ${g.name} ist unterwegs!`; await quLageHolen(); }
+      catch (x) { quMeldung = x.message; }
+      quNeu(); return;
+    }
+    if (!await quStart(b.dataset.quDeck, laenge)){ qu = null; quMeldung = "Die Karten konnten nicht geladen werden. Versuch es später nochmals."; }
+    quNeu();
+  });
+  el.querySelectorAll("[data-qd-auf]").forEach(b => b.onclick = () => quDuellOeffnen(+b.dataset.qdAuf));
+  el.querySelectorAll("[data-qd]").forEach(b => b.onclick = async () => {
+    el.querySelectorAll("button").forEach(x => x.disabled = true); quMeldung = "";
+    try {
+      const d = await quFrage({aktion: b.dataset.qd, id: +b.dataset.id});
+      if (b.dataset.qd === "annehmen") quDuellSetzen(d);
+      await quLageHolen();
+    } catch (x) { quMeldung = x.message; await quLageHolen(); }
+    quNeu();
+  });
+}
+function quComputerZeigen(el){
   if (qu.runde >= qu.runden){
-    const s = qu.meine > qu.seine ? 1 : qu.meine < qu.seine ? -1 : 0;
+    const s = Math.sign(qu.meine - qu.seine);
     el.innerHTML = `<div class="quiz-karte quiz-ende"><div class="punkte">${qu.meine}:${qu.seine}</div>
       <p style="font-size:18px;font-weight:800">${s > 0 ? "Gewonnen! Du schlägst den Computer! 🏆" : s < 0 ? "Der Computer gewinnt. Revanche?" : "Unentschieden!"}</p>
-      <button class="gross-knopf" id="qu-nochmals"><span>Nochmals ▶</span></button> <button class="gross-knopf" id="qu-stapel" style="background:#26336a;color:#fff"><span>Anderer Stapel</span></button></div>`;
-    const deck = qu.deck;
-    document.getElementById("qu-stapel").onclick = () => { qu = null; quartettZeigen(el); };
-    document.getElementById("qu-nochmals").onclick = async () => { qu = null; await quStart(deck); quartettZeigen(el); };
+      <button class="gross-knopf" id="qu-nochmals"><span>Nochmals ▶</span></button> <button class="gross-knopf" id="qu-stapel" style="background:#26336a;color:#fff"><span>Anderer Stapel</span></button>${quVerlauf(qu.log)}</div>`;
+    const {deck, laenge} = qu;
+    document.getElementById("qu-stapel").onclick = () => { qu = null; quNeu(); };
+    document.getElementById("qu-nochmals").onclick = async () => { qu = null; await quStart(deck, laenge); quNeu(); };
     return;
   }
-  const a = qu.ich[qu.runde], b = qu.er[qu.runde], ichDran = !qu.offen && qu.dran === "ich", w = qu.wahl != null ? QU_WERTE[qu.wahl] : null;
-  const karteHtml = (k, wer) => `<div class="qu-karte ${wer}">${wappen(k.team)}<b>${esc(k.team)}</b><small>${esc(k.liga)}</small></div>`;
+  const ichDran = !qu.offen && qu.dran === "ich", w = qu.wahl != null ? QU_WERTE[qu.wahl] : null;
   const meldung = qu.offen
     ? (qu.ergebnis > 0 ? `✅ Gewonnen! ${qu.gewonnen} Karten für dich.` : qu.ergebnis < 0 ? `❌ Der Computer holt ${qu.gewonnen} Karten.` : `🤝 Gleich! Wer als Nächstes gewinnt, bekommt ${qu.topf} Karten dazu.`)
     : ichDran ? "Du bist dran: Wähle einen Wert!" : `Der Computer wählt: ${w[1]} ${w[2]}`;
-  el.innerHTML = `<div class="quiz-karte"><div class="qu-stand"><span>Du <b>${qu.meine}</b></span><span style="color:var(--muted)">Runde ${qu.runde + 1} von ${qu.runden}</span><span><b style="color:var(--pink)">${qu.seine}</b> Computer</span></div>
-    <div class="qu-karten">${karteHtml(a, "")}${qu.offen ? karteHtml(b, "computer") : `<div class="qu-karte computer zu" aria-label="Verdeckte Karte des Computers">🤖</div>`}</div>
-    <p class="qu-meldung" role="status">${meldung}</p>
-    <div class="qu-reihen">${QU_WERTE.map((x, i) => { const v = qu.offen ? quVergleich(x, a, b) : 0, an = i === qu.wahl;
-      return `<button data-qu="${i}" class="${an ? "gewaehlt" : ""}"${ichDran ? "" : " disabled"}><b class="${v > 0 ? "gut" : v < 0 ? "schlecht" : ""}">${quWert(a, x)}</b><span>${x[1]} ${x[2]}<small>${x[3]}</small></span><b class="${v < 0 ? "gut" : v > 0 ? "schlecht" : ""}">${qu.offen ? quWert(b, x) : "?"}</b></button>`; }).join("")}</div>
-    ${qu.offen || !ichDran ? `<button class="gross-knopf" id="qu-weiter"><span>${!qu.offen ? "Karten vergleichen" : qu.runde + 1 < qu.runden ? "Nächste Karte" : "Zum Ergebnis"} ▶</span></button>` : ""}
-    <p style="margin:14px 0 0"><button class="link-knopf" id="qu-ende" style="font-size:13px">Spiel abbrechen</button></p></div>`;
-  el.querySelectorAll("[data-qu]").forEach(k => k.onclick = () => { qu.wahl = +k.dataset.qu; quAufdecken(); if (qu.ergebnis > 0) konfetti(k); quartettZeigen(el); });
-  document.getElementById("qu-ende").onclick = () => { qu = null; quartettZeigen(el); };
+  el.innerHTML = quBrett({a: qu.ich[qu.runde], b: qu.offen ? qu.er[qu.runde] : null, wahl: qu.wahl, dran: ichDran, runde: qu.runde, runden: qu.runden, meine: qu.meine, seine: qu.seine, gegner: "Computer", bild: "🤖", meldung,
+    unten: `${qu.offen || !ichDran ? `<button class="gross-knopf" id="qu-weiter"><span>${!qu.offen ? "Karten vergleichen" : qu.runde + 1 < qu.runden ? "Nächste Karte" : "Zum Ergebnis"} ▶</span></button>` : ""}
+    <p style="margin:14px 0 0"><button class="link-knopf" id="qu-ende" style="font-size:13px">Spiel abbrechen</button></p>`});
+  el.querySelectorAll("[data-qu]").forEach(k => k.onclick = () => { qu.wahl = +k.dataset.qu; quAufdecken(); if (qu.ergebnis > 0) konfetti(k); quNeu(); });
+  document.getElementById("qu-ende").onclick = () => { qu = null; quNeu(); };
   const weiter = document.getElementById("qu-weiter");
   if (weiter) weiter.onclick = () => {
     if (!qu.offen){ quAufdecken(); if (qu.ergebnis > 0) konfetti(weiter); }
     else {
       qu.runde++; qu.offen = false; qu.wahl = null;
       if (qu.runde < qu.runden){ if (qu.dran === "er") quComputerWaehlt(); }
-      else {
-        const sieg = qu.meine > qu.seine;
-        if (sieg){ konfetti(); statistik(st => st.quartettS = (st.quartettS || 0) + 1); }
-      }
+      else if (qu.meine > qu.seine){ konfetti(); statistik(st => st.quartettS = (st.quartettS || 0) + 1); }
     }
-    quartettZeigen(el);
+    quNeu();
   };
 }
+
+/* ---- Quartett-Duell gegen Mitspieler: Karten und Regeln liegen beim Tippspiel-Server (tippspiel/quartett.py) ---- */
+async function quFrage(daten){
+  const konto = lies(KEY_KONTO, null);
+  if (!konto || !konto.schluessel) throw new Error("Bitte zuerst mit dem Tippspiel-Konto verbinden.");
+  let r;
+  try { r = await fetch(TIPP + "/api/quartett", {method: "POST", cache: "no-store", headers: {"Authorization": "Bearer " + konto.schluessel, "Content-Type": "application/json"}, body: JSON.stringify(daten)}); }
+  catch { throw new Error("Der Server ist gerade nicht erreichbar. Versuch es gleich nochmals."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fehler || "Das hat nicht geklappt. Versuch es später nochmals.");
+  return j;
+}
+const quGesehen = () => qd ? lies(KEY_QU_GESEHEN, {})[qd.id] || 0 : 0;
+function quGesehenSetzen(id, n){ const x = lies(KEY_QU_GESEHEN, {}); x[id] = n; for (const k of Object.keys(x).sort((a, b) => b - a).slice(40)) delete x[k]; schreib(KEY_QU_GESEHEN, x); }
+function quDuellSetzen(d){
+  // Auf einem anderen Gerät schon gespielt: erst ab der eigenen letzten Wahl aufdecken. Fertige Duelle zeigen gleich das Ergebnis.
+  if (lies(KEY_QU_GESEHEN, {})[d.id] == null){ let n = 0; (d.verlauf || []).forEach((z, i) => { if (z.meineWahl) n = i + 1; }); quGesehenSetzen(d.id, n); }
+  qu = null; qd = d; qd.seit = Date.now(); quMerken(d);
+}
+async function quDuellOeffnen(id){
+  quMeldung = "";
+  try { quDuellSetzen(await quFrage({aktion: "spiel", id})); } catch (x) { quMeldung = x.message; }
+  quNeu(); quTakt();
+}
+function quDuellZeigen(el){
+  const n = quGesehen(), l = qd.verlauf || [], neu = n < l.length, z = neu ? l[n] : null;
+  const zurueck = () => { qd = null; quNeu(); quLageHolen().then(quNeu); };
+  const stand = bis => { let m = 0, s = 0, t = 0, g = 0; for (const x of l.slice(0, bis)){ t += 2; g = t; if (x.e > 0){ m += t; t = 0; } else if (x.e < 0){ s += t; t = 0; } } return {m, s, t, g}; };
+  if (!neu && qd.status !== "laeuft"){
+    const s = qd.sieg, auf = qd.status === "aufgegeben";
+    el.innerHTML = `<div class="quiz-karte quiz-ende"><div class="punkte">${qd.meine}:${qd.seine}</div>
+      <p style="font-size:18px;font-weight:800">${qd.status === "abgelaufen" ? "Das Duell ist abgelaufen: 7 Tage ohne Zug." : s > 0 ? `Gewonnen gegen ${esc(qd.gegner)}! 🏆` : s < 0 ? `${esc(qd.gegner)} gewinnt. Revanche?` : `Unentschieden gegen ${esc(qd.gegner)}!`}</p>
+      ${auf ? `<p class="quiz-info">${s > 0 ? `${esc(qd.gegner)} hat aufgegeben.` : "Du hast aufgegeben."}</p>` : ""}
+      <button class="gross-knopf" id="qd-zurueck"><span>Zur Übersicht ▶</span></button>${quVerlauf(l)}</div>`;
+    document.getElementById("qd-zurueck").onclick = zurueck;
+    return;
+  }
+  const st = stand(neu ? n + 1 : n), w = z ? QU_WERTE[z.w] : null, gegner = esc(qd.gegner);
+  const meldung = z ? `${z.meineWahl ? "" : `${gegner} wählte ${w[1]} ${w[2]}. `}${z.e > 0 ? `✅ ${st.g} Karten für dich!` : z.e < 0 ? `❌ ${gegner} holt ${st.g} Karten.` : `🤝 Gleich! Wer als Nächstes gewinnt, bekommt ${st.t} Karten dazu.`}`
+    : quMeldung ? esc(quMeldung) : qd.dran ? "Du bist dran: Wähle einen Wert!" : `Warte auf ${gegner} …`;
+  el.innerHTML = quBrett({a: z ? z.ich : qd.karte, b: z ? z.er : null, wahl: z ? z.w : null, dran: !z && qd.dran, runde: n, runden: qd.runden, meine: st.m, seine: st.s, gegner: qd.gegner, bild: "👤", meldung,
+    unten: `${z ? `<button class="gross-knopf" id="qd-weiter"><span>${n + 1 < qd.runden ? "Nächste Karte" : "Zum Ergebnis"} ▶</span></button>` : qd.dran ? "" : `<p class="quiz-info">Du kannst die Seite schliessen und später weiterspielen. Hier geht es weiter, sobald ${gegner} gewählt hat. Nach 7 Tagen ohne Zug läuft das Duell ab.</p>`}
+    <p style="margin:14px 0 0;display:flex;gap:18px;flex-wrap:wrap"><button class="link-knopf" id="qd-zurueck" style="font-size:13px">Zur Übersicht</button>${qd.status === "laeuft" ? `<button class="link-knopf" id="qd-auf" style="font-size:13px">Aufgeben</button>` : ""}</p>`});
+  el.querySelectorAll("[data-qu]").forEach(k => k.onclick = async () => {
+    const id = qd.id;
+    el.querySelectorAll("[data-qu]").forEach(x => x.disabled = true); k.classList.add("gewaehlt"); quMeldung = "";
+    try {
+      const d = await quFrage({aktion: "waehlen", id, runde: n, wert: +k.dataset.qu});
+      if (!qd || qd.id !== id) return;
+      qd = {...d, seit: Date.now()}; quMerken(d);
+      if (d.verlauf[n].e > 0) konfetti(k.isConnected ? k : undefined);
+    } catch (x) { quMeldung = x.message; }
+    quNeu(); quMeldung = ""; quTakt();
+  });
+  const weiter = document.getElementById("qd-weiter");
+  if (weiter) weiter.onclick = () => { quGesehenSetzen(qd.id, n + 1); if (n + 1 === l.length && qd.status === "fertig"){ if (qd.sieg > 0) konfetti(); quLageHolen(); } quNeu(); };
+  document.getElementById("qd-zurueck").onclick = zurueck;
+  const auf = document.getElementById("qd-auf");
+  if (auf) auf.onclick = async () => {
+    if (!confirm(`Duell gegen ${qd.gegner} aufgeben? Dann gewinnt ${qd.gegner}.`)) return;
+    try { const d = await quFrage({aktion: "aufgeben", id: qd.id}); quGesehenSetzen(d.id, d.verlauf.length); qd = d; } catch (x) { quMeldung = x.message; }
+    quNeu(); quMeldung = ""; quLageHolen();
+  };
+}
+async function quLageHolen(){
+  const konto = lies(KEY_KONTO, null);
+  if (!konto || !konto.schluessel){ quLage = null; quMarke(); return false; }
+  let neu; try { neu = await quFrage({aktion: "liste"}); } catch { return false; }
+  const anders = JSON.stringify(neu) !== JSON.stringify(quLage);
+  quLage = neu; quMarke();
+  if (neu.siege > (lies(KEY_STAT, {}).freundS || 0)) statistik(s => s.freundS = neu.siege);
+  const jetzt = neu.duelle.filter(d => d.dran || (d.status === "offen" && !d.gefordert));
+  const frisch = jetzt.filter(d => !quGemeldet.has(d.id + ":" + d.status));   // pro Duell höchstens zwei Hinweise: Herausforderung und erster Zug
+  jetzt.forEach(d => quGemeldet.add(d.id + ":" + d.status));
+  if (frisch.length && !quOffen()){
+    const d = frisch[0];
+    toast({kopf: "🃏 Quartett-Duell", text: (d.status === "offen" ? `${d.gegner} fordert dich heraus!` : `Du bist am Zug gegen ${d.gegner}.`) + (frisch.length > 1 ? ` Und ${frisch.length - 1} weitere.` : ""), fav: true, quartett: true});
+  }
+  return anders;
+}
+function quMarke(){
+  const n = quLage ? quLage.duelle.filter(d => (d.status === "laeuft" && d.dran) || (d.status === "offen" && !d.gefordert)).length : 0;
+  for (const b of document.querySelectorAll('[data-tab="arena"],[data-arena="quartett"]')){
+    let m = b.querySelector(".marke");
+    if (!n){ if (m) m.remove(); continue; }
+    if (!m){ m = document.createElement("strong"); m.className = "marke"; b.appendChild(m); }
+    m.textContent = n; m.setAttribute("aria-label", n + (n === 1 ? " Duell wartet auf dich" : " Duelle warten auf dich"));
+  }
+}
+// Ein einziger Taktgeber: im wartenden Duell alle 3 Sekunden (nach 3 Minuten alle 15), in der Übersicht alle 10, sonst jede Minute
+function quTakt(){
+  clearTimeout(quTimer);
+  const wartet = qd && quOffen() && qd.status === "laeuft" && !qd.dran;
+  quTimer = setTimeout(async () => {
+    try {
+      if (document.visibilityState !== "visible") return;
+      if (wartet){
+        const id = qd && qd.id; if (!id) return;
+        const d = await quFrage({aktion: "spiel", id});
+        if (qd && qd.id === id && (d.verlauf.length !== qd.verlauf.length || d.status !== qd.status || d.dran !== qd.dran)){ qd = {...d, seit: Date.now()}; quMerken(d); quNeu(); }
+      } else if (await quLageHolen() && !qd && !qu) quNeu();
+    } catch {} finally { quTakt(); }
+  }, wartet ? (Date.now() - qd.seit < 180e3 ? 3000 : 15000) : quOffen() && !qd && !qu ? 10000 : 60000);
+}
+function quartettOeffnen(){ tab = "arena"; arenaWahl = "quartett"; qd = null; zeichne(); window.scrollTo({top: 0}); quLageHolen().then(() => { quNeu(); quTakt(); }); }
 
 /* ---- Wer bin ich? Jeden Tag ein geheimes Team, für alle das gleiche ---- */
 const KEY_WER = "ff_werbinich", WER_LIGEN = ["207", "78", "39", "140", "135", "61"], WER_VERSUCHE = 6;
@@ -2460,7 +2652,8 @@ const HILFE = [
   ["🎮", "Arena", [
     "<b>🧠 Quiz des Tages</b>: Jeden Tag 5 neue Fragen zu den echten Resultaten und Tabellen. Welche Ligen vorkommen, wählt der Admin.",
     "<b>🕵️ Wer bin ich?</b> Jeden Tag ist ein geheimes Team gesucht, für alle das gleiche. Du hast 6 Versuche. Nach jedem falschen Versuch kommt ein neuer Hinweis.",
-    "<b>🃏 Team-Quartett</b>: Wähle einen Stapel und spiele gegen den Computer. Der bessere Wert gewinnt beide Karten. Bei den Gegentoren gewinnt der kleinere Wert. Bei Gleichstand bekommt die Karten, wer als Nächstes gewinnt.",
+    "<b>🃏 Team-Quartett</b>: Wähle Gegner, Länge und Stapel. Der bessere Wert gewinnt beide Karten. Bei den Gegentoren gewinnt der kleinere Wert. Bei Gleichstand bekommt die Karten, wer als Nächstes gewinnt. Grosse Stapel mischen zwei Ligen, zum Beispiel die 1. und die 2. Bundesliga. Der Computer kennt deine Karte nicht.",
+    "<b>⚔️ Quartett-Duell</b>: Mit verbundenem Tippspiel-Konto kannst du andere Mitspieler herausfordern. Nimmt der andere an, spielt ihr abwechselnd, auch wenn ihr nicht gleichzeitig da seid. Eine rote Zahl bei der Arena zeigt, dass ein Duell auf dich wartet. Nach 7 Tagen ohne Antwort oder Zug läuft es ab.",
     "<b>⚽ Elfmeter</b>: Tippe auf eine Ecke im Tor. Drücke dann «Schiessen», wenn der Zeiger im grünen Feld ist.",
     "<b>🏅 Abzeichen</b>: Für viele Dinge auf der Seite gibt es Abzeichen. Schau in der Arena nach, welche dir noch fehlen.",
     "Mit <b>Mit Tippspiel-Konto verbinden</b> werden dein Arena-Stand, deine Lieblingsteams und deine angepinnten Ligen in deinem Konto gespeichert. So geht nichts verloren, auch auf einem anderen Gerät. Den Knopf gibt es in der Arena und unter Meine Teams."]],
@@ -2487,10 +2680,10 @@ const HILFE = [
     "<b>Ohne Konto</b>: Lieblingsteams, angepinnte Ligen und der Arena-Stand bleiben nur in deinem Browser. Was du schon gesehen hast, bleibt immer nur dort, auch mit Konto. Das gilt auch für deine Tipps bei «Was wäre, wenn?» und deine Versuche bei «Wer bin ich?». Die Seite setzt keine Cookies und wertet Besucher nicht aus.",
     "<b>Mit Tippspiel-Konto</b> speichert ein privater Rechner in der Schweiz: deinen Spitznamen, das Passwort (nur als unlesbaren Code), wann das Konto angelegt wurde und deine Tipps und Joker mit dem Zeitpunkt.",
     "<b>Angemeldet bleiben</b>: Dafür setzt das Tippspiel ein technisch nötiges Cookie, das 30 Tage gilt.",
-    "<b>Konto mit der Seite verbunden</b>: Dann kommen dazu Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie, Lieblingsteams, angepinnte Ligen und Zähler, zum Beispiel wie viele Duelle du angeschaut oder wie viele Quartette du gewonnen hast. Für jedes verbundene Gerät merkt sich der Rechner einen Schlüssel und wann es zuletzt da war.",
+    "<b>Konto mit der Seite verbunden</b>: Dann kommen dazu Abzeichen, Quiz-Stand, Elfmeter-Rekord, Besuchs-Serie, Lieblingsteams, angepinnte Ligen und Zähler, zum Beispiel wie viele Duelle du angeschaut oder wie viele Quartette du gewonnen hast. Auch deine Quartett-Duelle liegen dort: Gegner, Karten, gewählte Werte und Ergebnis. Für jedes verbundene Gerät merkt sich der Rechner einen Schlüssel und wann es zuletzt da war.",
     "<b>Falsches Passwort</b>: Dann merkt sich der Rechner den Spitznamen und die Internet-Adresse, damit niemand Passwörter durchprobieren kann. Das wird eine Stunde nach dem letzten falschen Versuch automatisch gelöscht, bei einer richtigen Anmeldung sofort.",
-    "<b>Wer sieht was?</b> Alle Angemeldeten sehen Spitznamen und Punkte in der Rangliste, die Tipps der anderen erst ab Anpfiff. Die Wochen-Zeitung zeigt auf verbundenen Geräten die Rangliste der Woche. Der Admin sieht die Konten und wie viele Tipps jedes hat.",
-    "<b>Löschen</b>: Sag es dem Admin. Mit dem Konto verschwinden auch die Tipps, die Joker und der gespeicherte Arena-Stand."]],
+    "<b>Wer sieht was?</b> Alle Angemeldeten sehen Spitznamen und Punkte in der Rangliste, die Tipps der anderen erst ab Anpfiff. Auf verbundenen Geräten sehen Mitspieler deinen Spitznamen auch in der Gegner-Liste vom Quartett. Die Wochen-Zeitung zeigt auf verbundenen Geräten die Rangliste der Woche. Der Admin sieht die Konten und wie viele Tipps jedes hat.",
+    "<b>Löschen</b>: Sag es dem Admin. Mit dem Konto verschwinden auch die Tipps, die Joker, die Quartett-Duelle und der gespeicherte Arena-Stand."]],
 ];
 function hilfe(){
   const f = fenster("Hilfe");
@@ -2948,7 +3141,7 @@ function news(){
   }, 500 + i * 900));
   if (neu.length > MAX) setTimeout(() => toast({kopf:`+${neu.length - MAX} weitere neue Resultate`, text:"Schau sie dir unter «Resultate» an.", fav:false}), 500 + MAX * 900);
 }
-function toast({spiel, kopf, text, fav}){
+function toast({spiel, kopf, text, fav, quartett}){
   const box = document.getElementById("news");
   const el = document.createElement("div");
   el.className = "toast" + (fav ? " fav" : "");
@@ -2959,7 +3152,7 @@ function toast({spiel, kopf, text, fav}){
       ${tor ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">Letztes Tor: ${esc(tor.wer)} ${tor.min}'${tor.vorlage ? ", Vorlage " + esc(tor.vorlage) : ""}</div>` : ""}
       <div class="knoepfe"><button class="haupt" data-zeige="${spiel.id}">Ansehen</button><button data-zu>OK</button></div>`;
   } else {
-    el.innerHTML = `<div class="kopf">${esc(kopf)}</div><div style="margin-top:6px;font-size:14px">${esc(text)}</div><div class="knoepfe"><button class="haupt" data-zu>Los geht's</button></div>`;
+    el.innerHTML = `<div class="kopf">${esc(kopf)}</div><div style="margin-top:6px;font-size:14px">${esc(text)}</div><div class="knoepfe">${quartett ? `<button class="haupt" data-quartett-auf>Zum Duell</button><button data-zu>Später</button>` : `<button class="haupt" data-zu>Los geht's</button>`}</div>`;
   }
   box.appendChild(el);
   const weg = () => { el.classList.add("weg"); setTimeout(() => el.remove(), 320); };
@@ -2971,7 +3164,8 @@ function toast({spiel, kopf, text, fav}){
       offen.add(s.id); zeichne();
       setTimeout(() => { const k = document.querySelector(`.spiel[data-id="${s.id}"]`); if (k) k.scrollIntoView({behavior:"smooth", block:"center"}); }, 50);
       weg();
-    } else if (e.target.closest("[data-zu]")) weg();
+    } else if (e.target.closest("[data-quartett-auf]")){ weg(); quartettOeffnen(); }
+    else if (e.target.closest("[data-zu]")) weg();
   });
   setTimeout(weg, spiel ? 9000 : 14000);
 }
@@ -3003,11 +3197,12 @@ fetch("daten.json?" + Date.now()).then(r => r.json()).then(d => {
   document.getElementById("stand").innerHTML = `<button class="ampel" id="ampel" aria-expanded="false" aria-controls="ampel-blatt"></button>`;
   ampel();
   arenaVerbindungAusLink();
+  if (location.hash === "#quartett"){ tab = "arena"; arenaWahl = "quartett"; if (!lies(KEY_KONTO, null)) quGegner = -1; history.replaceState(null, "", location.pathname + location.search); }
   serie(); zeichne(); news();
   abgleichen();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ abgleichen(); quLageHolen().then(neu => { if (neu && !qd && !qu) quNeu(); }); } });
   setTimeout(pruefeAbzeichen, 4000);
-  holeLive(); holeAudio(); holeZeitung(); holeHighlights();
+  holeLive(); holeAudio(); holeZeitung(); holeHighlights(); quLageHolen().then(quTakt);
   // Während Spielen jede Minute holen, sonst alle 4 Minuten; die Ampel rechnet jede Minute neu
   setInterval(() => { if (liveMoeglich() || Date.now() - liveGeholt >= 4 * 60e3) holeLive(); ampel(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") holeLive(); });

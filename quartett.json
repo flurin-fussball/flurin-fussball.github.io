@@ -1,0 +1,18 @@
+{"stapel": [
+  {"id": "stars", "name": "🌟 Europas Stars", "gruppe": "Beliebt", "ligen": {"39": 6, "140": 4, "135": 4, "78": 4, "61": 3, "94": 3, "207": 3}},
+  {"id": "cl", "name": "🏆 Champions League", "gruppe": "Beliebt", "ligen": {"2": 0}},
+  {"id": "top5", "name": "👑 Top 5 Ligen", "gruppe": "Beliebt", "ligen": {"39": 0, "140": 0, "135": 0, "78": 0, "61": 0}},
+  {"id": "de12", "name": "🇩🇪 1. und 2. Bundesliga", "gruppe": "Grosse Stapel", "ligen": {"78": 0, "79": 0}},
+  {"id": "ch12", "name": "🇨🇭 Super und Challenge League", "gruppe": "Grosse Stapel", "ligen": {"207": 0, "208": 0}},
+  {"id": "en12", "name": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League und Championship", "gruppe": "Grosse Stapel", "ligen": {"39": 0, "40": 0}},
+  {"id": "espt", "name": "🇪🇸🇵🇹 Spanien und Portugal", "gruppe": "Grosse Stapel", "ligen": {"140": 0, "94": 0}},
+  {"id": "itfr", "name": "🇮🇹🇫🇷 Italien und Frankreich", "gruppe": "Grosse Stapel", "ligen": {"135": 0, "61": 0}},
+  {"id": "nlbe", "name": "🇳🇱🇧🇪 Holland und Belgien", "gruppe": "Grosse Stapel", "ligen": {"88": 0, "144": 0}},
+  {"id": "207", "name": "🇨🇭 Super League", "gruppe": "Eine Liga", "ligen": {"207": 0}},
+  {"id": "78", "name": "🇩🇪 Bundesliga", "gruppe": "Eine Liga", "ligen": {"78": 0}},
+  {"id": "39", "name": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", "gruppe": "Eine Liga", "ligen": {"39": 0}},
+  {"id": "140", "name": "🇪🇸 La Liga", "gruppe": "Eine Liga", "ligen": {"140": 0}},
+  {"id": "135", "name": "🇮🇹 Serie A", "gruppe": "Eine Liga", "ligen": {"135": 0}},
+  {"id": "61", "name": "🇫🇷 Ligue 1", "gruppe": "Eine Liga", "ligen": {"61": 0}},
+  {"id": "94", "name": "🇵🇹 Primeira Liga", "gruppe": "Eine Liga", "ligen": {"94": 0}}
+]}

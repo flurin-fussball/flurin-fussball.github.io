@@ -149,7 +149,7 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:v
   <nav id="nav" hidden></nav>
   <main id="inhalt"><div class="karte">Lade …</div></main>
   <footer>
-    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden auf einem privaten Rechner in der Schweiz: Spitzname, Passwort (nur als unlesbarer Code), Tipps, Joker, die Anmeldung und, wer die Arena verbindet, der Arena-Stand mit Lieblingsteams und angepinnten Ligen. Nach einem falschen Passwort werden auch Spitzname und Internet-Adresse gemerkt, höchstens eine Stunde lang. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
+    Privates Tippspiel unter Freunden, ohne Einsatz und ohne Gewähr. Gespeichert werden auf einem privaten Rechner in der Schweiz: Spitzname, Passwort (nur als unlesbarer Code), Tipps, Joker, die Anmeldung und, wer die Arena verbindet, der Arena-Stand mit Lieblingsteams und angepinnten Ligen sowie die Quartett-Duelle. Nach einem falschen Passwort werden auch Spitzname und Internet-Adresse gemerkt, höchstens eine Stunde lang. Der Admin kann Konten löschen. Eingeloggt bleibt man über ein technisch nötiges Cookie, sonst gibt es keine Cookies und keine Auswertung.
     <br>Punkte: genau richtig 4 · richtige Tordifferenz 3 · richtiger Sieger 2. Mit dem Joker 🃏 zählt ein Spiel pro Woche doppelt. Tippen geht bis zum Anpfiff.
   </footer>
 </div>
@@ -254,7 +254,7 @@ async function zeige(){
   nav();
   const el = $("#inhalt");
   try {
-    if (tab === "tippen") await tippen(el);
+    if (tab === "tippen"){ await tippen(el); quartettHinweis(el); }
     else if (tab === "resultate") await resultate(el);
     else if (tab === "rangliste") await rangliste(el);
     else if (tab === "abzeichen") await abzeichen(el);
@@ -289,6 +289,12 @@ async function tippen(el){
     </div>`;
   }
   el.innerHTML = jokerInfo() + html + dabei();
+}
+async function quartettHinweis(el){   // Herausforderungen aus der Arena der Resultate-Seite
+  let q; try { q = await api("quartett"); } catch { return; }
+  if (tab !== "tippen" || !(q.fordern.length + q.dran.length)) return;
+  const text = [...q.fordern.map(n => `<b>${esc(n)}</b> fordert dich zum Quartett heraus.`), ...q.dran.map(n => `Du bist am Zug gegen <b>${esc(n)}</b>.`)].join("<br>");
+  el.insertAdjacentHTML("afterbegin", `<div class="karte"><b>🃏 Quartett-Duell</b><p style="margin:6px 0 10px">${text}</p><a class="knopf" style="display:inline-block;text-decoration:none" href="https://flurin-fussball.github.io/#quartett"><span>Zum Duell</span></a></div>`);
 }
 const jokerText = an => an ? "🃏 Joker gesetzt: Punkte zählen doppelt" : "🃏 Joker setzen";
 function jokerInfo(){

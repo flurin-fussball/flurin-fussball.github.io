@@ -26,6 +26,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, os.path.join(REPO, "skript"))
 import auswahl  # noqa: E402
+import quellen  # noqa: E402
+import quartett  # noqa: E402
 DATEN = os.environ.get("FF_DATEN", os.path.join(REPO, "daten.json"))
 DB = os.environ.get("FF_DB", os.path.expanduser("~/.local/share/flurin-tippspiel/tipps.db"))
 PORT = int(os.environ.get("FF_PORT", "8090"))
@@ -98,7 +100,7 @@ def schema():
             tk TEXT NOT NULL, zeit INTEGER, PRIMARY KEY(benutzer_id, tk));
         CREATE TABLE IF NOT EXISTS auswahl(bereich TEXT PRIMARY KEY, aus TEXT NOT NULL, zeit INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS ligawahl(id INTEGER PRIMARY KEY, zeit INTEGER NOT NULL, aus TEXT NOT NULL);
-        """)
+        """ + quartett.SCHEMA)
     os.chmod(DB, 0o600)
 
 
@@ -223,7 +225,7 @@ def zaehler():
 # ---------------------------------------------------------------- Arena (Quiz, Elfmeter, Abzeichen der Hauptseite)
 _DATUM = re.compile(r"\d{4}-\d{2}-\d{2}")
 STAT_FELDER = ("steckbriefe", "live", "radio", "ansagen", "duelle", "zeitung", "app",
-               "quartett", "quartettS", "raetsel", "raetselB", "wenn", "stadien")
+               "quartett", "quartettS", "raetsel", "raetselB", "wenn", "stadien", "freundS")
 
 
 def _zahl(x, hoch=10 ** 6):
@@ -436,8 +438,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.verteilen("POST")
 
-    def do_OPTIONS(self):  # Vorabfrage des Browsers fuer /api/arena (Hauptseite auf GitHub Pages)
-        if urlparse(self.path).path != "/api/arena":
+    def do_OPTIONS(self):  # Vorabfrage des Browsers fuer /api/arena und /api/quartett (Hauptseite auf GitHub Pages)
+        if urlparse(self.path).path not in ("/api/arena", "/api/quartett"):
             return self.senden(404, {"fehler": "Nicht gefunden."})
         self.send_response(204)
         for k, v in self.arena_cors() + [("Access-Control-Allow-Methods", "POST"),
@@ -470,6 +472,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.kalender(m.group(1))
             if methode == "POST" and pfad == "/api/arena":
                 return self.arena_abgleich()
+            if methode == "POST" and pfad == "/api/quartett":
+                return self.quartett_duell()
             if not pfad.startswith("/api/"):
                 raise Fehler(404, "Nicht gefunden.")
             if methode == "POST" and self.headers.get("X-Tippspiel") != "1":
@@ -569,6 +573,32 @@ class Handler(BaseHTTPRequestHandler):
     # ---- Arena: Stand der Hauptseite beim Konto speichern (Schluessel pro Geraet statt Cookie)
     def arena_cors(self):
         return [("Access-Control-Allow-Origin", SEITE), ("Vary", "Origin")]
+
+    def quartett_duell(self):
+        """Quartett gegen andere Konten, angemeldet mit dem Arena-Schluessel des Geraets."""
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:].strip() if auth.startswith("Bearer ") else ""
+        try:
+            b = self.json_body()
+            if not isinstance(b, dict):
+                raise Fehler(400, "Ungültige Anfrage.")
+            d = daten()
+            with _lock, db() as c:
+                r = c.execute("SELECT benutzer_id FROM arena_schluessel WHERE hash=?",
+                              (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
+                if not r:
+                    raise Fehler(401, "Nicht verbunden.")
+                tabellen = {str(k): v for k, v in (d.get("tabellen") or {}).items()}
+                body = quartett.ausfuehren(c, r["benutzer_id"], b, REPO, tabellen, quellen.norm)
+        except (Fehler, quartett.Nein) as e:
+            return self.senden(e.code, {"fehler": e.text}, extra=self.arena_cors())
+        self.senden(200, body, extra=self.arena_cors())
+
+    def api_GET_quartett(self):
+        """Hinweis im Tippspiel: offene Herausforderungen und Duelle, bei denen man am Zug ist."""
+        ich = self.benutzer()
+        with _lock, db() as c:
+            self.senden(200, quartett.lage(c, ich["id"]))
 
     def arena_abgleich(self):
         auth = self.headers.get("Authorization", "")
