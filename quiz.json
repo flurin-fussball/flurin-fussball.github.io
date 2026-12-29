@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-28",
+ "datum": "2026-12-29",
  "fragen": [
   {
-   "typ": "resultat",
-   "frage": "Wie ist das Spiel Manchester United gegen Nottingham Forest gestern ausgegangen?",
+   "typ": "leader",
+   "frage": "Wer steht in der Super League (Schweiz) an der Tabellenspitze?",
    "antworten": [
-    "2:1",
-    "2:0",
-    "0:2",
-    "3:0"
+    "Luzern",
+    "Zürich",
+    "Young Boys",
+    "St. Gallen"
    ],
-   "r": 1,
-   "info": "Manchester United 2:0 Nottingham Forest (Premier League (England))."
-  },
-  {
-   "typ": "resultat",
-   "frage": "Wie ist das Spiel Ipswich gegen Brentford am Samstag ausgegangen?",
-   "antworten": [
-    "1:1",
-    "1:0",
-    "0:1",
-    "0:0"
-   ],
-   "r": 3,
-   "info": "Ipswich 0:0 Brentford (Premier League (England))."
+   "r": 2,
+   "info": "Young Boys führt mit 43 Punkten nach 18 Spielen."
   },
   {
    "typ": "tor",
-   "frage": "Wer hat gestern für Chelsea gegen Coventry in der 62. Minute getroffen?",
+   "frage": "Wer hat am Sonntag für Chelsea gegen Coventry in der 62. Minute getroffen?",
    "antworten": [
-    "John Egan",
-    "Noah Sadiki",
-    "Jeremy Doku",
-    "João Pedro"
+    "Nilson Angulo",
+    "João Pedro",
+    "Erling Haaland",
+    "John Egan"
    ],
-   "r": 3,
+   "r": 1,
    "info": "João Pedro, Endstand Coventry 1:3 Chelsea (Premier League (England))."
+  },
+  {
+   "typ": "resultat",
+   "frage": "Wie ist das Spiel Coventry gegen Chelsea am Sonntag ausgegangen?",
+   "antworten": [
+    "2:4",
+    "1:2",
+    "1:3",
+    "3:1"
+   ],
+   "r": 2,
+   "info": "Coventry 1:3 Chelsea (Premier League (England))."
   },
   {
    "typ": "torjaeger",
    "frage": "Wer hat in der Challenge League bisher die meisten Tore geschossen?",
    "antworten": [
-    "Peter Ambrose",
+    "Albin Krasniqi",
+    "Keasse Bah",
     "Elio Rufener",
-    "Varol Tasar",
     "Malko Sartoretti"
    ],
    "r": 3,
    "info": "Malko Sartoretti (Lausanne-Ouchy) mit 5 Toren."
   },
   {
-   "typ": "tor",
-   "frage": "Wer hat gestern für Manchester United gegen Nottingham Forest in der 47. Minute getroffen?",
+   "typ": "vorlage",
+   "frage": "Wer hat am Sonntag das Tor von Kai Havertz in der 71. Minute aufgelegt (Crystal Palace gegen Arsenal)?",
    "antworten": [
-    "João Pedro",
-    "Kai Havertz",
-    "Erling Haaland",
-    "Youri Tielemans"
+    "Marcus Rashford",
+    "Charalampos Kostoulas",
+    "Jeremy Doku",
+    "Martin Odegaard"
    ],
    "r": 3,
-   "info": "Youri Tielemans, Endstand Manchester United 2:0 Nottingham Forest (Premier League (England))."
+   "info": "Die Vorlage kam von Martin Odegaard."
   }
  ]
 }
