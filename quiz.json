@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-29",
+ "datum": "2026-12-30",
  "fragen": [
   {
-   "typ": "leader",
-   "frage": "Wer steht in der Super League (Schweiz) an der Tabellenspitze?",
+   "typ": "torjaeger",
+   "frage": "Wer hat in der Premier League (England) bisher die meisten Tore geschossen?",
    "antworten": [
-    "Luzern",
-    "Zürich",
-    "Young Boys",
-    "St. Gallen"
-   ],
-   "r": 2,
-   "info": "Young Boys führt mit 43 Punkten nach 18 Spielen."
-  },
-  {
-   "typ": "tor",
-   "frage": "Wer hat am Sonntag für Chelsea gegen Coventry in der 62. Minute getroffen?",
-   "antworten": [
-    "Nilson Angulo",
-    "João Pedro",
+    "Thierno Barry",
     "Erling Haaland",
-    "John Egan"
+    "Dominic Calvert-Lewin",
+    "Harvey Barnes"
    ],
    "r": 1,
-   "info": "João Pedro, Endstand Coventry 1:3 Chelsea (Premier League (England))."
-  },
-  {
-   "typ": "resultat",
-   "frage": "Wie ist das Spiel Coventry gegen Chelsea am Sonntag ausgegangen?",
-   "antworten": [
-    "2:4",
-    "1:2",
-    "1:3",
-    "3:1"
-   ],
-   "r": 2,
-   "info": "Coventry 1:3 Chelsea (Premier League (England))."
+   "info": "Erling Haaland (Manchester City) mit 16 Toren."
   },
   {
    "typ": "torjaeger",
-   "frage": "Wer hat in der Challenge League bisher die meisten Tore geschossen?",
+   "frage": "Wie viele Tore hat Anastasios Douvikas (Como) in der Champions League bisher geschossen?",
    "antworten": [
-    "Albin Krasniqi",
-    "Keasse Bah",
-    "Elio Rufener",
-    "Malko Sartoretti"
+    "8",
+    "6",
+    "3",
+    "9"
    ],
-   "r": 3,
-   "info": "Malko Sartoretti (Lausanne-Ouchy) mit 5 Toren."
+   "r": 1,
+   "info": "Anastasios Douvikas hat 6 Tore."
   },
   {
-   "typ": "vorlage",
-   "frage": "Wer hat am Sonntag das Tor von Kai Havertz in der 71. Minute aufgelegt (Crystal Palace gegen Arsenal)?",
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht Borussia Dortmund in der Bundesliga (Deutschland)?",
    "antworten": [
-    "Marcus Rashford",
-    "Charalampos Kostoulas",
-    "Jeremy Doku",
-    "Martin Odegaard"
+    "3.",
+    "5.",
+    "2.",
+    "1."
+   ],
+   "r": 0,
+   "info": "Borussia Dortmund ist auf Platz 3 mit 30 Punkten."
+  },
+  {
+   "typ": "leader",
+   "frage": "Wer steht in der Challenge League an der Tabellenspitze?",
+   "antworten": [
+    "Wil",
+    "Lausanne Ouchy",
+    "Yverdon-Sport",
+    "Winterthur"
+   ],
+   "r": 1,
+   "info": "Lausanne Ouchy führt mit 41 Punkten nach 18 Spielen."
+  },
+  {
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Sevilla in der La Liga?",
+   "antworten": [
+    "26",
+    "27",
+    "32",
+    "29"
    ],
    "r": 3,
-   "info": "Die Vorlage kam von Martin Odegaard."
+   "info": "Sevilla hat 29 Punkte und ist auf Platz 5."
   }
  ]
 }
