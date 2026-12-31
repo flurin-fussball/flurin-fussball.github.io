@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-30",
+ "datum": "2026-12-31",
  "fragen": [
   {
-   "typ": "torjaeger",
-   "frage": "Wer hat in der Premier League (England) bisher die meisten Tore geschossen?",
+   "typ": "punkte",
+   "frage": "Wie viele Punkte hat Thun in der Super League (Schweiz)?",
    "antworten": [
-    "Thierno Barry",
-    "Erling Haaland",
-    "Dominic Calvert-Lewin",
-    "Harvey Barnes"
+    "17",
+    "16",
+    "18",
+    "21"
    ],
-   "r": 1,
-   "info": "Erling Haaland (Manchester City) mit 16 Toren."
-  },
-  {
-   "typ": "torjaeger",
-   "frage": "Wie viele Tore hat Anastasios Douvikas (Como) in der Champions League bisher geschossen?",
-   "antworten": [
-    "8",
-    "6",
-    "3",
-    "9"
-   ],
-   "r": 1,
-   "info": "Anastasios Douvikas hat 6 Tore."
+   "r": 2,
+   "info": "Thun hat 18 Punkte und ist auf Platz 8."
   },
   {
    "typ": "platz",
-   "frage": "Auf welchem Platz steht Borussia Dortmund in der Bundesliga (Deutschland)?",
+   "frage": "Auf welchem Platz steht Real Betis in der La Liga?",
    "antworten": [
-    "3.",
-    "5.",
+    "4.",
     "2.",
-    "1."
+    "1.",
+    "5."
    ],
    "r": 0,
-   "info": "Borussia Dortmund ist auf Platz 3 mit 30 Punkten."
+   "info": "Real Betis ist auf Platz 4 mit 31 Punkten."
+  },
+  {
+   "typ": "leader",
+   "frage": "Wer steht in der Premier League (England) an der Tabellenspitze?",
+   "antworten": [
+    "Liverpool",
+    "Brighton & Hove Albion",
+    "Brentford",
+    "Arsenal"
+   ],
+   "r": 3,
+   "info": "Arsenal führt mit 41 Punkten nach 18 Spielen."
   },
   {
    "typ": "leader",
    "frage": "Wer steht in der Challenge League an der Tabellenspitze?",
    "antworten": [
-    "Wil",
+    "Winterthur",
+    "Xamax",
     "Lausanne Ouchy",
-    "Yverdon-Sport",
-    "Winterthur"
+    "Wil"
    ],
-   "r": 1,
+   "r": 2,
    "info": "Lausanne Ouchy führt mit 41 Punkten nach 18 Spielen."
   },
   {
-   "typ": "punkte",
-   "frage": "Wie viele Punkte hat Sevilla in der La Liga?",
+   "typ": "resultat",
+   "frage": "Wie ist das Spiel Manchester United gegen Sunderland gestern ausgegangen?",
    "antworten": [
-    "26",
-    "27",
-    "32",
-    "29"
+    "2:0",
+    "1:0",
+    "0:2",
+    "3:0"
    ],
-   "r": 3,
-   "info": "Sevilla hat 29 Punkte und ist auf Platz 5."
+   "r": 0,
+   "info": "Manchester United 2:0 Sunderland (Premier League (England))."
   }
  ]
 }
