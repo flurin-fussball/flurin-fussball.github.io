@@ -566,7 +566,11 @@
 ]
 },
 "celta vigo": {
-"x": "2026-12-21"
+"c": [
+"6CACE4",
+"FFFFFF"
+],
+"m": "haelfte"
 },
 "celtic": {
 "c": [
@@ -726,6 +730,11 @@
 "15161C"
 ]
 },
+"daegu": {
+"c": [
+"49ADD1"
+]
+},
 "daejeon hana citizen": {
 "c": [
 "007854",
@@ -733,7 +742,11 @@
 ]
 },
 "dallas": {
-"x": "2026-12-21"
+"c": [
+"D7263D",
+"1F3F8F"
+],
+"m": "ringel"
 },
 "darmstadt": {
 "c": [
@@ -927,8 +940,18 @@
 "FFFFFF"
 ]
 },
+"fortaleza": {
+"c": [
+"FD1220",
+"0E00EE",
+"FFFFFF"
+]
+},
 "fortuna sittard": {
-"x": "2026-12-21"
+"c": [
+"FFD23F",
+"1E8C45"
+]
 },
 "freiburg": {
 "c": [
@@ -1205,7 +1228,10 @@
 ]
 },
 "ir tanger": {
-"x": "2026-12-21"
+"c": [
+"1F4FD1",
+"FFFFFF"
+]
 },
 "iraklis": {
 "c": [
@@ -1247,6 +1273,12 @@
 "0A0C0B"
 ]
 },
+"juventude": {
+"c": [
+"FFFFFF",
+"2DB34A"
+]
+},
 "juventus": {
 "c": [
 "FFFFFF",
@@ -1267,7 +1299,10 @@
 ]
 },
 "kaizer chiefs": {
-"x": "2026-12-21"
+"c": [
+"FFB81C",
+"15161C"
+]
 },
 "kalamata": {
 "c": [
@@ -1292,7 +1327,10 @@
 ]
 },
 "kashiwa reysol": {
-"x": "2026-12-21"
+"c": [
+"FFD23F",
+"15161C"
+]
 },
 "kasmpasa": {
 "c": [
@@ -1791,6 +1829,12 @@
 "c": [
 "D70926",
 "FFFFFF"
+]
+},
+"novorizontino": {
+"c": [
+"15161C",
+"FFDD00"
 ]
 },
 "nurnberg": {
@@ -2352,7 +2396,11 @@
 ]
 },
 "st mirren": {
-"x": "2026-12-21"
+"c": [
+"15161C",
+"FFFFFF"
+],
+"m": "streifen"
 },
 "st pauli": {
 "c": [
@@ -2400,6 +2448,17 @@
 "D7263D",
 "FFFFFF",
 "15161C"
+]
+},
+"suwon": {
+"c": [
+"94151C",
+"162752"
+]
+},
+"suwon samsung bluewings": {
+"c": [
+"0042FF"
 ]
 },
 "swansea city": {
@@ -2592,6 +2651,12 @@
 "1F4FD1",
 "D7263D",
 "15161C"
+]
+},
+"vila nova": {
+"c": [
+"F00000",
+"FFFFFF"
 ]
 },
 "villarreal": {

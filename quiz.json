@@ -1,65 +1,65 @@
 {
- "datum": "2026-12-31",
+ "datum": "2027-01-01",
  "fragen": [
   {
    "typ": "punkte",
-   "frage": "Wie viele Punkte hat Thun in der Super League (Schweiz)?",
+   "frage": "Wie viele Punkte hat Brentford in der Premier League (England)?",
    "antworten": [
-    "17",
-    "16",
-    "18",
-    "21"
+    "28",
+    "31",
+    "29",
+    "32"
    ],
    "r": 2,
-   "info": "Thun hat 18 Punkte und ist auf Platz 8."
-  },
-  {
-   "typ": "platz",
-   "frage": "Auf welchem Platz steht Real Betis in der La Liga?",
-   "antworten": [
-    "4.",
-    "2.",
-    "1.",
-    "5."
-   ],
-   "r": 0,
-   "info": "Real Betis ist auf Platz 4 mit 31 Punkten."
-  },
-  {
-   "typ": "leader",
-   "frage": "Wer steht in der Premier League (England) an der Tabellenspitze?",
-   "antworten": [
-    "Liverpool",
-    "Brighton & Hove Albion",
-    "Brentford",
-    "Arsenal"
-   ],
-   "r": 3,
-   "info": "Arsenal führt mit 41 Punkten nach 18 Spielen."
-  },
-  {
-   "typ": "leader",
-   "frage": "Wer steht in der Challenge League an der Tabellenspitze?",
-   "antworten": [
-    "Winterthur",
-    "Xamax",
-    "Lausanne Ouchy",
-    "Wil"
-   ],
-   "r": 2,
-   "info": "Lausanne Ouchy führt mit 41 Punkten nach 18 Spielen."
+   "info": "Brentford hat 29 Punkte und ist auf Platz 6."
   },
   {
    "typ": "resultat",
-   "frage": "Wie ist das Spiel Manchester United gegen Sunderland gestern ausgegangen?",
+   "frage": "Wie ist das Spiel Hull City gegen Leeds am Dienstag ausgegangen?",
    "antworten": [
-    "2:0",
-    "1:0",
-    "0:2",
-    "3:0"
+    "0:5",
+    "1:5",
+    "5:0",
+    "0:4"
    ],
    "r": 0,
-   "info": "Manchester United 2:0 Sunderland (Premier League (England))."
+   "info": "Hull City 0:5 Leeds (Premier League (England))."
+  },
+  {
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht FC Augsburg in der Bundesliga (Deutschland)?",
+   "antworten": [
+    "4.",
+    "7.",
+    "6.",
+    "5."
+   ],
+   "r": 2,
+   "info": "FC Augsburg ist auf Platz 6 mit 21 Punkten."
+  },
+  {
+   "typ": "platz",
+   "frage": "Auf welchem Platz steht Athletic Bilbao in der La Liga?",
+   "antworten": [
+    "4.",
+    "6.",
+    "9.",
+    "3."
+   ],
+   "r": 1,
+   "info": "Athletic Bilbao ist auf Platz 6 mit 27 Punkten."
+  },
+  {
+   "typ": "torjaeger",
+   "frage": "Wie viele Tore hat Younes Ebnoutalib (Eintracht Frankfurt) in der Bundesliga (Deutschland) bisher geschossen?",
+   "antworten": [
+    "6",
+    "8",
+    "10",
+    "7"
+   ],
+   "r": 1,
+   "info": "Younes Ebnoutalib hat 8 Tore."
   }
  ]
 }

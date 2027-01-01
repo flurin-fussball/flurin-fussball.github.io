@@ -448,6 +448,9 @@
 "f": "wappen/3a17b5ed6d59.png",
 "q": "Q238593"
 },
+"daegu": {
+"x": "2027-01-01"
+},
 "daejeon hana citizen": {
 "x": "2026-12-21"
 },
@@ -581,6 +584,11 @@
 "c": "Fluminense logo.gif",
 "f": "wappen/92297ce6306e.png",
 "q": "Q80987"
+},
+"fortaleza": {
+"c": "Fortaleza Esporte Clube logo.svg",
+"f": "wappen/9cc7ca590689.png",
+"q": "Q188841"
 },
 "fortuna sittard": {
 "x": "2026-12-21"
@@ -789,6 +797,9 @@
 "c": "Jeonbuk Hyundai Motors FC logotype.png",
 "f": "wappen/3365200b9d07.png",
 "q": "Q483152"
+},
+"juventude": {
+"x": "2027-01-01"
 },
 "juventus": {
 "c": "Juventus FC - logo black (Italy, 2020).svg",
@@ -1138,6 +1149,9 @@
 },
 "nottingham forest": {
 "x": "2026-12-21"
+},
+"novorizontino": {
+"x": "2027-01-01"
 },
 "nurnberg": {
 "c": "1. FC Nürnberg logo.svg",
@@ -1530,6 +1544,12 @@
 "sunderland": {
 "x": "2026-12-21"
 },
+"suwon": {
+"x": "2027-01-01"
+},
+"suwon samsung bluewings": {
+"x": "2027-01-01"
+},
 "swansea city": {
 "x": "2026-12-21"
 },
@@ -1646,6 +1666,11 @@
 },
 "viktoria plzen": {
 "x": "2026-12-21"
+},
+"vila nova": {
+"c": "Vila Nova Logo Oficial.svg",
+"f": "wappen/c2708311e981.png",
+"q": "Q1513287"
 },
 "villarreal": {
 "x": "2026-12-21"
